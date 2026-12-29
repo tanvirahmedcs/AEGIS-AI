@@ -89,7 +89,7 @@ The source scan reported 150 unique vulnerability IDs across 12 package names. T
 - `CVE-2026-112393`, `CVE-2026-112398`, `CVE-2026-112403`, `CVE-2026-112900`, `CVE-2026-96639` — Pillow 12.3.0; fixed in 13.0.0.
 - `CVE-2026-102268` — PyJWT 2.13.0; fixed in 2.14.0.
 
-These source findings are derived from repository lockfiles and do not imply the exact affected versions are present in the built sandbox image. For example, the image SBOM identified newer AnyIO/PyJWT versions and did not identify Pillow. The application Python dependency graph still requires its own installed-environment SBOM and separate remediation triage.
+These source findings are not present at the same versions in the separate Kali sandbox image, but they are present in Strix's installed application Python environment. The separately generated Python environment SBOM confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0 are installed in the locked venv. AnyIO is transitive across Caido/LiteLLM/OpenAI/MCP dependencies; PyJWT is transitive through openai-agents → MCP; Pillow is transitive through ReportLab. These are therefore application-runtime dependency findings, not merely unused lockfile entries.
 
 ### Misconfiguration results
 
@@ -106,3 +106,15 @@ These source findings are derived from repository lockfiles and do not imply the
 6. Trivy findings need package reachability, exploitability and remediation review. A zero Critical image count does not negate the 110 High findings or seven Critical source-lock findings.
 
 **Conclusion:** Strix's original sandbox image builds, and actual image/source SBOMs plus Trivy reports have been generated and inspected. The image is not yet security-cleared for production; the scan exposes material High/Medium findings and seven Critical source dependency findings. The Python lockfile SBOM, complete license review and corrected external-binary probes remain outstanding.
+
+
+## Strix application Python environment SBOM (separate artifact)
+
+[Python environment SBOM workflow run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568) generated [strix-python-environment-sbom.zip](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682), SHA-256 `fc3e5cb7882eaa63a1dc1be2498ce5785c3720da2fe302ef5c923a760bc55d8c`.
+
+- Environment: CPython 3.12.16, locked with `uv sync --frozen`.
+- `uv pip list`: 118 installed package records.
+- Syft 1.20.0: 478 total components, 138 package PURLs (130 PyPI, 6 NuGet, 1 LuaRocks, 1 Ruby/Gem).
+- License metadata: 120/138 package components; 18 missing/unknown.
+- Dependency tree confirms `anyio 4.14.1`, `pillow 12.3.0`, `pyjwt 2.13.0` are installed. AnyIO is used through Caido SDK, LiteLLM, OpenAI and MCP; PyJWT is brought by MCP through `openai-agents[litellm]`; Pillow is a ReportLab dependency.
+- The Trivy scan of the mounted virtualenv directory returned an empty filesystem result, despite the installed vulnerable versions. Do **not** interpret that as a clean scan: Trivy's scan of the repository lockfiles detects 150 vulnerabilities, including the seven Critical findings listed above. The lockfile scan is the applicable advisory evidence until the installed-environment scanner coverage is corrected.
