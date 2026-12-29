@@ -276,3 +276,8 @@ Protocol v3, handshake/framing, capabilities, 10 command paths and payloads, eve
 | Strix skill library | 78 built-in skill docs and 9 operational packs inventoried at exact pin | Stock sandbox lacks kubectl required by Kubernetes skill; Nmap installed but execution probe fails; runtime parity not complete |
 
 | Strix TUI/viewer | Protocol v3 and native viewer routes/security controls mapped; upstream TUI race tests and viewer build passed | Native components must be preserved; remote viewer hardening and live security tests remain open |
+
+
+### Strix skill dependency coverage
+
+All 78 built-in skill docs and 9 top-level packs are now machine-inventoried by source path, frontmatter, tool mentions, install commands, environment-like tokens and MCP references. This is **Source inspected**, not runtime skill verification. Some skill-referenced tools are not installed in the base sandbox image; see [STRIX_SKILL_DEPENDENCIES.md](STRIX_SKILL_DEPENDENCIES.md).
