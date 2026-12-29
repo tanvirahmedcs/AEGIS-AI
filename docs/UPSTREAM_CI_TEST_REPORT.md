@@ -302,3 +302,7 @@ The pinned `spec.py` command table was loaded and serialized successfully in [cl
 The exact-pin static skill inventory completed successfully: 78 built-in skill documents, 9 operational packs, 87 Markdown records. Full report: [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md); artifact: [skill inventory run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509876672/artifacts/18138749153). This was a static extraction, not execution of every skill.
 
 The image cross-check found kubectl missing from the stock image despite being referenced by the Kubernetes skill. Nmap is installed but the root version probe fails with Operation not permitted. These gaps are not covered by passing Strix Python/TUI/viewer tests.
+
+## Strix TUI/viewer source-contract review
+
+Beyond the passing TUI race/build and viewer frontend build, the protocol v3 IPC and all local viewer HTTP routes have been source-mapped in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). No live browser/remote exposure, oversized-body, bearer-link leakage or cross-run authorization tests were executed.
