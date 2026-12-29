@@ -55,3 +55,10 @@ GitHub Actions run #7194 for this exact commit completed successfully. Jobs/step
 - `changes`: completed successfully.
 
 This is partial upstream CI evidence. The Go test/build jobs did not run in this workflow, so do not report ARTEX's Go runtime or all engine tests as passing. Link: [ARTEX run #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424). The govulncheck job's success does not replace a full SBOM, license or image scan.
+
+
+### Supply-chain and govulncheck detail
+
+Pinned `go.mod` contains 87 requirement entries; pinned `go.sum` contains 238 checksum entries covering 117 unique module path names. Full requirement list and blob SHAs are in [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md).
+
+The exact-pin CI govulncheck job used Go **1.27.5** (the action inputs specify `go-version: stable` and `go-version-file: go.mod`; the log warns only `go-version` is used) and ran `govulncheck -C . -format text ./...`. Output: **“No vulnerabilities found.”** This is positive evidence for that govulncheck run at that time, not a complete CVE audit or license scan. ARTEX Go tests/build remain unverified because the corresponding CI jobs were skipped.
