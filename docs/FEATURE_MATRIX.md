@@ -190,3 +190,11 @@ Integration test specification: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_AC
 ### ARTEX Go verification status update
 
 The exact pinned ARTEX Go 1.26.12 build/static/SQL integration checks and full all-package race suite are now **Locally reproduced — passed** in [run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945). Ubuntu 24.04 and PostgreSQL 16.16 were used. The separate root-only permission/migration tests remain pending in the four-shard matrix. This is not yet AEGIS engine-to-engine integration testing.
+
+
+### Strix local execution update
+
+- Strix Python 3.14 pytest: **Locally reproduced — passed on rerun** at the exact pin, CPython 3.14.10: 3,077 passed, 3 xfailed, 121 warnings. The first attempt had one intermittent process-reaping assertion failure (3,076 passed, 1 failed); the rerun passed without source changes.
+- Strix Python 3.12 lint/test stage: passed in the current run; remaining TUI, viewer and wheel steps were still running at last poll.
+- Strix Docker image: original image build passed; source/image SBOM and Trivy steps were still running.
+- ARTEX race matrix: `other` and `traffic-db` shards passed in the current parallel run; `server-a` and `server-b` remained in progress. Root-only tests are in `server-a`.
