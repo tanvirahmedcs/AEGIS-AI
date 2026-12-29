@@ -255,3 +255,17 @@ The exact pinned main, runner, worker and egress-proxy images all built. Syft im
 ## Strix cloud command inventory completed
 
 A pinned-source extractor now captures all 139 declarative cloud commands across 23 groups, including HTTP method/path and request parameter contracts. See [STRIX_CLOUD_CONTRACTS.md](STRIX_CLOUD_CONTRACTS.md) and the machine-readable artifact. Remaining cloud audit work is response/error/pagination/retry semantics in the transport layer and safe mock-tenant verification.
+
+## ARTEX image-level supply-chain results — latest correction
+
+The four ARTEX image builds and image-level scans are now **completed**, superseding the earlier note that they were pending. [Run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864) built main, runner, worker and egress-proxy successfully and uploaded [SBOM/Trivy evidence](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139321524).
+
+Trivy 0.76.1 reported:
+- Main: 55 Critical, 1,230 High, 2,692 Medium, 1,835 Low, 418 Unknown (6,230 findings; 2,862 unique IDs).
+- Runner: 1 Critical, 90 High, 173 Medium, 178 Low, 12 Unknown (454; 216 unique IDs).
+- Worker: 7 Critical, 190 High, 389 Medium, 330 Low, 59 Unknown (975; 494 unique IDs).
+- Egress proxy: 1 Critical, 11 High, 108 Medium, 99 Low, 12 Unknown (231; 132 unique IDs).
+
+The main image has 34 unique Critical CVE IDs. The smaller images share zlib `CVE-2023-45853`; worker also has Critical LMDB, SQLite, libxml2 and OpenSSH findings. Per-image SBOM/license metadata and exact image IDs are in [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). The text dpkg inventory had no package rows; Syft SBOMs are valid, and a corrected dpkg inventory assertion is pending.
+
+**This is a material production blocker.** Phase 0 remains open until findings are triaged and images are rebuilt or documented exceptions are approved. AEGIS adapters and Phase 1 remain unstarted.
