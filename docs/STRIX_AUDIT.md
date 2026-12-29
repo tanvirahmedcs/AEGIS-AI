@@ -359,3 +359,8 @@ STRIX_APP_URL
 ```
 
 Provider base URL also accepts provider-specific aliases from the source's connection settings (including OpenAI-compatible and Ollama/LiteLLM base URLs); preserve aliases and field validation rather than rewriting them to a single AEGIS environment variable.
+
+
+## Local Python 3.14 test observation
+
+The first AEGIS isolated run on CPython 3.14.10 reported 3,076 passed, 1 failed, 3 xfailed and 121 warnings. The failure was `tests/test_agent_processes.py::test_reap_stops_the_processes_of_that_agent_only` (`assert 2 == 3`). Upstream CI at the same pinned Strix SHA passed 3,077 tests on Python 3.14.11. This is an unresolved local discrepancy, not a confirmed product defect or accepted pass. The audit workflow now pins Python 3.14.11 to match the upstream job and repeats the full suite.
