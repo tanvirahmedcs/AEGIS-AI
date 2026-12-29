@@ -11,12 +11,16 @@ AEGIS AI is an independent control plane designed to coordinate the full, native
 ## Phase 0 documents
 
 - [ARTEX source audit](docs/ARTEX_AUDIT.md)
+- [ARTEX source inventory](docs/ARTEX_SOURCE_INVENTORY.md)
+- [ARTEX API endpoint inventory](docs/ARTEX_API_ENDPOINTS.md)
 - [Strix source audit](docs/STRIX_AUDIT.md)
+- [Strix source inventory](docs/STRIX_SOURCE_INVENTORY.md)
 - [Feature matrix](docs/FEATURE_MATRIX.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Engine integration plan](docs/INTEGRATION_PLAN.md)
 - [Licensing review](docs/LICENSING.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [Phase 0 audit report](docs/PHASE0_AUDIT_REPORT.md)
 
 The audits are preliminary: selected source files and repository structures were inspected, but a complete endpoint/CLI/config/tool/skill inventory and runtime test have not yet been completed. The matrix intentionally does not mark any feature as preserved.
 
