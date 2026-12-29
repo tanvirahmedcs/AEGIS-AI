@@ -286,3 +286,9 @@ See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) and [STRIX_IMAGE_SCAN_REP
 ## ARTEX image build and image scan run
 
 [Parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) built the original pinned ARTEX main, runner, worker and egress-proxy images successfully. Syft generated per-image CycloneDX SBOMs; Trivy 0.76.1 generated vulnerability/misconfiguration reports. Across the images: 7,890 findings, including 64 Critical and 1,521 High. The main image alone has 55 Critical/1,230 High. Main and runner Docker configs run as root; worker and egress-proxy use UID/GID 10001. The first dpkg-query text inventory is malformed; Syft package SBOMs remain authoritative. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md), artifact [artex-container-images-sbom-trivy](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18137044774).
+
+## ARTEX container image verification — 2026-12-29
+
+All four pinned ARTEX service images built successfully in AEGIS parallel audit [run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864). Syft 1.20.0 CycloneDX SBOMs and Trivy 0.76.1 scans were generated and inspected. Artifact: [ARTEX image evidence](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139321524).
+
+The main image has 55 Critical and 1,230 High findings; worker has 7 Critical; runner and egress proxy each have 1 Critical. Main has 34 distinct Critical CVE IDs. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) for complete per-image counts, unique CVEs, SBOM license coverage and triage notes. The image builds passed; security clearance did not. The accompanying dpkg text exports were malformed and are being corrected, while Syft SBOMs remain valid.
