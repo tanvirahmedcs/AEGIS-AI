@@ -25,6 +25,7 @@ type Field struct {
 
 type Route struct {
 	Pattern string `json:"pattern"`
+	PatternStatic bool `json:"pattern_static"`
 	Permission string `json:"permission"`
 	Handler string `json:"handler"`
 	RegistrationFile string `json:"registration_file"`
@@ -149,6 +150,8 @@ func main() {
 			recv, ok := sel.X.(*ast.Ident)
 			if !ok || recv.Name != "s" { return true }
 			pattern := stringLit(call.Args[1])
+			static := pattern != ""
+			if pattern == "" { pattern = exprString(fset, call.Args[1]) }
 			if pattern == "" { return true }
 			permission := exprString(fset, call.Args[2])
 			handlerSel, ok := call.Args[3].(*ast.SelectorExpr)
@@ -157,7 +160,7 @@ func main() {
 			if !ok { return true }
 			pos := fset.Position(call.Pos())
 			routes = append(routes, Route{
-				Pattern: pattern, Permission: permission, Handler: handlerID.Name,
+				Pattern: pattern, PatternStatic: static, Permission: permission, Handler: handlerID.Name,
 				RegistrationFile: src.Path, RegistrationLine: pos.Line,
 			})
 			return true
@@ -208,24 +211,29 @@ func main() {
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr); if !ok { return true }
 			recv, method := callSelector(fset, call)
+			name := method
+			if id, ok := call.Fun.(*ast.Ident); ok { name = id.Name }
+			if idx, ok := call.Fun.(*ast.IndexExpr); ok {
+				if id, ok := idx.X.(*ast.Ident); ok && strings.Contains(strings.ToLower(id.Name), "decode") { requestTypeSet[exprString(fset, idx.Index)] = true }
+			}
 			if method == "Get" || method == "Has" || method == "PathValue" {
 				for _, a := range call.Args { if s := stringLit(a); s != "" { querySet[method+":"+s] = true } }
 			}
-			if method == "Decode" && len(call.Args) > 0 {
+			if (method == "Decode" || strings.Contains(strings.ToLower(name), "decodejson") || strings.Contains(strings.ToLower(name), "decodebody")) && len(call.Args) > 0 {
 				if u, ok := call.Args[0].(*ast.UnaryExpr); ok {
 					if id, ok := u.X.(*ast.Ident); ok {
 						if typ := varTypes[id.Name]; typ != "" { requestTypeSet[typ] = true }
 					}
 				}
 			}
-			if method == "Unmarshal" && len(call.Args) > 1 {
+			if name == "Unmarshal" && len(call.Args) > 1 {
 				if u, ok := call.Args[1].(*ast.UnaryExpr); ok {
 					if id, ok := u.X.(*ast.Ident); ok {
 						if typ := varTypes[id.Name]; typ != "" { requestTypeSet[typ] = true }
 					}
 				}
 			}
-			if method == "writeJSON" || method == "writeErr" || method == "Error" || method == "Redirect" {
+			if name == "writeJSON" || name == "writeErr" || name == "writeError" || name == "writeJSONError" || name == "respondJSON" || name == "Error" || name == "Redirect" {
 				for _, a := range call.Args {
 					v := exprString(fset, a)
 					if strings.Contains(v, "Status") || (len(v) > 0 && v[0] >= '0' && v[0] <= '9') { statusSet[v] = true }
