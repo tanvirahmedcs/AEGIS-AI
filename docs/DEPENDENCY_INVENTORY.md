@@ -431,3 +431,10 @@ All four pinned ARTEX images built successfully in [parallel run #7](https://git
 | ARTEX egress proxy | 1 | 11 | 108 | 99 | 12 | 231 |
 
 These are per-image findings and repeat across bundled binaries/packages; do not sum them as unique CVEs. Main has 34 distinct Critical CVE IDs. ARTEX source-tree Trivy scan reported zero dependency CVEs, but image scans expose material findings in resolved OS packages and bundled binaries. Many Debian package results have no `FixedVersion` field and require vendor backport verification. Image SBOM license metadata: main 1,088/2,636; runner 106/112; worker 193/234; egress proxy 91/97. The accompanying dpkg text exports are defective in this artifact; Syft CycloneDX components are the package inventory until the corrected package-row assertion workflow completes.
+
+
+## Direct versus transitive dependency counts
+
+At the pinned revisions:
+- **ARTEX Go:** `go.mod` declares 87 module requirements: 31 direct and 56 marked indirect. `go.sum` contains 238 checksum lines across 117 unique module paths. `github.com/Autumn-27/norma v0.4.11` is replaced by `github.com/BaaRai/Norma v0.4.15`; record the replacement as the effective module source/version.
+- **Strix Python:** `pyproject.toml` declares 17 direct project dependencies. `uv.lock` contains 128 package records (including marker/platform/optional variants). The CPython 3.12.16 frozen environment installed 118 package records; the remainder of the lock records are not necessarily installed in that environment. The installed-environment SBOM has 138 PURLs due to scanner package components and ecosystem metadata; use the lock and `uv pip list` as the source for dependency resolution, not the raw SBOM component count alone.
