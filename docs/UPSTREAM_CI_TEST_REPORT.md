@@ -1,0 +1,85 @@
+# Upstream CI Test Report — exact pinned revisions
+
+**Collected:** 2026-12-29  
+**Evidence source:** GitHub Actions run/job summaries and selected raw job logs.  
+**Important:** These are upstream-hosted executions. They are not local runs in the AEGIS audit runner.
+
+## ARTEX
+
+- Repository: `BaaRai/ARTEX`
+- Commit checked out by runner: `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091` (raw log confirms exact SHA).
+- Workflow: [CI run #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424)
+- Event/branch: push / main.
+- Run time: 2026-12-29 07:32:41Z to 07:35:00Z.
+- Runner: GitHub-hosted Ubuntu 26.04.1 LTS, image `ubuntu-26.04` version `20261214.36.1`.
+
+### Job results
+
+| Job | Result | Detail |
+|---|---|---|
+| changes | Passed | Path-filter evaluation succeeded. |
+| shell | Passed | ShellCheck and listed shell tests passed, including verify, backup env, rotate secrets, reset password, changelog, start, build packaging, Docker socket, runner token, backup publication and bot tests. |
+| web | Passed | Extension tests, npm ci, Biome, TypeScript, node test runner and static web build passed. |
+| govulncheck | Passed | Ran against `./...`; output: **No vulnerabilities found.** |
+| go-test | Skipped | Not selected by push path filter. |
+| go-stable | Skipped | Not selected by event/condition. |
+| go-checks | Skipped | Not selected by push path filter. |
+| go | Skipped | Not selected by push path filter. |
+| helm | Skipped | Not selected by push path filter. |
+| jepa | Skipped | Not selected by push path filter. |
+
+The pinned workflow's `changes` job uses paths filters; Go checks require Go-related changes, workflow_dispatch or fallback conditions. This push did not select the Go jobs. Therefore **ARTEX Go tests, full build, vet and cross-compilation are not verified by this run**.
+
+### Security scan detail
+
+The govulncheck log confirms:
+- Checkout SHA exactly matches the pinned commit.
+- The action received both `go-version: stable` and `go-version-file: go.mod`; it warned that `go-version` takes precedence.
+- Resolved Go version: **1.27.5**.
+- Command: `govulncheck -C "$WORK_DIR" -format "$OUTPUT_FORMAT" "$GO_PACKAGE"`, with `WORK_DIR=.`, `OUTPUT_FORMAT=text`, `GO_PACKAGE=./...`.
+- Output: `No vulnerabilities found.`
+
+This is a positive govulncheck result for the code paths analyzed at that time. It is not a complete dependency license scan, SBOM, container scan or proof of absence of all vulnerabilities.
+
+## Strix
+
+- Repository: `usestrix/strix`
+- Commit checked out by runner: `1435efc26a73d0fcf7f8f2e572c610980716d71d` (raw log confirms exact SHA).
+- CI workflow: [run #1302](https://github.com/usestrix/strix/actions/runs/51636809258).
+- Binary workflow: [run #189](https://github.com/usestrix/strix/actions/runs/51636809054).
+- Event/branch: push / main.
+- Run time: 2026-12-24 17:42:42Z onward.
+- Runner: GitHub-hosted Ubuntu 26.04.1 LTS, image `ubuntu-26.04` version `20261214.36.1`.
+
+### CI run #1302 job results
+
+| Job | Result | Commands/checks |
+|---|---|---|
+| lint | Passed | `uv lock --check`, frozen Ruff check/format, mypy and Bandit. |
+| pytest (3.12) | Passed | `uv run --frozen pytest -q`; CPython 3.12.16; 3,077 passed, 3 xfailed, 121 warnings; 300.38 seconds. |
+| pytest (3.14) | Passed | `uv run --frozen pytest -q`; CPython 3.14.11; 3,077 passed, 3 xfailed, 121 warnings; 322.54 seconds. |
+| tui | Passed | gofmt check, `go vet ./...`, `CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/strix-tui`, `go test -race ./...`. |
+| viewer | Passed | `npm ci --no-audit --no-fund`, `npm run build`, committed static bundle consistency check. |
+| wheel | Passed | `uv build --wheel`, sidecar/viewer inclusion checks, clean-environment install/CLI checks and Vertex AI/Bedrock dependency installation checks. |
+
+Pytest warnings include Pydantic TypedDict `ReadOnly` warnings and LiteLLM/Pydantic deprecated instance-attribute access warnings. Three xfailed tests are recorded as expected failures; the logs do not report test-runner skips in those pytest jobs.
+
+### Binary run #189
+
+| Job | Result | Commands/checks |
+|---|---|---|
+| binary | Passed | `make tui-build`, `uv run --frozen pyinstaller strix.spec --noconfirm`, `dist/strix --version`, TUI sidecar bundle and provider dependency checks. |
+
+### What these Strix results do not verify
+
+- Strix Docker image build and runtime package resolution.
+- Exact installed versions of all Docker security binaries.
+- Container SBOM, image vulnerability scan or complete package license scan.
+- Per-skill operational behavior and all external integrations.
+- AEGIS adapter behavior or cross-engine parity.
+
+## Local AEGIS audit runner
+
+Local probe (Debian 13) found Git but no outbound DNS to GitHub; no Docker/Podman; Go 1.23.2; Python 3.13.5; Node 22.16.0; uv 0.10.0; no Syft, Trivy, Grype, PostgreSQL or Redis server. An actual `git clone` attempt failed with `Could not resolve host: github.com`.
+
+No local upstream test/build was run. The CI evidence above is actual upstream-hosted execution; it must not be described as local reproducibility.
