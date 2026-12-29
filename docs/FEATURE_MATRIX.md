@@ -272,3 +272,5 @@ All 16 local viewer API routes (8 GET, 8 POST) are source-mapped with session/em
 Protocol v3, handshake/framing, capabilities, 10 command paths and payloads, event schemas, collection revision/delta/resync and global keybindings are source-mapped in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md). Source inspected; no AEGIS sidecar integration test.
 
 | Strix Cloud CLI | 139 declarative commands extracted across 23 groups; request fields, idempotency, binary, wait and link metadata mapped | Optional external integration only; response schemas and server authorization not verified; no AEGIS adapter |
+
+| Strix skill library | 78 built-in skill docs and 9 operational packs inventoried at exact pin | Stock sandbox lacks kubectl required by Kubernetes skill; Nmap installed but execution probe fails; runtime parity not complete |
