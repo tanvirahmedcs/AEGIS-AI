@@ -200,3 +200,10 @@ The Strix sandbox image scan separately found 110 High findings, 103 Medium, 13 
 ## ARTEX source SBOM completed
 
 ARTEX source SBOMs are generated at the exact pin: 786 package PURLs, 589 extracted license records and 197 packages without license metadata. Trivy source scan reported no dependency CVEs but three High root-user and seven Low missing-HEALTHCHECK Dockerfile findings. ARTEX main/runner/worker/egress-proxy image builds and image scans remain in progress; source SBOM is not an image SBOM.
+
+
+## ARTEX handler inventory automation
+
+A Go AST extractor now runs against the pinned source and has generated a route/handler contract artifact: [run #52507677828](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828). It resolved 342 permission-wrapped API registrations to 337 unique handler methods with no missing symbols. It captures route expressions, permission, source location, request type expressions, query/path reads, status/response expressions, direct DB-like calls, file I/O, streaming indicators and goroutines.
+
+The extractor is a source inventory aid, not a semantic audit. Full request/response DTO resolution, transitive database/worker side effects and per-handler authorization/cancellation semantics remain incomplete. Phase 0 remains open.
