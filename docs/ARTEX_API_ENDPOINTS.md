@@ -384,3 +384,23 @@ Total statically registered route entries extracted: **343** (328 in `server/ser
 - [ ] Record request/response DTOs and error/status schemas for every route.
 - [ ] Identify routes consumed by the native frontend and internal integrations.
 - [ ] Contract-test authentication, permission, streaming, upload, cancellation and failure semantics.
+
+
+## AST-derived handler contract extraction (exact pinned source)
+
+An automated Go AST extractor was run against the pinned checkout: [workflow run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828), [JSON artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828/artifacts/18139007347), artifact digest `sha256:a86a990b139d5cb3a7a4774a9f8c63a164bab55e5330953f6813492d9b0dab47`.
+
+Results:
+- **342** registrations through the permission-enforcing `s.handle` wrapper.
+- **337** unique handler methods; all 337 resolve to a source declaration (no missing handlers).
+- **335** literal/static route patterns and **7** dynamic route expressions.
+- Permission counts: **335 authenticated**, **7 public**.
+- **56** handlers expose a request type or request struct through the extractor; **8** named DTOs have their struct fields separately enumerated. Inline request struct definitions are retained in `request_types`.
+- Query/path parameter reads found in **146** routes.
+- Response/status expressions found in 332/333 routes (raw AST expressions, not a normalized status-code contract).
+- Direct DB-like calls found in 193 handlers; file-I/O-like calls in 29.
+- 2 handlers contain direct Go statements; 26 have stream-related indicators.
+
+**Count reconciliation:** the earlier 343 count included the root SPA fallback `root.HandleFunc("/")` in addition to the 342 `s.handle` API routes. `root.Handle("/api/", api)` is an outer mux mount, not a separate API handler. The 342 count is the permission-enforced API route inventory; the root fallback is not an API endpoint. The 342 routes are 328 in `server/server.go` plus 14 in helper files (`finding_traffic.go` 7, `sharedbrowser_api.go` 5, `side_questions.go` 2).
+
+**Limitations:** AST extraction is a static inventory, not execution or full semantic review. It does not reliably resolve every imported request type, every indirect helper side effect, all database transactions, all response DTOs, status-code branches or cancellation semantics. The request/response and side-effect contracts still need handler-by-handler review; do not treat this artifact as complete API parity.
