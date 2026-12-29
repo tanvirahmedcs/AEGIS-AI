@@ -514,3 +514,10 @@ Important controls include a per-process viewer capability, HttpOnly/SameSite se
 A pinned-source extractor covered all 78 built-in skill Markdown documents and 9 top-level operational skill packs (87 documents total). It found 36 distinct binary/tool references, 71 environment-variable-like uppercase tokens across 27 docs, explicit install commands in 4 docs (11 lines), dependency/prerequisite sections in 29 docs and MCP mentions in 6 docs. The complete per-file inventory and interpretation are in [STRIX_SKILL_DEPENDENCIES.md](STRIX_SKILL_DEPENDENCIES.md) and [JSON artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52511238226/artifacts/18139398154).
 
 Important distinction: tool mentions are not proof of required or bundled executables. The sandbox Dockerfile includes only a subset; cloud CLIs, Kubernetes/Terraform tools, Android ADB, hashcat/john and dirsearch are not explicitly installed by the inspected image definition. Skill execution and optional host/MCP dependencies remain unverified. The extractor is heuristic source inventory, not execution.
+
+
+### Corrected sandbox package inventory
+
+A later exact-pin build captured 932 resolved Debian/Kali package rows (matching 932 Debian PURLs in the image SBOM). The actual versions include Kali 2026.4, Chromium 156.0.8078.149, Node 24.24.0, npm 12.2.3, Go 1.27.5, Python 3.14.11, ffuf 2.3.0, Nuclei 3.11.1, Subfinder 2.17.0, Naabu 2.7.0, sqlmap 1.10.12, Gospider 1.1.6, Gitleaks 8.30.1, Trivy 0.76.1, Opengrep 1.31.0, Caido 0.56.0 and agent-browser 0.26.0. See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
+
+Nmap is installed as package 7.993+dfsg-1kali1, but nmap --version fails with Operation not permitted as both the default user and root without additional capabilities. The capability-enabled probe is pending. adb was not found. Do not treat a package being present as proof its binary is usable.
