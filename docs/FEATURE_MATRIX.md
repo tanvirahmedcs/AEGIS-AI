@@ -274,3 +274,5 @@ Protocol v3, handshake/framing, capabilities, 10 command paths and payloads, eve
 | Strix Cloud CLI | 139 declarative commands extracted across 23 groups; request fields, idempotency, binary, wait and link metadata mapped | Optional external integration only; response schemas and server authorization not verified; no AEGIS adapter |
 
 | Strix skill library | 78 built-in skill docs and 9 operational packs inventoried at exact pin | Stock sandbox lacks kubectl required by Kubernetes skill; Nmap installed but execution probe fails; runtime parity not complete |
+
+| Strix TUI/viewer | Protocol v3 and native viewer routes/security controls mapped; upstream TUI race tests and viewer build passed | Native components must be preserved; remote viewer hardening and live security tests remain open |
