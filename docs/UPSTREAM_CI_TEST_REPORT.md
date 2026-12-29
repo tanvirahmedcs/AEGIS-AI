@@ -83,3 +83,32 @@ Pytest warnings include Pydantic TypedDict `ReadOnly` warnings and LiteLLM/Pydan
 Local probe (Debian 13) found Git but no outbound DNS to GitHub; no Docker/Podman; Go 1.23.2; Python 3.13.5; Node 22.16.0; uv 0.10.0; no Syft, Trivy, Grype, PostgreSQL or Redis server. An actual `git clone` attempt failed with `Could not resolve host: github.com`.
 
 No local upstream test/build was run. The CI evidence above is actual upstream-hosted execution; it must not be described as local reproducibility.
+
+
+## ARTEX Go job selection and exact required commands
+
+The pinned CI source confirms the Go jobs were skipped because run #7194 was a docs/shell/web-focused push that did not satisfy the Go path filter. A manual `workflow_dispatch` is the supported way to run all areas, including Go, without changing source paths.
+
+Pinned Go checks require Go 1.26.12 from `go.mod`, PostgreSQL on localhost:5432, and:
+`ARTEX_PG_DSN=postgres://artex:testpass@localhost:5432/artextest?sslmode=disable`.
+The workflow starts PostgreSQL, creates/updates `artex` as SUPERUSER with password `testpass`, and creates `artextest`.
+
+Commands in the pinned Go checks job:
+```bash
+gofmt -l $(git ls-files '*.go')
+go mod tidy -diff
+go mod verify
+go build ./...
+GOOS=darwin GOARCH=arm64 go build ./...
+GOOS=darwin GOARCH=amd64 go build ./...
+GOOS=windows GOARCH=amd64 go build ./...
+go vet ./...
+go test ./traffic/hookvm
+```
+It also creates `artextest_sqlscripts` with `SQL_DSN=postgres://artex:testpass@localhost:5432/artextest_sqlscripts?sslmode=disable`, runs `go run ./.github/scripts/setup-index-db.go`, applies/rolls back the task-query index SQL and validates asset-IP index behavior.
+
+The separate four-shard race test runs `go test -race` across server-a/server-b/traffic-db/other; it verifies complete/disjoint server test partitioning, uses `-gcflags='modernc.org/sqlite/lib=-d=checkptr=0'`, timeout 20m, and executes root-only permission/migration regressions on server-a. Full shard script is in the pinned workflow.
+
+The stable Go job is advisory and `continue-on-error: true`; it uses latest stable Go and runs `go build ./...`, `go vet ./...`, `go test -p 2 ./...`. It is not the pinned required check.
+
+No commands above were executed locally in this audit. Source inspection is not local reproduction.
