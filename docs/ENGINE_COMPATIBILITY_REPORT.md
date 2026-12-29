@@ -205,3 +205,7 @@ The local viewer's 16 HTTP API routes are now source-mapped. It is a per-run loc
 ### Strix TUI interface compatibility
 
 The complete protocol-v3 source contract is documented in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md), including framing, command paths, events and collection synchronization. AEGIS must preserve native sidecar protocol and event semantics; a generic HTTP wrapper would be lossy. Source inspected; cross-process AEGIS interoperability not tested.
+
+## Strix Cloud request contract mapping
+
+The pinned Strix Cloud CLI command table is fully extracted: 139 commands in 23 groups, with request parameters, methods/paths, binary operations, wait/poll behavior, URL handoffs and idempotency flags. See [STRIX_CLOUD_COMMANDS.md](STRIX_CLOUD_COMMANDS.md). This is request-side CLI compatibility only; it does not provide complete server response schemas or prove server authorization/tenant boundaries. Cloud remains an optional external integration, separate from local Strix runtime.
