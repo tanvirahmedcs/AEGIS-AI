@@ -124,3 +124,6 @@ CI run references: [ARTEX #7194](https://github.com/BaaRai/ARTEX/actions/runs/52
 ## Supply-chain evidence update
 
 See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) for exact manifest/lockfile-derived records: ARTEX 87 go.mod requirement entries and 238 go.sum lines; Strix 128 uv.lock package records. ARTEX exact-pin govulncheck printed “No vulnerabilities found” using Go 1.27.5. Strix Python tests reported 3,077 passed, 3 xfailed and 121 warnings on both supported CI Python versions. No SBOM or complete license scan is available.
+
+
+Detailed CI outputs: [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md). Dependency lock evidence: [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md). Local reproducibility requirements: [AUDIT_ENVIRONMENT.md](AUDIT_ENVIRONMENT.md).
