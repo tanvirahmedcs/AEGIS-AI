@@ -377,3 +377,11 @@ The exact pinned main, runner, worker and egress-proxy Dockerfiles all built suc
 Across the four images Trivy reported 7,890 findings: **64 Critical, 1,521 High, 3,362 Medium, 2,442 Low and 501 Unknown**, with 2,875 unique vulnerability IDs across the reports. Main image alone has 55 Critical and 1,230 High findings. Main and runner images run as root (empty Docker `Config.User`); worker and egress-proxy use UID/GID 10001. Package license metadata is incomplete across all images (1,478/3,090 package entries identified).
 
 These are point-in-time scanner findings and require Debian advisory/backport and package reachability triage; they are not proof every finding is exploitable. They are material deployment blockers until reviewed. The text dpkg package inventory had a formatting defect; use Syft SBOM package versions as authoritative for this run. Corrected inventory/probes are pending.
+
+## ARTEX service image build and scan — latest exact-pin run
+
+All four pinned ARTEX service images (main, runner, worker, egress proxy) built successfully in [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864). Syft CycloneDX image SBOMs and Trivy 0.76.1 image scans were generated. Full evidence: [ARTEX image report](ARTEX_IMAGE_SCAN_REPORT.md), [artifact ZIP](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139321524).
+
+The scan reports 55 Critical findings in main, 7 in worker, and 1 each in runner and egress proxy; main also has 1,230 High findings. Image package PURLs/license metadata: main 2,636/1,088; runner 112/106; worker 234/193; egress proxy 97/91. Main image has 34 unique Critical CVE IDs, including findings in old bundled Go standard libraries, pgx, gRPC, cross-spawn, tar and Debian packages. Many Debian findings lack a Trivy `FixedVersion` field and require backport/reachability review.
+
+**Production disposition:** none of the four images is cleared. The package-level scan is an actionable triage backlog; do not infer exploitability for every finding, but do not dismiss the Critical/High counts. The direct `dpkg-query` text inventory was defective (SBOMs are valid); a corrected inventory assertion workflow is pending.
