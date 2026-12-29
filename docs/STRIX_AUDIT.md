@@ -51,3 +51,10 @@ GitHub Actions evidence for the pinned revision:
 Links: [Strix CI #1302](https://github.com/usestrix/strix/actions/runs/51636809258), [Binary #189](https://github.com/usestrix/strix/actions/runs/51636809054).
 
 This confirms those workflow jobs passed at the pinned revision. It does not establish Docker image build success, exact installed security binary versions, SBOM, advisory completeness or every skill's operational behavior.
+
+
+### Locked dependency inventory and test output
+
+The pinned `uv.lock` has **128 package records** (including duplicate package names at different version/marker combinations); exact name/version records and lock blob SHA are in [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md). The lockfile has no `license =` fields, so package licenses require artifact/metadata scanning.
+
+The two upstream pytest jobs each reported **3,077 passed, 3 xfailed, 121 warnings**: Python 3.12.16 in 300.38 seconds and Python 3.14.11 in 322.54 seconds. The warnings include Pydantic TypedDict ReadOnly warnings and LiteLLM/Pydantic deprecated attribute access. The CI job succeeded; xfailed tests were expected failures, not skips. See [run #1302](https://github.com/usestrix/strix/actions/runs/51636809258).
