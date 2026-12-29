@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/phase0-strix-python-sbom.yml"
+      - "scripts/phase0/strix_settings_audit.py"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +21,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: aegis-src
+          fetch-depth: 1
+          persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: usestrix/strix
@@ -43,6 +49,8 @@ jobs:
           uv sync --frozen --python 3.12.16
           uv pip list --python .venv/bin/python --format json > ../python-packages.json
           uv tree --locked > ../python-dependency-tree.txt
+          mkdir -p ../artifacts
+          uv run --frozen python ../aegis-src/scripts/phase0/strix_settings_audit.py --source . --commit 1435efc26a73d0fcf7f8f2e572c610980716d71d --out ../artifacts/strix-settings-contracts.json
       - name: Generate Python environment SBOMs and scan
         run: |
           set -euo pipefail
