@@ -98,3 +98,10 @@ Additional source inspection of Strix `.github/workflows/ci.yml` and `Makefile` 
 ARTEX `go.mod` declares Go `1.26.12` and pins direct Go module dependencies, including Norma v0.4.11 with a replace to `github.com/BaaRai/Norma v0.4.15`, pgx v5.13.0, AWS SDK modules, and other runtime libraries. This is a source-level toolchain requirement; whether a Go 1.26.12 toolchain is available in a test runner must be checked before execution. The canonical ARTEX test/build workflow file was not yet identified in this pass, so `go test ./...` and per-command builds remain proposed local verification commands, not upstream-CI claims.
 
 **Execution status unchanged:** none of these commands were executed. The commands above are CI-declared or source-proposed test instructions, not pass/fail results.
+
+
+## Exact execution-environment probe (2026-12-29)
+
+Observed local tools: Docker/Podman absent; Git present but outbound DNS unavailable; Go 1.23.2; Python 3.13.5; uv 0.10.0; Node 22.16.0; npm 10.9.2; syft/trivy/grype absent. Strix CI specifies Python 3.12 and 3.14 and Node 24. ARTEX go.mod specifies Go 1.26.12.
+
+An actual `git clone --filter=blob:none --no-checkout https://github.com/usestrix/strix.git /tmp/strix-audit` attempt failed before checkout with DNS resolution error for github.com. Therefore neither exact-pinned source checkout nor build/test could be run here. No SBOM, resolved container package list, CVE scan, or test result is claimed. This is an environmental blocker, not a test failure or pass.
