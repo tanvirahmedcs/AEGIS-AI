@@ -119,3 +119,8 @@ Status vocabulary for this audit: **verified** = direct evidence from a complete
 | Per-handler/API/CLI/skill parity | Unverified | Static inventories are not complete contracts or end-to-end parity tests. |
 
 CI run references: [ARTEX #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424), [Strix #1302](https://github.com/usestrix/strix/actions/runs/51636809258), [Strix Binary #189](https://github.com/usestrix/strix/actions/runs/51636809054).
+
+
+## Supply-chain evidence update
+
+See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) for exact manifest/lockfile-derived records: ARTEX 87 go.mod requirement entries and 238 go.sum lines; Strix 128 uv.lock package records. ARTEX exact-pin govulncheck printed “No vulnerabilities found” using Go 1.27.5. Strix Python tests reported 3,077 passed, 3 xfailed and 121 warnings on both supported CI Python versions. No SBOM or complete license scan is available.
