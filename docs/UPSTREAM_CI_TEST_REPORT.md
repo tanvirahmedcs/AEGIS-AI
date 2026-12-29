@@ -306,3 +306,7 @@ The image cross-check found kubectl missing from the stock image despite being r
 ## Strix TUI/viewer source-contract review
 
 Beyond the passing TUI race/build and viewer frontend build, the protocol v3 IPC and all local viewer HTTP routes have been source-mapped in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). No live browser/remote exposure, oversized-body, bearer-link leakage or cross-run authorization tests were executed.
+
+## Strix runtime surface extraction
+
+The exact-pin static AST inventory completed in [runtime surface run #3](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52512022932). It covers 145 Python and 60 Go files and reports direct/dynamic environment reads, tool decorator/factory candidates, TUI command handlers and viewer route literals. This is source inventory, not a runtime environment isolation test. See [STRIX_RUNTIME_SURFACE.md](STRIX_RUNTIME_SURFACE.md).
