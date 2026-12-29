@@ -23,14 +23,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: usestrix/strix
-          ref: 1435efc26a73d0fcf7f8f2e572c610716d71d
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
           path: strix-src
           fetch-depth: 1
           persist-credentials: false
       - name: Verify pin and build original image
         run: |
           set -euo pipefail
-          test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610716d71d"
+          test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
           docker build --pull --progress=plain -f strix-src/containers/Dockerfile -t strix-audit:1435efc strix-src
           mkdir -p artifacts
           docker image inspect strix-audit:1435efc > artifacts/image-inspect.json
