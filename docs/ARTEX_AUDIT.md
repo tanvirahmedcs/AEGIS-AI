@@ -225,3 +225,25 @@ These examples demonstrate why a route table alone is not a complete API contrac
 | `GET /api/report` → `getReport` | Task query; returns generated report from findings/assets/coverage data. | Reads task exploration findings, PostgreSQL counts, coverage ledger/residual; fails with 500 on unavailable source data rather than rendering misleading zero values. |
 
 The complete API handler matrix still needs all remaining routes' request DTOs, query parameters, success/error schemas, DB transactions, file operations, queue/workers, streaming and auth/object-level checks. The table above is a verified sample only; it must not be generalized to all 343 route registrations.
+
+
+## ARTEX startup, background worker and lifecycle dependencies
+
+Pinned `server.New` (`server/server.go`) creates `Engine`, per-task chat/cancel/turn maps, trigger queues, task agent bundles, archive wake channel, login/password rate limiters and LLM health registry. It wires DB hooks, sandbox executor, kill switch, task agent resolver, prompt/wrap-up overrides, browser, dynamic agent augmentation, DB-backed tool resolver and prompt/tool seeds.
+
+When PostgreSQL is enabled, startup launches independent background loops:
+- evidence object-store garbage collection;
+- traffic retention;
+- trigger scheduler;
+- vulnerability notification delivery engine (kept independent from scheduler so push latency/failure does not block trigger scheduling);
+- inbound chat bridge runner and optional interceptor approval push;
+- async MCP discovery for empty enabled MCP catalogues;
+- log persistence;
+- task archive worker;
+- Dreamer;
+- DNSLog watcher;
+- target decision and intercept-reviewer wiring.
+
+It also seeds Python interpreter/tool metadata, DNSLog/OOB probe, orchestration tools and finding retester; initializes archive storage; optionally scrubs secret environment variables only after startup readers have consumed DB/LLM/archive credentials and before child processes are spawned; restores task runtimes; reaps stale sandboxes; reconciles concurrency; and replays activity outbox with bounded retry attempts/delays/timeouts. The DB-stored LLM configuration has precedence over environment provider configuration at startup.
+
+**Integration implications:** AEGIS cannot treat ARTEX as a stateless HTTP endpoint. It needs engine health that includes PostgreSQL, archive/object storage, sandbox runner, task restoration, async workers, LLM profile health and proxy/egress dependencies. Engine shutdown/cancellation must propagate through the original context and wait for owned background goroutines; task state recovery must be tested after process restart. Full per-worker shutdown ordering and every worker's exact dependency contract remain to be mapped.
