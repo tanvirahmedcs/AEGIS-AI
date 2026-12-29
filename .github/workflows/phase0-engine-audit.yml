@@ -315,7 +315,8 @@ jobs:
           set -euo pipefail
           docker build --pull --progress=plain -f strix-src/containers/Dockerfile -t strix-audit:1435efc strix-src > artifacts/docker-build.log 2>&1 || { tail -n 300 artifacts/docker-build.log; exit 1; }
           docker image inspect strix-audit:1435efc > artifacts/image-inspect.json
-          docker run --rm --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="${binary:Package}\t${Version}\t${Architecture}\n" | sort; echo "=== tools ==="; go version; python3 --version; node --version; npm --version; uv --version; nmap --version | head -2; nuclei -version; subfinder -version; naabu -version; ffuf -V; gitleaks version; trivy --version; opengrep --version; caido-cli --version; agent-browser --version' > artifacts/container-package-inventory.txt 2>&1
+          docker run --rm --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="\${binary:Package}\t\${Version}\t\${Architecture}\n" | sort; echo "=== tools ==="; for cmd in go python3 node npm uv nmap nuclei subfinder naabu ffuf gitleaks trivy opengrep caido-cli agent-browser katana httpx gospider interactsh-client govulncheck sqlmap chromium adb ncat; do if command -v "$cmd" >/dev/null 2>&1; then echo "[$cmd]"; "$cmd" --version 2>&1 | head -3 || true; else echo "[$cmd] NOT FOUND"; fi; done' > artifacts/container-package-inventory.txt 2>&1
+          docker run --rm --user root --entrypoint bash strix-audit:1435efc -lc 'nmap --version' > artifacts/nmap-root-probe.txt 2>&1 || true
       - name: Generate Strix source SBOMs and scan
         if: always()
         run: |
