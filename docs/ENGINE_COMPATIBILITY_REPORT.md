@@ -129,3 +129,8 @@ See [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md) for expli
 | AEGIS end-to-end adapter | Not verified | Not verified | No adapter implementation or integration pass exists in Phase 0. |
 
 The first ARTEX Go checks are distinct from upstream CI. The first local Strix failures are harness failures. The corrected workflow must complete before any Strix local result is recorded.
+
+
+### ARTEX verification status update
+
+ARTEX Go build, formatting, module integrity, cross-build, vet, SQL integration and full all-package race suite are now **Locally reproduced — passed** at the exact pinned SHA in [AEGIS run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945). Root-only permission/migration regression tests remain pending in the parallel shard matrix. No AEGIS adapter integration has been tested.
