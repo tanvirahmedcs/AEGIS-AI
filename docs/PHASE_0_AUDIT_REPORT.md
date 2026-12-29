@@ -97,3 +97,25 @@ ARTEX CI uses PostgreSQL-backed Go tests; its workflow defines `ARTEX_PG_DSN` an
 ## Detailed execution and supply-chain evidence
 
 See [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md) for run IDs, exact checked-out SHAs, runner OS, job outcomes, test counts, warnings, skipped ARTEX Go jobs and govulncheck output. See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) for lockfile-derived versions, and [AUDIT_ENVIRONMENT.md](AUDIT_ENVIRONMENT.md) for the reproducible Ubuntu 24.04 preparation specification.
+
+
+## Phase 0 final-push assessment
+
+Added [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md), which defines acceptance cases for independent operation, registration/health, task lifecycle, finding/evidence normalization, failure isolation, auth/RBAC/tenant isolation, scope/egress enforcement, config compatibility, upgrade and rollback. It is a test specification; no AEGIS integration tests are reported as executed.
+
+### ARTEX Go gate
+
+The pinned workflow was inspected in detail. Run #7194 skipped Go jobs due path filters; the workflow's manual dispatch path is designed to run them. Exact commands, PostgreSQL role/database, DSNs, race shards, SQL script tests, root-only regression tests and stable-toolchain advisory are documented in ARTEX_AUDIT.md and UPSTREAM_CI_TEST_REPORT.md. No local run was possible.
+
+### Source contracts still incomplete
+
+- ARTEX: endpoint-by-endpoint request/response schemas, handler side effects/DB writes, streaming/cancellation semantics, all agent constructors/roles, every tool schema, provider capabilities/fallback and all CLI entrypoint flags.
+- Strix: exhaustive cloud command tree and API endpoints, full config precedence/environment key map, skill-by-skill executable/tool dependency graph, all tool constructors, complete TUI command/event state machine, viewer route/request/response/auth matrix, browser/proxy interfaces and resolved external binary inventory.
+
+### Current environment block
+
+The actual local probe remains Debian 13 x86_64, Go 1.23.2, Python 3.13.5, Node 22.16.0, uv 0.10.0. Docker, Podman, Syft, Trivy, Grype, PostgreSQL and Redis binaries/services are absent. DNS to github.com fails. This cannot satisfy ARTEX's Go 1.26.12 + PostgreSQL workflow or Strix image/SBOM requirements. The Ubuntu 24.04 environment is specified but not provisioned.
+
+### Phase 0 exit decision
+
+**Do not close Phase 0. Do not start Phase 1.** Source contracts are incomplete, ARTEX Go tests remain unverified, local independent-engine runtime verification has not occurred, Strix Docker image has not been built, and no SBOM or complete license/advisory inventory exists. AEGIS integration acceptance tests are defined but not executed.
