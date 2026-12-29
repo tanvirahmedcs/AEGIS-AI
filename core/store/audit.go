@@ -54,6 +54,9 @@ func OpenPostgres(ctx context.Context, dsn string) (*Postgres, error) {
 
 func (p *Postgres) Close() error { return p.db.Close() }
 
+// DB exposes the configured database handle to other repositories in the composition root.
+func (p *Postgres) DB() *sql.DB { if p == nil { return nil }; return p.db }
+
 func (p *Postgres) Migrate(ctx context.Context) error {
 	if p == nil || p.db == nil { return errors.New("postgres store is not initialized") }
 	if err := migrations.Apply(ctx, p.db); err != nil { return fmt.Errorf("apply database migrations: %w", err) }
