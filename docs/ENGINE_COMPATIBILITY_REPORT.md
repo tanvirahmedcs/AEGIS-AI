@@ -189,3 +189,9 @@ The original main, runner, worker and egress-proxy images build successfully at 
 ### Strix managed-cloud command surface
 
 The pinned cloud command specification is now machine-extracted (139 commands/23 groups, request parameter contracts and polling/binary metadata). This is **Source inspected**; the cloud command transport's complete response/error semantics and live integration remain **Not verified**. AEGIS must preserve the distinction between the local scan CLI and managed-cloud CLI.
+
+## ARTEX image compatibility and production risk
+
+The exact pinned ARTEX main, runner, worker and egress-proxy images all build successfully. However, Trivy reports Critical findings in every image (main 55, runner 1, worker 7, egress proxy 1), plus 1,230 High findings in main. These findings do not mean every package is reachable or exploitable, but they are a material production blocker. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) for per-image SBOMs, unique CVEs, image IDs and triage requirements.
+
+Native Go tests passing does not clear image packages or embedded binaries. AEGIS must pin and test exact image digests after remediation, and must not upgrade ARTEX dependencies or replace tools without rerunning the engine's native acceptance suite. The AEGIS adapter remains unimplemented.
