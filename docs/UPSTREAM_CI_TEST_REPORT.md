@@ -181,3 +181,11 @@ The race suite produced 52 successful package result lines (51 distinct package 
 The PostgreSQL log contained repeated lock-timeout messages for a row-locking query and an intentional `browser MCP row is read-only` trigger rejection. The test job nevertheless completed successfully; these log messages are recorded, not reclassified as failures.
 
 **Important limitation:** this first successful all-package race run did not execute the workflow's separate root-only permission/migration regressions. The four-shard upstream-equivalent matrix now includes those tests in `server-a`; its result is pending.
+
+
+## Parallel exact-pin verification runs
+
+- [Parallel run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52503969387) started four ARTEX race shards and Strix Python 3.12/3.14 + TUI/viewer/wheel checks. The ARTEX shard jobs and Strix test jobs were still running at the last poll. The image job failed before Docker build because the Dockerfile path was resolved relative to the workspace while the context was the Strix subdirectory (`lstat containers: no such file or directory`). No image/SBOM was produced by that job.
+- The image path was corrected to `-f strix-src/containers/Dockerfile` with build context `strix-src`.
+- [Parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132) uses the corrected path. Its ARTEX race shards, Strix Python tests and Docker image build were running at the last poll. Do not claim their results until jobs finish.
+- A separate ARTEX source SBOM job has since been added to the parallel workflow; its next push-triggered run is pending.
