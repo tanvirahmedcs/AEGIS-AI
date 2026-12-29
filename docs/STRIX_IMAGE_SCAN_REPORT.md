@@ -118,3 +118,15 @@ These source findings are not present at the same versions in the separate Kali 
 - License metadata: 120/138 package components; 18 missing/unknown.
 - Dependency tree confirms `anyio 4.14.1`, `pillow 12.3.0`, `pyjwt 2.13.0` are installed. AnyIO is used through Caido SDK, LiteLLM, OpenAI and MCP; PyJWT is brought by MCP through `openai-agents[litellm]`; Pillow is a ReportLab dependency.
 - The Trivy scan of the mounted virtualenv directory returned an empty filesystem result, despite the installed vulnerable versions. Do **not** interpret that as a clean scan: Trivy's scan of the repository lockfiles detects 150 vulnerabilities, including the seven Critical findings listed above. The lockfile scan is the applicable advisory evidence until the installed-environment scanner coverage is corrected.
+
+## Latest Strix image rebuild and package inventory — 2026-12-29
+
+A second exact-pin build/scan completed in [parallel audit run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864). Artifact: [strix-image-supply-chain](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139316032), ZIP SHA-256 `ebb557fef6c0cdea4b9642e07d4e87f51fc806e95ed156f5188ed28dd41f1ace`.
+
+- Latest local image ID: `sha256:727aee539559ee350c1da53505a7390d7b4468e1b9b48e73eaaf70ccb8d4d259`.
+- Latest image size: 4,172,811,947 bytes; Kali Rolling 2026.4, linux/amd64.
+- The corrected `dpkg-query` export contains **932 Debian/Kali package rows**, replacing the earlier malformed text inventory. Syft image SBOM remains 5,697 package PURLs (4,434 unique PURLs), with 2,062 license records and 3,635 missing.
+- Trivy 0.76.1 results remain 233 image findings (0 Critical, 110 High, 103 Medium, 13 Low, 7 Unknown) and 150 source/lockfile findings (7 Critical, 62 High, 54 Medium, 27 Low).
+- The root-user nmap probe still returns `/usr/lib/nmap/nmap: Operation not permitted`. Nmap is installed in the package inventory; this is an observed container runtime/capability limitation, not evidence that nmap is absent. The image tool-version probe captured Go, Python, Node, npm, uv, Nuclei, Subfinder, ffuf, Gitleaks, Trivy, Opengrep, Caido CLI, agent-browser, sqlmap and other installed tool versions.
+
+Because Kali Rolling and several Dockerfile tool installs are mutable, the latest image ID and package inventory are a build-time snapshot, not a reproducible registry digest. The image remains not production-cleared.
