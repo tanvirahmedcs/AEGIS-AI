@@ -274,3 +274,8 @@ The main image has 34 unique Critical CVE IDs. The smaller images share zlib `CV
 ## Strix viewer route audit completed
 
 The pinned viewer's 16 API routes (8 GET, 8 POST) are now documented with request fields, session and email-verification gates, callback dependencies, response behavior and transport limitations in [STRIX_VIEWER_API.md](STRIX_VIEWER_API.md). Live OTP relay, report send, steering and approval behavior remains untested.
+
+
+## Strix TUI protocol inventory completed
+
+The pinned TUI protocol v3 source map now documents message framing, handshake, capabilities, 10 command paths, event/collection schemas, revision/resync and keybindings in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md). Live interoperability and AEGIS adapter tests remain unverified.
