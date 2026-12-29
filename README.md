@@ -41,3 +41,13 @@ ARTEX is AGPL-3.0; Strix is Apache-2.0. AEGIS's license is undecided pending leg
 ## Build status
 
 No ARTEX or Strix adapter is implemented. No assessment execution is exposed. Authentication, RBAC, durable database storage, agent orchestration, model routing, dashboard, and engine parity tests remain future work.
+
+
+## Audit references
+
+- [Phase 0 consolidated audit](docs/PHASE_0_AUDIT_REPORT.md)
+- [ARTEX audit](docs/ARTEX_AUDIT.md)
+- [Strix audit](docs/STRIX_AUDIT.md)
+- [Dependency inventory](docs/DEPENDENCY_INVENTORY.md)
+- [Engine compatibility report](docs/ENGINE_COMPATIBILITY_REPORT.md)
+- [Upstream compatibility policy](docs/UPSTREAM_COMPATIBILITY_POLICY.md)
