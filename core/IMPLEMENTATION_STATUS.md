@@ -25,11 +25,12 @@ This file is the implementation ledger for the executable product. It must be up
 - [x] Numbered PostgreSQL migration runner with advisory startup lock, atomic migration ledger and checksum drift detection.
 - [x] API password login and bearer-authenticated session logout routes, enabled only with configured PostgreSQL.
 - [x] One-time bootstrap CLI that verifies a SHA-256 bootstrap token digest and transactionally provisions the first organization owner.
+- [x] Authenticated organization-scoped project list, read and create API routes with membership RBAC and audited create intent.
 
 ## Not implemented; required for production
 
 - [ ] Production identity completion: MFA, SSO/OIDC, password reset, email verification, account lockout, distributed login rate limiting, secure cookie/CSRF policy, session/device management and API-level brute-force controls. Password/session primitives, bearer middleware, login/logout routes and one-time initial owner provisioning are implemented; membership lifecycle and resource authorization are not yet wired to business API routes.
-- [ ] Membership invitations/lifecycle, resource-level RBAC/ABAC enforcement, API wiring, broader tenant-isolation integration tests, authorization approver verification and network-level DNS/IP/redirect/egress enforcement (still blocks business API exposure).
+- [ ] Membership invitations/lifecycle, complete resource-level RBAC/ABAC enforcement across all resources, engagement/authorization APIs, broader tenant-isolation integration tests, authorization approver verification and network-level DNS/IP/redirect/egress enforcement (still blocks assessment API exposure).
 - [ ] Durable authorization approval workflow, approver identity verification, action-bound approval tokens, revocation and audit integration.
 - [ ] API persistence for core domain objects, migrations/versioning and backup/restore.
 - [ ] Durable task queue, idempotency, retry policy, worker leases, cancellation and recovery.
@@ -50,4 +51,4 @@ The API does not dispatch assessments. The engine registry is empty unless adapt
 
 ## Verification
 
-A successful GitHub Actions run for the merged foundation verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`, including PostgreSQL audit integration. Identity/session, initial organization-role, project/engagement, durable authorization-scope, migration runner, login/logout and one-time owner provisioning have been committed on `feat/aegis-identity-foundation`; CI validation is pending. These repositories are not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made.
+The merged control-plane foundation passed its initial CI. The identity/tenant branch passed the isolated format-and-test workflow on 2026-12-29: Go formatting, `go test -race ./...` with PostgreSQL 16 (including the migration runner and audit integration test), `go vet ./...`, and `go build ./...`. The run formatted all Go sources and committed the result as `60392d7fb15d0cd9564eed40ff3de50b272ababb`. Project API integration is present, but broader resource isolation and assessment dispatch are not complete. These repositories are not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made.
