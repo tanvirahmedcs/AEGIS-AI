@@ -217,3 +217,8 @@ The 78 built-in Markdown skills and 9 operational packs are inventoried at the e
 ## Strix TUI and viewer compatibility
 
 Protocol v3, capability negotiation, state/collection revisions, chunked bootstrap/delta/resync, structured command errors, local IPC and the native viewer route set are documented in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). Preserve the native Go sidecar and Python viewer; do not replace them with simplified interfaces. The viewer's URL bearer token, non-Secure cookie, unbounded POST body and remote-exposure model require hardening before production use.
+
+
+### Strix skill/runtime compatibility
+
+All skill documents and top-level packs have source-level dependency inventories. Several referenced optional tools are not explicitly bundled in the base sandbox image and must be provisioned through separately approved host/MCP/plugin dependencies. Do not claim full skill parity solely from the 78+9 document inventory. Runtime validation remains **Not verified**.
