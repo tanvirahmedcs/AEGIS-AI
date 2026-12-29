@@ -67,3 +67,40 @@ The exact-pin CI govulncheck job used Go **1.27.5** (the action inputs specify `
 ### ARTEX workflow detail
 
 The CI run used Ubuntu 26.04. The govulncheck job used Go 1.27.5 (stable override) and explicitly reported “No vulnerabilities found.” The Go suite was not run in that push workflow because the path filter did not select Go-related jobs; those jobs were skipped, not passed.
+
+
+## ARTEX Go CI gate — complete source-level reconstruction
+
+**Pinned source:** `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`, `.github/workflows/ci.yml` (blob `4589a5d8265c204b4c41c27b3c9ab741d198ce45`).
+
+### Why Go jobs were skipped in CI run #7194
+
+The `changes` job uses `dorny/paths-filter`. The `go` filter excludes docs, web, extension, screenshots, benchmark/posture scripts and top-level Markdown. The Go gate runs on `workflow_dispatch`, a failed path-filter job, or a push/PR with `go != false`. The #7194 push changed docs/shell/web areas and did not select the Go gate. Thus `go-checks`, all four `go-test` shards and the required `go` gate were skipped. This was a path-filter decision, not a Go test failure.
+
+### Pinned Go checks job
+
+- Go toolchain: `go-version-file: go.mod`; manifest declares Go 1.26.12.
+- PostgreSQL: runner-local PostgreSQL service; `systemctl start postgresql`; readiness via `pg_isready -h localhost -p 5432`.
+- Role/database: `artex` role with login, SUPERUSER and password `testpass`; database `artextest`.
+- Environment: `ARTEX_PG_DSN=postgres://artex:testpass@localhost:5432/artextest?sslmode=disable`.
+- Commands: `gofmt -l $(git ls-files '*.go')`; `go mod tidy -diff`; `go mod verify`; `go build ./...`; cross-build Darwin arm64, Darwin amd64, Windows amd64; `go vet ./...`.
+- SQL checks: create `artextest_sqlscripts`; run `.github/scripts/setup-index-db.go`; apply and roll back `scripts/sql/20261115-task-query-indexes.sql`; validate `scripts/sql/asset-ip-inet-index.sql` idempotence and reject an index with an unexpected definition.
+- Additional unit: `go test ./traffic/hookvm`.
+
+### Pinned race-test matrix
+
+- Four shards: `server-a`, `server-b`, `traffic-db`, `other`.
+- All use PostgreSQL and `ARTEX_PG_DSN` above.
+- The two server shards compile `./server` with race instrumentation, verify their test-name regexes are disjoint and cover every Test/Example/Fuzz entry, then execute selected tests.
+- Server shard A uses `-run '^Test[A-Na-n]'`; shard B uses `-run '^(Test($|[^A-Na-n])|Example|Fuzz)'`.
+- `traffic-db` includes `traffic` and `db`; `other` covers remaining packages except `traffic/hookvm`, which is tested in go-checks.
+- Race invocation includes `-race -p <1|2|4> -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -timeout 20m`.
+- Server-A additionally executes root-only permission/migration regression tests with `sudo`: PermissionMigration, RunDir, ShareTask/ShareRun/ShareWith, archive/restore ownership, PrepareExecPrivilege, isolation, LockDown and OpenJepaDir tests.
+
+### Stable-toolchain advisory
+
+The separate `go-stable` job uses `go-version: stable`, runs build, vet and `go test -p 2 ./...`, and is `continue-on-error: true`. It is a toolchain-drift advisory, not the pinned required check. Do not confuse its result with the Go 1.26.12 gate.
+
+### Current verification state
+
+All commands and dependencies above are **Source inspected**. They have **not been Locally reproduced** in the AEGIS runner. Required local preconditions include Ubuntu runner with Go 1.26.12, PostgreSQL server/client and role/database setup, package/module network or populated module cache, and permissions for root-only tests. No command output or pass/fail is claimed for this local audit.
