@@ -157,3 +157,6 @@ Use these exact labels; they are not interchangeable:
 | Local reproduction / end-to-end integration | Not verified | No dedicated Ubuntu runner available; no AEGIS adapter implementation. |
 
 Do not mark a capability “verified” solely because its source is mapped or because an unrelated CI job passed. Per-capability records must retain source paths, dependencies, integration strategy, required tests and limitations.
+
+
+Integration test specification: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md). No acceptance test is yet integration-tested.
