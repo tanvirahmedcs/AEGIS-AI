@@ -286,3 +286,17 @@ The dependency versions above are manifest/lockfile-derived at the pinned source
 
 
 Runtime and integration verification gates are tracked in [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md) and [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md).
+
+
+## Automated SBOM and advisory scan pipeline (pending execution)
+
+The pinned audit workflow now includes:
+- ARTEX source CycloneDX and SPDX SBOM generation from the exact checkout using Syft 1.20.0.
+- ARTEX source Trivy filesystem scan using Trivy 0.76.1.
+- Strix source CycloneDX and SPDX SBOM generation.
+- Strix source Trivy filesystem scan.
+- Strix Docker image CycloneDX SBOM.
+- Strix image Trivy vulnerability/misconfiguration scan.
+- Container package inventory from `dpkg-query` plus version probes for installed external tools.
+
+These are workflow definitions, not completed scans. The first run failed before the Docker image was built due to an incorrect AEGIS Docker build context and did not produce SBOMs. The corrected workflow is queued; add resolved versions, license fields, vulnerability IDs/severities, database timestamps and artifact digests only after the jobs complete and their artifacts are inspected.
