@@ -4,6 +4,7 @@
 
 | Capability | ARTEX | Strix | AEGIS implementation | Test status |
 |---|---|---|---|---|
+| Authorization record and URL scope check | Identified: target gates, approvals, budgets, egress | Identified: scope prompts, action approvals, sandbox | Partial: local Go validator/CLI; no identity verification, persistence, DNS/IP enforcement, or dispatch | Go unit tests pass; no engine integration |
 | Autonomous planning / goal decomposition | Identified: planner/intents | Identified: runner/agent workflow | Planned: central planner plus engine-native planners | Pending |
 | Multi-agent execution / delegation | Identified: planner + workers | Identified: agent factory/processes | Planned: agent registry and delegation layer | Pending |
 | Agent memory / session history | Identified: transcripts, graph facts, compaction | Identified: sessions, run context, notes | Planned: scoped shared memory with provenance | Pending |
@@ -82,6 +83,7 @@
 
 ## Verification state as of this revision
 
+- AEGIS authorization policy: **Locally tested** — `core/policy` and `core/cmd/aegis-policy`; this checks a supplied record and URL host/scheme/port only and is not an authorization service or engine safety boundary.
 - Source-mapped: core architecture, route registration, principal entrypoints, main agent/runtime modules, major tool families, migration locations, deployment/CI locations.
 - Partial: handler contracts, complete CLI options for all binaries, exact tool and skill configuration, provider matrix, runtime image contents, viewer/TUI protocols.
 - Not implemented in AEGIS: all engine adapters, unified data projections, orchestration, dashboard and runtime parity tests.
