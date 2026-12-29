@@ -67,3 +67,5 @@ No ARTEX or Strix adapter is implemented and no assessment execution is exposed 
 - [ARTEX container image SBOM and vulnerability report](docs/ARTEX_IMAGE_SCAN_REPORT.md)
 
 - [Strix cloud command request contracts](docs/STRIX_CLOUD_CONTRACTS.md)
+
+- [Strix local viewer HTTP API](docs/STRIX_VIEWER_API.md)
