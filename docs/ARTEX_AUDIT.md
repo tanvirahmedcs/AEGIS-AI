@@ -204,3 +204,24 @@ The PlannerTools/WorkerTools/MainAgentTools methods in `agent/tools.go` and `age
 ### Remaining agent/tool gaps
 
 The source families and principal role assembly are mapped. Full machine-readable JSON Schema and argument-validation inventory for every tool, exact tool availability gates, every Ghidra/probe configuration dependency, and every MCP/skill deferred-tool lifecycle are still not fully captured. These remain **Source inspected in part / Not verified** at individual-tool contract level.
+
+
+## Representative handler contracts inspected (not exhaustive)
+
+These examples demonstrate why a route table alone is not a complete API contract.
+
+| Route / handler | Request/response contract observed | Side effects, async and errors |
+|---|---|---|
+| `POST /api/tasks` and `POST /api/tasks-heavy` → `createTask` | `createTaskReq`: name/category, description/goal, single or ordered LLM profile IDs, source task IDs, company IDs, timeout, rotate/heartbeat/quiet, target gate/turbo, seed-first-intent, coverage/task mode/memory profile, skip-goal-decomposition, escalation profile, hypothesis branches, bootstrap grace, coverage profile/risk classes, intercept rules and test credentials. | Validates profile availability, source IDs, companies, goal gate, memory profile, mode, intercept rules, credentials and numeric limits; promotes staged uploads before publication; calls `createTaskWithContext`; seeds operator scope; starts async `launchTask`; returns 201 task DTO. Errors include 400 invalid inputs, 503 sandbox memory preflight, 500 storage/internal failures. |
+| `POST /api/tasks/{id}/control` → `control` | JSON `{"action":"pause|resume|resume_planning"}`. | Resolves task, delegates to task control state machine; 404 unknown task, 400 malformed/unsupported action, 409 control conflict. |
+| `POST /api/tasks/{id}/intents/{iid}/control` → `controlIntent` | JSON action pause/resume/cancel, optional reason and cancel mode soft/hard. | Acquires in-flight task-operation lease before mutation; validates intent ID; applies control; 404/400/409 errors. Worker is stopped before cleanup/state mutation to avoid late tool writes recreating deleted graph records. |
+| `POST /api/tasks/{id}/intents/{iid}/rerun` → `rerunIntent` | Path task/intent IDs; no body shown in handler. | Acquires task operation lease, checks sandbox cleanup, reads and reopens only rerunnable states, admits resume; restores prior intent on admission failure; queues task revival. |
+| `POST /api/tasks/{id}/scope` → `taskScopeAdd` | JSON `kind`, `value`, `reason`. | Writes operator scope to asset store; refreshes task company view best-effort; resets frontier gate and notifies scope approval; 404/503/400/200. |
+| `DELETE /api/tasks/{id}/scope/{sid}` → `taskScopeDelete` | Path task/scope IDs. | Deletes task scope row, resets frontier gate, refreshes companies best-effort; 404/500/200. |
+| `GET /api/findings/{id}` → `getFinding` | Path finding ID; optional `context_task` query for provenance view. | Reads PostgreSQL finding, resolves asset IDs and checks finding provenance in requested task; uses 404 for unavailable context/finding. |
+| `PATCH /api/findings/{id}` → `patchFinding` | Partial status/report_state/severity/name/vulnclass/cvss_vector. CVSS score/rating are rejected as computed fields. | Validates enum values, canonicalizes CVSS vector, rejects NUL text, calls `db.PatchFinding`; finding, graph-node mirror and status-change event registration occur in one DB transaction, notification registration failure is logged; returns updated finding DTO. |
+| `POST /api/chat` → `chat` | JSON message, optional attachments and segment. | Main-agent conversation can continue while planner/worker task is paused; LLM mode returns 202 accepted, rule fallback returns 200; task deleting/conflicting state returns 409. |
+| `GET /api/activity/stream` → `streamActivity` | Query task/intent/since; SSE reconnect uses `Last-Event-ID` precedence over query cursor. | Authenticated principal and session token rechecked during stream; subscribes before replay, replays PostgreSQL activity in batches of 500, deduplicates live events by ID, sends 20-second keepalive, ends on client/server shutdown or auth loss. DB is source of truth because broadcaster is lossy. |
+| `GET /api/report` → `getReport` | Task query; returns generated report from findings/assets/coverage data. | Reads task exploration findings, PostgreSQL counts, coverage ledger/residual; fails with 500 on unavailable source data rather than rendering misleading zero values. |
+
+The complete API handler matrix still needs all remaining routes' request DTOs, query parameters, success/error schemas, DB transactions, file operations, queue/workers, streaming and auth/object-level checks. The table above is a verified sample only; it must not be generalized to all 343 route registrations.
