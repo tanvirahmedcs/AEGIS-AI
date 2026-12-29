@@ -249,3 +249,8 @@ Do not change a row to “preserved” or “integrated” until the native inte
 ### ARTEX image supply-chain status
 
 All four original ARTEX images (main, runner, worker, egress-proxy) are **Locally reproduced — built** and scanned. Trivy found 64 Critical and 1,521 High findings across the four images (7,890 total findings). Main/runner run as root; license metadata missing for 1,612/3,090 per-image package entries. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). This is a material security blocker; image builds passing does not mean images are production-safe.
+
+
+### Strix cloud command contract update
+
+The complete declarative command/request inventory is now **Source inspected** and machine-extracted: 139 commands across 23 groups, with method/path, 120 query and 166 body parameter definitions, required flags, binary output and polling metadata. Response schemas and live HTTP error/transport behavior remain incomplete. See [STRIX_CLOUD_CONTRACTS.md](STRIX_CLOUD_CONTRACTS.md).
