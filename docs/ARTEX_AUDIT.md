@@ -259,3 +259,8 @@ Additional pinned source review:
 - Tool assembly order is: native role base → dynamic skill/MCP/host augmentation → DB tool binding/schema/default resolution → run filters → deferred built-in handling → optional Tool RAG → finding workflow guidance → panic guard. Tool RAG and deferred-tool unlocking must remain ordered as implemented.
 
 This fills important dynamic assembly and tool-availability behavior, but it does not constitute a complete parameter schema inventory for every CoreTool.
+
+
+## Local Go verification result
+
+The pinned ARTEX Go verification is now **Locally reproduced — passed** in [AEGIS Actions run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945), job ID `162422010311`. Actual environment: Ubuntu 24.04, Go 1.26.12 linux/amd64, PostgreSQL 16.16. Formatting, module tidy/verify, native build, Darwin arm64/amd64 and Windows amd64 cross-builds, vet, SQL index apply/rollback/invalid-definition integration checks, direct `traffic/hookvm` tests and full `go test -race -p 2 ... ./...` all passed. The full race suite returned 52 successful package lines (51 unique; hookvm appears twice) and four no-test-file packages. No Go test failure or race detector finding was present. Root-only permission/migration tests are still pending in the parallel four-shard matrix.
