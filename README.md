@@ -60,3 +60,5 @@ No ARTEX or Strix adapter is implemented. No assessment execution is exposed. Au
 - [Integration acceptance tests](docs/INTEGRATION_ACCEPTANCE_TESTS.md)
 
 - [Phase 0 pinned engine audit workflow](.github/workflows/phase0-engine-audit.yml)
+
+- [Strix image and dependency scan report](docs/STRIX_IMAGE_SCAN_REPORT.md)
