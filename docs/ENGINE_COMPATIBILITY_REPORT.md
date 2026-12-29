@@ -134,3 +134,8 @@ The first ARTEX Go checks are distinct from upstream CI. The first local Strix f
 ### ARTEX verification status update
 
 ARTEX Go build, formatting, module integrity, cross-build, vet, SQL integration and full all-package race suite are now **Locally reproduced — passed** at the exact pinned SHA in [AEGIS run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945). Root-only permission/migration regression tests remain pending in the parallel shard matrix. No AEGIS adapter integration has been tested.
+
+
+### Strix image and supply-chain verification
+
+Strix pinned image build is now **Locally reproduced — passed**. Image SBOM and Trivy reports are generated. The image scan has 0 Critical but 110 High findings; the source/lockfile scan has 7 Critical and 62 High findings. This does not establish production readiness. Python environment SBOM and corrected package inventory/nmap probe remain pending. AEGIS engine integration remains untested.
