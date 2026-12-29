@@ -198,7 +198,10 @@ func main() {
 			case *ast.BasicLit:
 				if x.Kind == token.STRING {
 					s, _ := strconv.Unquote(x.Value)
-					if strings.Contains(strings.ToLower(s), "text/event-stream") || strings.Contains(strings.ToLower(s), "sse") { r.Streaming = true }
+					lower := strings.ToLower(s)
+					// Match explicit SSE media/protocol markers only. A generic "sse" substring
+					// also occurs in unrelated words such as "asset" and creates false positives.
+					if strings.Contains(lower, "text/event-stream") || strings.Contains(lower, "server-sent events") { r.Streaming = true }
 				}
 			case *ast.TypeAssertExpr:
 				if exprString(fset, x.Type) == "http.Flusher" { r.Streaming = true }
