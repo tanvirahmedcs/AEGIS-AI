@@ -36,3 +36,18 @@ Observed viewer POST dispatch paths: `/api/event`, `/api/auth/otp/start`, `/api/
 ## Runtime status
 
 No Strix tests/builds executed. Docker/Podman absent; outbound DNS unavailable; Python 3.13.5 does not match CI matrix Python 3.12/3.14; Node 22 does not match viewer CI Node 24. No pinned checkout, image, SBOM, resolved package versions or advisory results exist. Environment block, not test failure/pass.
+
+
+## Upstream CI evidence for exact pin
+
+GitHub Actions evidence for the pinned revision:
+- CI run #1302: lint job passed uv lock check, Ruff lint/format, mypy and Bandit.
+- Python pytest jobs passed on Python 3.12 and 3.14.
+- TUI job passed gofmt, `go vet ./...`, `CGO_ENABLED=0 go build` and `go test -race ./...`.
+- Viewer job passed `npm ci`, `npm run build` and committed static bundle consistency.
+- Wheel job passed `uv build --wheel`, packaged TUI/viewer checks, clean-environment install/CLI checks and Vertex AI/Bedrock dependency checks.
+- Binary run #189 passed `make tui-build`, PyInstaller build, `dist/strix --version` and provider dependency checks.
+
+Links: [Strix CI #1302](https://github.com/usestrix/strix/actions/runs/51636809258), [Binary #189](https://github.com/usestrix/strix/actions/runs/51636809054).
+
+This confirms those workflow jobs passed at the pinned revision. It does not establish Docker image build success, exact installed security binary versions, SBOM, advisory completeness or every skill's operational behavior.
