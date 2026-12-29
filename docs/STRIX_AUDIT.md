@@ -464,3 +464,10 @@ Pinned `strix/interface/viewer/server.py` has 16 API routes: 8 GET and 8 POST. T
 - Agent steering and approval decisions are callback-gated to the TUI/controller.
 - Viewer uses HTTP and does not provide built-in TLS; keep loopback-bound or use protected transport. Do not treat it as a general engine REST API.
 - Source routes and behavior are mapped; no live OTP relay/report send/steer/approval integration test was executed.
+
+
+## Complete Strix TUI protocol v3 source contract
+
+The TUI protocol and all 10 command paths are now mapped in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md). This includes framing/handshake, capability negotiation, message types, command payloads/guards, revisioned state and collections, event data shapes, request ID deduplication, resync, size limits and global keybindings.
+
+Protocol v3 uses `hello`/`ready` negotiation, length-prefixed JSON frames, structured command results and revisioned `agents`, `events`, `vulnerabilities` collections. Event types are `chat` and `tool`; event version increments preserve streaming/tool update semantics. This is source-inspected only; no live AEGIS sidecar interoperability test has been run.
