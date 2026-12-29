@@ -179,3 +179,54 @@ The extractor marked documents containing network references, filesystem/process
 ## Interpretation and remaining work
 
 This completes the Markdown file inventory at the pinned source revision. It does **not** complete runtime behavior analysis for each skill. For every skill, AEGIS still needs to map referenced tools to actual registry functions, check whether the tool exists in the selected runtime, inspect the Python implementation and sandbox permissions, identify credentials and environment variables, determine network destinations and file-system side effects, and test scope/approval behavior. The missing kubectl and nonfunctional Nmap probe must be addressed before claiming full Kubernetes/internal-network skill parity.
+
+## Per-skill dependency extraction and stock-image gap analysis
+
+A second extractor parsed all 87 Markdown documents and records dependency sections, code lines, environment-variable references, install commands and mentioned binaries. Evidence: [skill dependency workflow run #4](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52511238226), [JSON artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52511238226/artifacts/18139398154).
+
+| Metric | Result |
+|---|---:|
+| Documents with code blocks/lines | 52 |
+| Extracted code lines | 1,241 |
+| Documents with dependency sections | 29 |
+| Dependency-section lines | 360 |
+| Documents with environment-variable references | 27 |
+| Environment-variable references | 78 |
+| Unique environment-variable names | 71 |
+| Documents with install commands | 4 |
+| Install command references | 12 |
+| Documents mentioning binaries | 72 |
+| Binary references | 208 |
+| Unique binary names | 36 |
+| Documents mentioning MCP | 6 |
+
+### Missing binaries referenced by skills
+
+Cross-checking the 36 mentioned binary names against the exact pinned Dockerfile and the latest 932-row package inventory identifies ten missing commands:
+
+| Missing binary | Skills that reference it |
+|---|---|
+| adb | vulnerabilities/authentication_jwt |
+| aws | cloud/aws; cloud/kubernetes; reconnaissance/asset_discovery; technologies/grafana_prometheus; tooling/httpx; vulnerabilities/http_request_smuggling; vulnerabilities/ssrf; vulnerabilities/weak_password_detection |
+| az | cloud/azure |
+| docker | cloud/kubernetes; reconnaissance/internal_network; vulnerabilities/agentic_system_security; vulnerabilities/information_disclosure; vulnerabilities/rce; vulnerabilities/ssrf; vulnerabilities/xxe; multiple top-level operational packs |
+| gcloud | cloud/gcp |
+| hashcat | technologies/active_directory |
+| helm | cloud/kubernetes |
+| john | technologies/active_directory |
+| kubectl | cloud/gcp; cloud/kubernetes |
+| terraform | cloud/gcp; tooling/opengrep; vulnerabilities/subdomain_takeover |
+
+These are documented command references, not proof that every scan requires every binary. However, the pinned image does not install these tools, and several skill documents assume they are available. The AWS skill explicitly states that awscli is present in the sandbox, but the Dockerfile does not install AWS CLI and the package inventory contains no awscli package. Azure CLI, Google Cloud SDK, Terraform, Helm, Docker CLI, hashcat, John the Ripper and Android adb are also absent from the image build instructions/package inventory.
+
+### Additional install-on-demand references
+
+Twelve install command references appear in four documents:
+- aws: pip requirements and cloudsplaining; notably, no AWS CLI installation command despite the claim that awscli is already present.
+- npx-confusion: npm exec invocation for the test package.
+- active_directory: kerbrute, BloodHound CE collector, bloodyAD, Certipy, Coercer, Impacket, ldapdomaindump and NetExec.
+- hurl: brew install hurl, which is not a native Kali/Debian package-manager instruction.
+
+The image includes dirsearch, Chromium/Playwright support, Nmap, Nuclei, Subfinder, Naabu, ffuf, sqlmap, HTTPX, Katana, Gospider, Interactsh, Go, Python, Node/npm, Gitleaks, Trivy and Opengrep. Nmap remains installed-but-not-executable under the root probe. The exact tool versions and package inventory are in the Strix image scan report.
+
+**Disposition:** the Markdown inventory is complete, but the default image does not provide full skill parity. AEGIS must either add and pin the missing tools (then rebuild and rescan), or mark the affected skills unavailable unless their dependency is provisioned. Do not silently substitute another tool or claim a skill is fully operational when a required binary is absent.
