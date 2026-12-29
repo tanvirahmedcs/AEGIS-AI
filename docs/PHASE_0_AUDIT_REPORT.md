@@ -236,7 +236,7 @@ The audit now has substantial exact-pin runtime and supply-chain evidence. This 
 
 ### Remaining Phase 0 blockers
 
-1. Reconcile the 343-route manual count with the AST extractor's 342 registrations (335 static patterns + 7 dynamic expressions).
+1. Preserve the route-count distinction in documentation: 342 permission-wrapped API registrations plus one SPA fallback route outside the API permission wrapper; ensure no other route family is omitted.
 2. Complete ARTEX handler-by-handler DTO/validation/response/auth/object-ownership/DB/file/external-side-effect/SSE/cancellation mapping. The extractor is a syntax index, not a semantic contract.
 3. Complete ARTEX agent/tool/provider/CLI and migration inventories, including native side effects and exact integration dependencies.
 4. Complete Strix per-skill dependencies/credentials/network/filesystem/effects; all cloud command request/response/error schemas; full TUI protocol/viewer route/frontend event map; direct environment reads; and live browser/proxy/MCP contracts.
