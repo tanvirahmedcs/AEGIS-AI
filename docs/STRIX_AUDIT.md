@@ -1,58 +1,38 @@
-# Strix source audit
+# Strix Audit — pinned source inventory and open contracts
 
-**Repository:** https://github.com/usestrix/strix  
-**Branch reviewed:** `main`  
-**Package version observed:** `1.8.1` in `pyproject.toml`  
-**Review type:** repository-tree inventory, README/docs/packaging review, and targeted source inspection.  
-**Status:** preliminary source audit; not yet a line-by-line audit of all modules or a runtime compatibility test.
+**Pin:** `usestrix/strix@1435efc26a73d0fcf7f8f2e572c610980716d71d`. Source-inspection status only; not runtime verification.
 
-## Verified architecture and capabilities
+## Confirmed inventory
 
-Strix is a Python 3.12+ application distributed as the `strix-agent` package with a `strix` CLI entry point. It uses the OpenAI Agents SDK and LiteLLM/provider integrations, Pydantic configuration, Docker-based execution sandboxes, MCP tool connections, skills, and a local viewer/reporting interface. Its repository also contains a Go-based TUI sidecar and a Vite/React viewer frontend.
+| Area | Source locations | Confirmed facts | Status |
+|---|---|---|---|
+| CLI/cloud | `strix/interface/main.py`, `cli_args.py`, `cli.py`, `platform_cli.py` | Scan CLI includes multiple target types, target files, instructions, skills, external skill dirs, workspace mounts, interactive modes and fail-on severity. | Full parser/cloud command tree open |
+| Agents | `strix/agents/factory.py`, `prompt.py`, `core/runner.py`, `core/agents.py`, `core/sessions.py` | Root/child agent factory and native runner/session model. 44 base function-tool names enumerated previously. | Partial; SDK/dynamic tools open |
+| MCP | `strix/tools/mcp/{config,loader,client,registry,agent_tools}.py` | Dynamic per-run registry, discovery, sessions and reconnect. | Partial |
+| Skills | `strix/skills/`, `skills/*/SKILL.md` | 78 built-in skill docs plus 9 top-level operational packs. | Per-file dependencies and side effects open |
+| Docker | `containers/Dockerfile` | Kali rolling base; runtime package declarations; builder tools include httpx, vulnx, gospider, interactsh-client, govulncheck via `@latest`, Katana v1.8.0, Gitleaks v8.30.1. | Declared only; resolved image inventory open |
+| TUI | `strix/interface/tui/` | Protocol v3, Go sidecar/Python backend. | Full messages, commands, events and state transitions open |
+| Viewer | `strix/interface/viewer/server.py`, `auth.py`, frontend | Capability/session-cookie model; partial POST/GET paths documented in deep dive. | Full route/auth/DTO/stream map open |
+| LLM/config | `strix/llm/`, `strix/config/`, `pyproject.toml` | LiteLLM/provider and effort-model settings; approvals, dedupe and context controls. | Complete config/env/provider matrix open |
 
-The upstream README identifies these capabilities:
-- Autonomous application security testing and penetration testing.
-- Multi-agent collaboration and orchestration.
-- Vulnerability validation and proof-of-concept generation.
-- CLI workflows, remediation guidance, auto-fix capabilities, and reporting.
-- CI/CD and GitHub Actions integration.
+## Manifest-derived dependency facts
 
-The source tree and targeted code inspection confirm dedicated modules for:
-- Agent factory, prompts, scope guidance, core runner, agent processes, sessions, execution and action approvals.
-- Tool packages for browser automation, shell, proxy/Caido, MCP, code patching, coverage, reporting, threat modeling, notes, skills, and operator handoff.
-- MCP connection registry with per-run shared sessions, deferred discovery, and tool dispatch.
-- Docker sandbox runtime, backend/session management, and configurable container resources/networking.
-- LLM/provider configuration, request logging, context budgeting, retry/failure handling, and model/provider settings.
-- Reports, SARIF output, PDF generation, deduplication, usage/cost tracking, and run history.
-- CLI, interactive mode, TUI, live viewer, auth, and report UI.
-- Security skills covering application/API testing, source-code analysis, OWASP testing, vulnerability classes, reconnaissance, cloud technologies, and tool usage.
-- CI workflows and test coverage across execution, approvals, agent processes, MCP, Docker, proxy, CLI, reporting, viewer, and LLM behavior.
+Pinned `pyproject.toml`: package `strix-agent` 1.8.1, Apache-2.0, Python `>=3.12`. Runtime dependency constraints include `openai-agents[litellm]>=0.19.0,<0.20`, `openai>=2.45.0,<3`, `litellm>=1.111.0`, `google-auth>=2.0.0`, `boto3>=1.28.0`, `pydantic>=2.11.3`, `pydantic-settings>=2.13.0`, `docker>=7.1.0`, `requests>=2.32.0`, `cvss>=3.2`, `caido-sdk-client>=0.2.0`, `reportlab>=4.0`, `pypdf>=5.0`, `cryptography>=48.0.1,<49`, `pyyaml>=6.0`, plus other dependencies. Dev requirements include pytest, pytest-asyncio, ruff, mypy, pyright and Bandit. `uv.lock` is the resolved graph; exact versions and transitive licenses require parsing/scanning that lock at the pinned commit.
 
-## Source areas inventoried
+## Required per-skill evidence
 
-Top-level areas include `containers/`, `docs/`, `scripts/`, `skills/`, `strix/`, and `tests/`. Important source packages include `strix/agents/`, `strix/config/`, `strix/core/`, `strix/interface/`, `strix/llm/`, `strix/report/`, `strix/runtime/`, and `strix/tools/`.
+For all 78 built-ins and 9 top-level packs: exact path/name, loader precedence, tools/binaries and versions, install source, env/credentials, network destinations, filesystem reads/writes, artifacts, external side effects, scope/approval requirements, destructive risk, MCP/browser/Caido/cloud dependencies, prompt-only versus executable behavior, and validation tests. Counts are inventory facts, not proof every skill's behavior has been reviewed.
 
-Targeted files inspected include `README.md`, `pyproject.toml`, `LICENSE`, `strix/tools/mcp/registry.py`, and `strix/runtime/docker_client.py`; repository paths also identify the CLI, runner, agent factory, configuration, report writer, tests, container entrypoint, viewer and TUI.
+## Docker, binary and SBOM status
 
-## Important integration implications
+Dockerfile declarations are not a resolved binary inventory. Kali rolling and mutable `@latest` references require a real image build, digest capture, package query, executable version probing and provenance collection. No image was built, no SBOM generated, and no advisory scan performed.
 
-1. Strix's public integration surface is currently centered on its CLI/runtime and per-run execution model; do not assume a stable general-purpose remote REST API exists without endpoint-level verification.
-2. Preserve its CLI flags, configuration, skills, agent execution lifecycle, approval semantics, viewer/TUI workflows, and output artifacts.
-3. The Docker sandbox is a core runtime boundary. AEGIS must not weaken its container configuration or flatten its sandbox into the API container.
-4. MCP is a dynamic tool-connection subsystem, not just a list of static tools. Preserve per-run registry/session semantics and tool authorization.
-5. The viewer and TUI are original product interfaces. The AEGIS dashboard may embed/link/aggregate them initially rather than replacing their functionality.
-6. Strix's upstream README describes both open-source and cloud/enterprise offerings. AEGIS can preserve only functionality available in the public repository and properly licensed dependencies; hosted proprietary services are not assumed to be included.
+## TUI and viewer gaps
 
-## Audit gaps / next inspection
+TUI protocol v3 message families include message envelope, agent, connection, event, hello, approval, snapshot, state update, collection bootstrap/operation/delta, command error and command result. Need every field, enum, direction, command, event, state transition and overlay binding.
 
-- Trace CLI argument parsing through scan setup, runner, session persistence, and process lifecycle.
-- Enumerate every built-in tool, skill, and supported MCP transport/configuration.
-- Inspect all approval types, patch application behavior, and safe-mode/scope boundaries.
-- Map viewer routes, authentication, live event protocol, and report formats.
-- Review cloud-facing code paths and clearly separate public self-hosted OSS functionality from hosted/proprietary integrations.
-- Run the upstream test suite and container build in an isolated environment, recording commit SHA and toolchain.
-- Build a complete feature-by-feature compatibility matrix with evidence links to source files/tests.
+Observed viewer POST dispatch paths: `/api/event`, `/api/auth/otp/start`, `/api/auth/otp/verify`, `/api/auth/forget`, `/api/report/send`, `/api/feedback`, `/api/agents/steer`, `/api/approvals/decide`; GET includes `/api/runs` and `/api/capabilities`. These are partial observations, not a complete route table. Extract method/path, request/response schema, auth guard, side effects, streaming and frontend consumer.
 
-## Current AEGIS status
+## Runtime status
 
-No Strix code has been copied, modified, or embedded in AEGIS. No Strix adapter has been implemented or tested. All capabilities above are **audited/identified**, not yet preserved by AEGIS.
+No Strix tests/builds executed. Docker/Podman absent; outbound DNS unavailable; Python 3.13.5 does not match CI matrix Python 3.12/3.14; Node 22 does not match viewer CI Node 24. No pinned checkout, image, SBOM, resolved package versions or advisory results exist. Environment block, not test failure/pass.
