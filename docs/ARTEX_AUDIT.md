@@ -1,57 +1,45 @@
-# ARTEX source audit
+# ARTEX Audit — pinned source inventory and open contracts
 
-**Repository:** https://github.com/BaaRai/ARTEX  
-**Branch reviewed:** `main`  
-**Review type:** repository-tree inventory, README/install/deployment review, and targeted source inspection.  
-**Status:** preliminary source audit; not yet a line-by-line audit of all modules or a runtime compatibility test.
+**Pin:** `BaaRai/ARTEX@80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`. This is a source-level audit snapshot, not a runtime-verification report.
 
-## Verified architecture and capabilities
+## Confirmed inventory
 
-ARTEX is a self-hosted Go application with a Next.js web interface, PostgreSQL persistence, Docker-managed execution components, and an embedded web UI in its Go distribution. The repository has substantial source areas for the agent runtime, server/API, database, traffic capture, interception/policy, sandboxing, evidence, reporting, LLM policy/pooling/recording, notifications, skills, and auxiliary commands.
+| Area | Source locations | Confirmed facts | Status |
+|---|---|---|---|
+| API | `server/server.go`, `server/routes.go`, helper route files | 343 static route registrations: 328 in server.go, 15 in helper files; dynamic path families remain to expand. | Partial |
+| Authorization | `server/routes.go` | Registration helper rejects missing permission; middleware distinguishes public/authenticated principals and denies unknown permission. | Shared mechanism inspected; per-handler mapping open |
+| Agent runtime | `agent/planner.go`, `agent/worker.go`, `agent/assembly.go` | Planner/worker architecture; native tool augmentation and deferred MCP metadata. | Partial |
+| Tool registry | `agent/tools.go`, `agent/toolcatalog.go`, `agent/assembly.go` | Built-ins plus skill/MCP augmentation, database overrides, filters, optional tool-RAG, unlock callbacks, cleanup and panic guard. | Partial |
+| Graphs | `db/assets.go`, `db/explorations.go` | Asset and exploration graphs are separate stores. | Partial |
+| Persistence | `db/migrations/`, `db/schema.sql` | 52 SQL migration files plus baseline schema. | Count verified; migration semantics open |
+| Entrypoints | `cmd/*/main.go` | 13 executable entrypoints. | Names inventoried; full CLI contracts open |
+| Skills | `skills/` | 23 skill documents. | Names inventoried; per-skill effects/deps open |
+| Config | `config/config.go` | Config precedence and PostgreSQL/skill/JWT/proxy/frame-ancestor variables inspected. | Partial |
+| Proxy/evidence/sandbox | `traffic/`, `intercept/`, `evidence/`, `sandbox/`, `landlock/`, `egress/` | Native traffic capture, evidence, OS sandbox and egress controls. | Detailed behavior map open |
+| LLM | `llmpool/`, `llmpolicy/`, `llmrec/`, provider handlers | Provider profiles, policy, recording and failover-related code. | Provider matrix open |
 
-The upstream README describes a planner/worker loop: a planner decomposes goals into intents, workers execute tools, and results are written to two linked graphs:
-- **Asset graph:** shared target inventory and relationships.
-- **Exploration graph:** per-task goals, intents, facts, findings, hints, and progress lineage.
-- **Anchors:** connect exploration nodes to concrete assets.
+## API contract acceptance requirements
 
-The README and inspected source paths also establish:
-- Agent assembly and dynamic tool augmentation, including skills and MCP tools.
-- Planner scheduling, worker execution, task budgets, compaction, reassessment, and multi-model worker rotation/failover.
-- Human approval and tool/action gates, target-scope controls, egress controls, and untrusted-output boundaries.
-- HTTP recording/interception proxy and browser/traffic capture paths.
-- PostgreSQL-backed assets, findings, task state, evidence, and activity.
-- Evidence collection, verification/export tooling, finding triage, CVSS support, reports, and retesting workflows.
-- Docker sandbox and runner/worker/egress-proxy services, with additional hardening and platform overlays.
-- LLM provider configuration, model pools, health/failover policy, request recording, and local model guidance.
-- CLI/server commands and optional integrations such as MCP, Android/ADB, Ghidra, chat bridges, S3-compatible task archives, and notification channels (exact feature status varies by module/configuration).
+For each concrete route (not just each registration expression), capture method/path, handler symbol, request DTO and validation, query/path/multipart fields, response DTO/status/error schema, permission and middleware, side effects, DB/file/external writes, background jobs, pagination, limits, idempotency, rate limits, streaming protocol/event schema/reconnect/cancel behavior, and native frontend consumers.
 
-## Source areas inventoried
+The 343 registrations and shared permission mechanism do **not** establish that every handler has been inspected. Handler-level request/response/effect/stream mapping remains incomplete.
 
-The current repository tree contains major areas including:
-`agent/`, `cmd/`, `config/`, `db/`, `deploy/`, `egress/`, `evidence/`, `intercept/`, `llmpolicy/`, `llmpool/`, `llmrec/`, `report/`, `sandbox/`, `server/`, `skills/`, `traffic/`, and `web/`, plus Dockerfiles, Compose overlays, install scripts, documentation, and CI workflows.
+## Remaining agent/tool/provider/CLI inventory
 
-Targeted files inspected include `README.md`, `go.mod`, `LICENSE`, `docker-compose.yml`, `config/config.go`, `cmd/artex/main.go`, `agent/assembly.go`, `agent/planner.go`, `server/server.go`, `db/assets.go`, `db/findings.go`, and `web/package.json`.
+- Every agent/planner/worker constructor, role, prompt, spawn/delegation path, lifecycle and cancellation behavior.
+- Every tool schema, permission/scope check, side effect, timeout, output, error and cleanup path; include dynamic MCP, skill unlock, DB overrides and filters.
+- Every LLM provider/model profile, env/config key, auth mode, tool/vision/stream capability, retry/failover, token/cost behavior and error mapping.
+- All 13 CLI entrypoints: flags, positional grammar, env, stdin/stdout protocol, exit codes, filesystem/network effects.
+- All migrations: schema changes, constraints, data transforms and rollback/compatibility implications.
 
-## Important integration implications
+Previously inspected config variables: `ARTEX_CONFIG`, `ARTEX_SKILL_DIR`, `ARTEX_PG_DSN`, `ARTEX_PG_HOST`, `ARTEX_PG_PORT`, `ARTEX_PG_USER`, `ARTEX_PG_PASSWORD`, `ARTEX_PG_DBNAME`, `ARTEX_PG_SSLMODE`, `ARTEX_JWT_KEY_DIR`, `ARTEX_TRUSTED_PROXIES`, `ARTEX_FRAME_ANCESTORS`. File precedence and skill directory precedence are documented in [deep-dive addendum](PHASE0_DEEP_DIVE_ADDENDUM.md).
 
-1. ARTEX is not just a scanner executable. Its server, UI, database, proxy, graph, agent, evidence, and sandbox lifecycles are tightly connected.
-2. The safest initial integration is a separately deployed ARTEX service controlled through a versioned adapter/API boundary. Avoid importing ARTEX Go packages into the AEGIS Python control plane.
-3. Preserve ARTEX's own task, company/scope, LLM, tool, approval, traffic, and evidence semantics. AEGIS should map them, not replace them with a lossy generic job model.
-4. The integration must account for Docker socket access and per-task containers. The ARTEX execution plane must not share a privileged Docker socket or broad host mounts with the AEGIS API.
-5. Asset and exploration graphs are distinct concepts. AEGIS's shared knowledge graph must preserve graph type, edge semantics, provenance, and native IDs.
-6. API coverage, auth/session behavior, streaming/event endpoints, task lifecycle, and cancellation still require detailed endpoint-level review.
+## Dependency/license evidence
 
-## Audit gaps / next inspection
+Pinned `go.mod` declares Go 1.26.12. Direct requirements include Norma v0.4.11 (with a replace directive), Brotli v1.3.0, AWS SDK v2 modules, JWT v5.4.0, UUID v1.6.0, pgx v5.13.0, go-mitmproxy v1.9.6, miekg/dns v1.1.74, dnsx v1.3.1, OpenTelemetry v1.48.0, x/crypto v0.62.0, x/net v0.65.0, x/text v0.45.0, protobuf v1.36.12, modernc SQLite v1.64.0 and mvdan shell v3.15.0, plus additional indirect requirements. Exact transitive graph and license inventory require parsing go.mod/go.sum with tooling at the pin.
 
-- Enumerate every API route and its request/response schema.
-- Inspect all database migrations and graph schema/constraints.
-- Inventory all built-in tools, skill/MCP extension points, and configuration keys.
-- Inspect traffic proxy and browser extension protocols.
-- Review sandbox backends, Docker socket boundaries, egress proxy policy, and optional Kubernetes/Podman paths.
-- Map CLI commands and every deployment profile.
-- Run upstream unit/integration tests in an isolated environment and record the exact commit SHA and environment.
-- Build a complete feature-by-feature compatibility matrix with evidence links to source files/tests.
+ARTEX is AGPL-3.0 per project licensing inventory. No transitive license scan or advisory scan has been run; no SBOM is available.
 
-## Current AEGIS status
+## Runtime status
 
-No ARTEX code has been copied, modified, or embedded in AEGIS. No ARTEX adapter has been implemented or tested. All capabilities above are **audited/identified**, not yet preserved by AEGIS.
+No build or test executed. Available Go is 1.23.2, below the pinned go.mod's 1.26.12. GitHub DNS/network is unavailable, so the exact pinned source could not be checked out locally. This is an environment block, not a pass or test failure.
