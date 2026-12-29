@@ -97,3 +97,25 @@ Pinned source revisions for this assessment:
 - Strix: `1435efc26a73d0fcf7f8f2e572c610980716d71d`
 
 **Compatibility conclusion:** retain ARTEX Go and Strix Python as independent engines with separate native databases, configuration, auth/policy, runtime, CLI and deployment. AEGIS owns cross-engine identity, engagement authorization, audit and normalized projections; adapters preserve native engine behavior. No capability is declared integrated or fully preserved.
+
+
+## Verification classification (upstream CI evidence, 2026-12-29)
+
+Status vocabulary for this audit: **verified** = direct evidence from a completed upstream workflow or runtime test for the exact pin; **partially verified** = some relevant jobs passed but scope is incomplete; **unverified** = no direct test evidence; **incompatible** = demonstrated contract conflict; **blocked** = required evidence cannot currently be obtained.
+
+| Capability / verification surface | Status | Evidence and limitation |
+|---|---|---|
+| ARTEX shell scripts and shell tests | Partially verified | Upstream CI run #7194 shell job completed successfully. |
+| ARTEX web extension checks/build | Partially verified | Upstream CI run #7194 web job completed successfully. |
+| ARTEX govulncheck | Partially verified | Upstream CI run #7194 govulncheck job completed successfully; this is not a complete dependency/license audit. |
+| ARTEX Go test/build/checks | Blocked / unverified | Go-related jobs were skipped in run #7194. No local run was possible with Go 1.23.2 vs declared 1.26.12. |
+| Strix Python lint/type/security checks | Verified | Run #1302 lint job passed: uv lock check, Ruff, mypy and Bandit. |
+| Strix Python tests | Verified | Run #1302 pytest jobs passed on Python 3.12 and 3.14. |
+| Strix Go TUI | Verified | Run #1302 TUI job passed gofmt, go vet, build and race tests. |
+| Strix viewer build | Verified | Run #1302 viewer job passed npm ci/build and committed-bundle check. |
+| Strix wheel packaging | Verified | Run #1302 wheel job passed packaging, sidecar/viewer inclusion and clean-environment CLI checks. |
+| Strix standalone binary | Verified | Run #189 binary job passed TUI build, PyInstaller build, version and provider-dependency checks. |
+| Strix Docker image / installed binaries / SBOM | Blocked | No image build or package inventory available in the current runner. |
+| Per-handler/API/CLI/skill parity | Unverified | Static inventories are not complete contracts or end-to-end parity tests. |
+
+CI run references: [ARTEX #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424), [Strix #1302](https://github.com/usestrix/strix/actions/runs/51636809258), [Strix Binary #189](https://github.com/usestrix/strix/actions/runs/51636809054).
