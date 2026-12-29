@@ -227,3 +227,10 @@ The second isolated execution at the same Strix pin and the same CPython **3.14.
 - Original Strix Docker image: build passed; image package SBOM and Trivy source/image scans generated. See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
 
 The initial Python 3.14 failure remains documented as an intermittent test result; the successful rerun is not used to erase it. The latest workflow additionally pins 3.12.16/3.14.11 to match upstream CI patch versions.
+
+
+## Strix application Python SBOM run
+
+[Run 1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568) completed successfully. It checked out the exact Strix SHA, installed the frozen `uv.lock` environment on CPython 3.12.16, emitted `uv pip list` and `uv tree`, and generated CycloneDX/SPDX SBOMs. Syft reported 138 package PURLs (130 PyPI, 6 NuGet, 1 LuaRocks, 1 Gem), with 120 license records and 18 missing.
+
+Trivy's `uv.lock` scan reported 150 advisories, including 7 Critical, and the installed dependency tree confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0 are present. Trivy's separate scan of the mounted `.venv` directory returned an empty report despite those packages; this is a scanner coverage gap, not evidence of zero vulnerabilities. The lockfile scan and Syft installed-environment SBOM together establish the critical package presence.
