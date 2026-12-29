@@ -98,7 +98,6 @@ jobs:
 
   artex-go-race:
     name: ARTEX race tests (${{ matrix.shard }})
-    needs: artex-go
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
