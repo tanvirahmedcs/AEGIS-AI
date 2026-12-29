@@ -72,10 +72,10 @@ func stringLit(n ast.Expr) string {
 	return v
 }
 
-func callSelector(call *ast.CallExpr) (string, string) {
+func callSelector(fset *token.FileSet, call *ast.CallExpr) (string, string) {
 	s, ok := call.Fun.(*ast.SelectorExpr)
 	if !ok { return "", "" }
-	return exprString(token.NewFileSet(), s.X), s.Sel.Name
+	return exprString(fset, s.X), s.Sel.Name
 }
 
 func collectStructFields(ts *ast.TypeSpec, fset *token.FileSet) []Field {
@@ -207,7 +207,7 @@ func main() {
 		querySet, statusSet, responseSet, dbSet, fileSet := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr); if !ok { return true }
-			recv, method := callSelector(call)
+			recv, method := callSelector(fset, call)
 			if method == "Get" || method == "Has" || method == "PathValue" {
 				for _, a := range call.Args { if s := stringLit(a); s != "" { querySet[method+":"+s] = true } }
 			}
