@@ -5,6 +5,7 @@ import argparse
 import dataclasses
 import json
 import sys
+import importlib.util
 from pathlib import Path
 
 def main() -> int:
@@ -13,8 +14,14 @@ def main() -> int:
     ap.add_argument("--commit", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    sys.path.insert(0, str(Path(args.source).resolve()))
-    from strix.interface.cloud.spec import Cmd, SPEC
+    spec_path = Path(args.source).resolve() / "strix" / "interface" / "cloud" / "spec.py"
+    module_spec = importlib.util.spec_from_file_location("pinned_strix_cloud_spec", spec_path)
+    if module_spec is None or module_spec.loader is None:
+        raise RuntimeError(f"cannot load command spec: {spec_path}")
+    module = importlib.util.module_from_spec(module_spec)
+    sys.modules[module_spec.name] = module
+    module_spec.loader.exec_module(module)
+    Cmd, SPEC = module.Cmd, module.SPEC
 
     commands = []
     def walk(prefix: tuple[str, ...], node: dict) -> None:
