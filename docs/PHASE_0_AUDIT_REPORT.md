@@ -171,3 +171,13 @@ The initial Strix local job failures were caused by the AEGIS workflow's incorre
 ## ARTEX Go verification completed
 
 The exact pinned ARTEX revision passed isolated Ubuntu 24.04 Go verification with Go 1.26.12 and PostgreSQL 16.16 in [run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945). Native build, three cross-builds, formatting, module checks, vet, SQL integration checks, hookvm tests and full all-package race tests all passed. Root-only permission/migration regression tests are still pending in the separate shard matrix. Strix local tests and image/SBOM verification remain pending.
+
+
+## Native engine runtime verification update
+
+[Parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132) completed successfully:
+- ARTEX: all four upstream-equivalent Go race shards and root-only permission/migration regressions passed; prior run #1 had already passed Go build, cross-build, vet, SQL checks and full all-package race suite.
+- Strix: Python 3.12 and 3.14 suites each passed 3,077 tests (3 xfailed, 121 warnings); lint, TUI, viewer, wheel and Docker image build passed.
+- Strix image SBOM and Trivy reports generated; image scan has 110 High findings and source-lock scan has 7 Critical findings. See STRIX_IMAGE_SCAN_REPORT.md.
+
+Native engine verification is now substantially complete for the tested surfaces. Material Phase 0 gaps remain: exhaustive ARTEX handler contracts and per-tool schemas, complete Strix cloud/API/TUI/viewer request/response schemas, Strix Python environment SBOM/license reconciliation, corrected image package/nmap probe, and AEGIS adapter integration acceptance tests. Phase 0 remains open; Phase 1 is not started.
