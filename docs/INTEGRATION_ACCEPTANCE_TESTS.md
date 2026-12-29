@@ -161,3 +161,19 @@ These tests are required only if AEGIS implements the optional Strix Cloud conne
 | SC-12 | URL handoff/payment | Checkout, portal and install URLs are validated against the trusted origin; payment cannot proceed in non-interactive mode without explicit confirmation. |
 
 No Strix Cloud live API acceptance tests have been run. The table is a specification for a future optional adapter.
+
+## Strix skill runtime acceptance tests
+
+| ID | Test | Required assertion |
+|---|---|---|
+| SK-01 | Skill registry parity | All 78 built-in skills and 9 operational packs are discoverable with their native names/metadata and remain independently loadable. |
+| SK-02 | Required binary availability | Every skill's documented command resolves in the selected image; missing kubectl is installed or the Kubernetes skill is explicitly unavailable. |
+| SK-03 | Nmap execution | Nmap version and authorized non-destructive probe work under the intended container user/capability profile; no silent permission failure. |
+| SK-04 | Skill dependency map | Per-skill Python packages, binaries, templates, MCP tools, model connections and external services are enumerated and version-pinned. |
+| SK-05 | Credential isolation | Skill credentials and environment variables are scoped to one run/tenant and are never copied into shared memory, prompts, logs or evidence. |
+| SK-06 | Network and egress | Each skill's external destinations are scope-checked and enforced by the egress layer; metadata/loopback/private network access follows policy. |
+| SK-07 | Filesystem and process isolation | Every skill's file reads/writes, subprocesses, mounts and temporary artifacts are confined to the run workspace and audited. |
+| SK-08 | Side-effect approval | External state changes, destructive actions, cloud IAM changes, PR creation and credential mutation require explicit policy/human approval. |
+| SK-09 | Tool failure behavior | Missing tools, unsupported architectures, capability denial and partial outputs are reported explicitly and do not become false findings. |
+
+No per-skill runtime matrix has been executed end-to-end; the inventory is static source evidence only.
