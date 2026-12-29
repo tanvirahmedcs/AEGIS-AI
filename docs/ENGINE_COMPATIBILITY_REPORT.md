@@ -200,3 +200,8 @@ Native Go tests passing does not clear image packages or embedded binaries. AEGI
 ### Strix viewer interface compatibility
 
 The local viewer's 16 HTTP API routes are now source-mapped. It is a per-run local presentation/control surface, not a general engine REST API; steering and approvals require TUI callbacks, and HTTP transport has no built-in TLS. AEGIS should ingest native reports/artifacts rather than scrape viewer endpoints. Source inspected; live integration not verified.
+
+
+### Strix TUI interface compatibility
+
+The complete protocol-v3 source contract is documented in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md), including framing, command paths, events and collection synchronization. AEGIS must preserve native sidecar protocol and event semantics; a generic HTTP wrapper would be lossy. Source inspected; cross-process AEGIS interoperability not tested.
