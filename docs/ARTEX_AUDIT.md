@@ -168,3 +168,39 @@ Provider integration strategy: preserve the native provider abstraction and prof
 | `artex-runner` | Long-running task runner configured via environment: runner token, egress mode/upstream proxy, Landlock, worker memory profiles, task DNS/extra hosts, ADB endpoint/serial/allowlist, capture proxy, MCP profile file, Docker host and task identity. |
 
 These contracts establish the executable surfaces but do not replace testing each invocation, OS capability and environment interaction in the final runtime matrix.
+
+
+## ARTEX agent constructors and domain-tool assembly
+
+Pinned source review confirms distinct agent construction paths rather than one generic agent:
+- `agent.NewPlanner` / `Planner` in `agent/planner.go`.
+- `agent.NewWorker` / `Worker` in `agent/worker.go`.
+- `agent.NewMainAgent` / `MainAgent` in `agent/mainagent.go`.
+- Tool catalog roles in `agent/toolcatalog.go`: `mainagent`, `planner`, `worker`, `goals`, `auto`, `pentest`. These catalog roles define default bindings and are not necessarily identical to constructor types.
+- Per-run PostgreSQL dual-graph `ToolSet` in `agent/tools.go`; constructor `NewToolSet(store, worker)` captures the store/agent identity. Tools are closures over that run-scoped context.
+
+### Confirmed domain tool families
+
+The following names are extracted from constructors and tool registration paths; this is a source-derived inventory of the mapped files, not a claim that every host, SDK, skill or MCP tool is listed here.
+
+- Graph/planning: `graph_overview`, `list_findings`, `list_facts`, `node_detail`, `add_intent`, `list_goals`, `prove_goal`, `goal_met`, `report_finding`, `record_fact`, `set_goals`, `set_constraints`, `add_hint`, `kill_work`, `steer_work`, `get_worker_output`, `get_worker_trace`, `search_all_worker_traces`, `list_worker_traces`, `lease_status`, `wait_for_lease`.
+- Assets and scopes: `insert_assets`, `add_company_scope`, `add_task_scope`, `list_untested_assets`, `list_assets`, `list_companies`.
+- Credential/knowledge/digest: `save_task_credential`, `list_task_credentials`, `knowledge_lookup`, `expand_digest`.
+- Ingest: `ingest_bbot`, `ingest_scan_output`, `ingest_android_surface`, `ingest_source_surface`.
+- Active verification: `verify_sqli`, `verify_timing`, `batch_probe`.
+- Wire-level: `RawHTTP`, `RaceHTTP`.
+- Ghidra: `ghidra_status`, `ghidra_job`, `ghidra_functions`, `ghidra_decompile`, `ghidra_strings`, `ghidra_attack_surface`, `ghidra_summary`, `ghidra_imports`, `ghidra_xrefs`, `ghidra_jobs`, `ghidra_cancel`.
+
+The PlannerTools/WorkerTools/MainAgentTools methods in `agent/tools.go` and `agent/tools_insert.go` select different subsets. Planner gets planning/graph/lease/finding/asset tools; worker gets evidence/ingest/probe/credentials/Ghidra/sandbox execution tools; mainagent gets orchestration, goals, scopes, assets and findings. Some built-ins (for example `goal_met`) are seeded with no default agent binding. The DB can filter a tool by agent and override its description/schema/default values, but handler implementation remains code-owned.
+
+### Dynamic tool augmentation and resolution
+
+- `agent/assembly.go` defines `ToolAugmentFunc(ctx, agentKey)` returning extra CoreTools, deferred-tool metadata and a cleanup function.
+- `agent/toolcatalog.go` defines `ToolResolveFunc(ctx, agentKey, tools)`; it filters disabled/unbound tools and wraps retained tools with DB-managed description/schema/default inputs. Tools without a DB catalog row (including dynamic MCP/skill/host tools) pass through.
+- `agent/worker.go` and `agent/planner.go` combine role defaults with file/shell SDK tools and role-specific policy.
+- `agent/filetools.go` confines filesystem tools to a run work base and wraps shell/file execution; `agent/wiretools.go` adds recorded raw HTTP tools.
+- Tool constructors include panic guards, raw-input capability, context and cleanup semantics. AEGIS must preserve dynamic augmentation, deferred unlocks, per-agent bindings and native tool context rather than snapshotting a static name list.
+
+### Remaining agent/tool gaps
+
+The source families and principal role assembly are mapped. Full machine-readable JSON Schema and argument-validation inventory for every tool, exact tool availability gates, every Ghidra/probe configuration dependency, and every MCP/skill deferred-tool lifecycle are still not fully captured. These remain **Source inspected in part / Not verified** at individual-tool contract level.
