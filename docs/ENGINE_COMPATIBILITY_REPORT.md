@@ -110,3 +110,22 @@ The compatibility report uses six non-equivalent evidence labels: **Source inspe
 - Strix image build and container SBOM: **Blocked** by absent Docker/Podman and scanner tools in current runner.
 
 See [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md) for explicit integration acceptance cases. No integration test is claimed passed.
+
+
+## Latest capability-level reconciliation
+
+| Capability | ARTEX | Strix | AEGIS integration consequence |
+|---|---|---|---|
+| Native engine source | Source inspected | Source inspected | Keep separate Go and Python services; no shared-runtime rewrite. |
+| API/command contracts | Source inspected in part; 343 route registrations and representative handlers | Source inspected in part; 139 cloud operations and local CLI | Adapter must consume original interfaces; remaining DTO/response/event details block final adapter contract. |
+| Agent/tool system | Source inspected: role-specific ToolSet, DB-managed schema/description/defaults, dynamic augmentation | Source inspected: 44 base tools, runtime extra-tool registry, Filesystem/Shell SDK capabilities, MCP dispatch | Preserve per-agent tool visibility, dynamic tool lifecycle and raw tool schema; static flattening is incompatible. |
+| Provider routing | Source inspected: Anthropic, OpenAI chat/responses, Ollama, Bedrock gateway, profile pool/failover | Source inspected: main/dedupe/action-approval model connections and model routing | Shared AEGIS LLM service may broker provider credentials only if it preserves each engine's provider-specific request, streaming, retries and session semantics. |
+| Skill system | Source inspected: 23 ARTEX skills, DB skill catalog and deferred skill/MCP tools | Source inspected: 78 built-in + 9 top-level Markdown packs | Share skill metadata/catalog optionally; execution stays engine-native. |
+| TUI/viewer | ARTEX API/SSE and CLI surfaces source inspected | Strix protocol v3, viewer session capability and route families source inspected | Keep distinct native frontends; normalize events only with raw event provenance. |
+| Browser/proxy | ARTEX shared browser, recording proxy, traffic/evidence pipeline source mapped | Strix agent-browser/Chromium and Caido proxy/session manager source inspected | These are not interchangeable; use separate adapters and preserve request IDs, captures and approval gates. |
+| ARTEX Go build/static/SQL checks | Locally reproduced — passed | N/A | First isolated runner completed the pinned Go checks. |
+| ARTEX full Go race suite | Not verified yet (in progress at last poll) | N/A | Do not sign off race coverage until run finishes. |
+| Strix local CI/image/SBOM | N/A | Blocked pending corrected run | First attempts failed due AEGIS workflow working-directory/context mistakes; corrected run is queued, so no upstream defect inferred. |
+| AEGIS end-to-end adapter | Not verified | Not verified | No adapter implementation or integration pass exists in Phase 0. |
+
+The first ARTEX Go checks are distinct from upstream CI. The first local Strix failures are harness failures. The corrected workflow must complete before any Strix local result is recorded.
