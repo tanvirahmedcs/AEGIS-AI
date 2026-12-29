@@ -235,7 +235,7 @@ The matrix above describes native capabilities and intended integration; this ex
 | Engine capability | Exact-pin native verification | AEGIS preservation/integration state |
 |---|---|---|
 | ARTEX Go service | Go 1.26.12 build, vet, cross-builds, SQL checks, hookvm, full race suite and four-shard/root regression matrix passed | Not implemented; no adapter |
-| ARTEX route handlers | AST extractor parsed 342 registrations, mapped 337/337 unique handler symbols; one discrepancy against older 343 inventory remains | Semantic contract incomplete; no adapter |
+| ARTEX route handlers | AST extractor parsed 342 registrations, mapped 337/337 unique handler symbols; 342 API registrations (335 static, 7 dynamic) plus a separate SPA fallback explain the older 343 total entries | Semantic contract incomplete; no adapter |
 | ARTEX source dependencies | Source SBOM generated; 786 package PURLs, 589 license records; Trivy source scan 0 dependency findings and 10 Dockerfile misconfigurations | Image-level scans pending; legal review incomplete |
 | Strix Python runtime | Python 3.12.16 lint/tests passed; Python 3.14.11 pytest 3,077 passed, 3 xfailed, 121 warnings | Not integrated; no adapter |
 | Strix TUI/viewer/wheel | TUI build/race, viewer build, wheel packaging/clean-install passed | Native surfaces verified; AEGIS dashboard not implemented |
