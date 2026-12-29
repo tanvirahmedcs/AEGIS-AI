@@ -58,7 +58,7 @@ def scan_python(path: Path, root: Path, central_path: str) -> tuple[list, list, 
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
     except (SyntaxError, UnicodeDecodeError):
         return [], [{"file": rel, "error": "parse_failed"}], []
-    visitor = Visitor(rel, rel == central_path)
+    visitor = Visitor(rel, rel.startswith(central_path))
     visitor.visit(tree)
     return visitor.env, visitor.dynamic, visitor.tools
 
@@ -72,7 +72,7 @@ def main() -> None:
     env, dynamic, tools, parse_errors = [], [], [], []
     py_files = sorted((root / "strix").rglob("*.py"))
     for path in py_files:
-        a, b, c = scan_python(path, root, "strix/config/settings.py")
+        a, b, c = scan_python(path, root, "strix/config/")
         env.extend(a); dynamic.extend(b); tools.extend(c)
     go_files = sorted((root / "strix").rglob("*.go"))
     go_pattern = re.compile(r"os\.(Getenv|LookupEnv)\(\s*\"([A-Z][A-Z0-9_]*)\"")
@@ -94,15 +94,15 @@ def main() -> None:
         text = viewer.read_text(encoding="utf-8")
         for m in re.finditer(r"path\s*==\s*\"(/api/[^\"]+)\"", text):
             viewer_routes.append(m.group(1))
-    central = [x for x in env if x["file"] == "strix/config/settings.py"]
-    direct = [x for x in env if x["file"] != "strix/config/settings.py"]
+    central = [x for x in env if x["file"].startswith("strix/config/")]
+    direct = [x for x in env if not x["file"].startswith("strix/config/")]
     result = {
         "source": "usestrix/strix",
         "source_commit": "1435efc26a73d0fcf7f8f2e572c610980716d71d",
         "python_file_count": len(py_files),
         "go_file_count": len(go_files),
-        "central_settings_literal_env_reads": central,
-        "direct_literal_env_reads_outside_settings": direct,
+        "central_config_literal_env_reads": central,
+        "direct_literal_env_reads_outside_config": direct,
         "dynamic_environment_accesses": dynamic,
         "go_environment_reads": go_env,
         "tool_decorator_and_factory_call_candidates": tools,
@@ -118,8 +118,8 @@ def main() -> None:
         f"- Source commit: {result['source_commit']}",
         f"- Python files scanned: {len(py_files)}",
         f"- Go files scanned: {len(go_files)}",
-        f"- Literal env reads in central settings module: {len(central)}",
-        f"- Literal env reads outside settings module: {len(direct)}",
+        f"- Literal env reads in central config modules: {len(central)}",
+        f"- Literal env reads outside central config modules: {len(direct)}",
         f"- Dynamic env accesses: {len(dynamic)}",
         f"- Go env reads: {len(go_env)}",
         f"- Tool decorator/factory candidates: {len(tools)}",
