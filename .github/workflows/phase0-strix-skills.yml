@@ -1,0 +1,54 @@
+name: Phase 0 Strix per-skill dependency inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/phase0/strix_skill_dependency_audit.py"
+      - ".github/workflows/phase0-strix-skills.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-strix-skills-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: Inventory all pinned Strix skill documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: aegis-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Extract per-skill dependencies and commands
+        run: |
+          set -euo pipefail
+          test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+          python3 aegis-src/scripts/phase0/strix_skill_dependency_audit.py --source strix-src --commit 1435efc26a73d0fcf7f8f2e572c610980716d71d --out artifacts/strix-skill-dependencies.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open("artifacts/strix-skill-dependencies.json"))
+          print("built-in docs",x["built_in_skill_markdown_count"],"top-level packs",x["top_level_skill_pack_count"],"documents",x["documents"])
+          for s in x["skills"]:
+              print(s["category"],s["path"],"binaries",",".join(s["known_binary_references"]),"env",len(s["environment_tokens"]),"install commands",len(s["install_commands"]))
+          PY
+      - name: Upload skill dependency inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-skill-dependency-inventory
+          path: artifacts/
+          if-no-files-found: warn
