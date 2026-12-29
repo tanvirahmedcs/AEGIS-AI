@@ -254,3 +254,9 @@ All four original ARTEX images (main, runner, worker, egress-proxy) are **Locall
 ### Strix cloud command contract update
 
 The complete declarative command/request inventory is now **Source inspected** and machine-extracted: 139 commands across 23 groups, with method/path, 120 query and 166 body parameter definitions, required flags, binary output and polling metadata. Response schemas and live HTTP error/transport behavior remain incomplete. See [STRIX_CLOUD_CONTRACTS.md](STRIX_CLOUD_CONTRACTS.md).
+
+### ARTEX image verification update
+
+| Capability | Exact-pin native verification | AEGIS preservation/integration state |
+|---|---|---|
+| ARTEX service images | Main, runner, worker and egress-proxy Docker builds passed; SBOMs generated; Trivy found Critical/High findings in all four images | Build verified, security clearance pending; remediation/rebuild required before production |
