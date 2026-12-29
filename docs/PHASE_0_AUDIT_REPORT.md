@@ -269,3 +269,8 @@ Trivy 0.76.1 reported:
 The main image has 34 unique Critical CVE IDs. The smaller images share zlib `CVE-2023-45853`; worker also has Critical LMDB, SQLite, libxml2 and OpenSSH findings. Per-image SBOM/license metadata and exact image IDs are in [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). The text dpkg inventory had no package rows; Syft SBOMs are valid, and a corrected dpkg inventory assertion is pending.
 
 **This is a material production blocker.** Phase 0 remains open until findings are triaged and images are rebuilt or documented exceptions are approved. AEGIS adapters and Phase 1 remain unstarted.
+
+
+## Strix viewer route audit completed
+
+The pinned viewer's 16 API routes (8 GET, 8 POST) are now documented with request fields, session and email-verification gates, callback dependencies, response behavior and transport limitations in [STRIX_VIEWER_API.md](STRIX_VIEWER_API.md). Live OTP relay, report send, steering and approval behavior remains untested.
