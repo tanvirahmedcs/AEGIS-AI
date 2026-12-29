@@ -2,9 +2,7 @@ package api
 
 import (
 	"context"
-	"crypto/sha256"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -98,5 +96,3 @@ func TestProjectCreateRejectsMalformedJSON(t *testing.T){
 	if rec.Code!=http.StatusBadRequest{t.Fatalf("status=%d want %d",rec.Code,http.StatusBadRequest)}
 }
 
-var _ = errors.Is
-var _ = sha256.Sum256
