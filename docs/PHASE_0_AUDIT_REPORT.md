@@ -9,7 +9,7 @@ Exact upstream pins are established. Independent native-engine architecture is a
 
 ## Evidence documents
 
-- [ARTEX_AUDIT.md](ARTEX_AUDIT.md): 343 static API registrations, 13 executable entrypoints, 52 SQL migration files plus baseline schema, 23 skill docs, shared auth mechanism, configuration and tool assembly facts.
+- [ARTEX_AUDIT.md](ARTEX_AUDIT.md): 342 permission-wrapped API registrations, 13 executable entrypoints, 52 SQL migration files plus baseline schema, 23 skill docs, shared auth mechanism, configuration and tool assembly facts.
 - [STRIX_AUDIT.md](STRIX_AUDIT.md): package 1.8.1, Python/dependency constraints, 78 built-in skills and 9 top-level packs, Dockerfile binary declarations, TUI v3 and partial viewer routes.
 - [ENGINE_COMPATIBILITY_REPORT.md](ENGINE_COMPATIBILITY_REPORT.md): provisional integration classes and independent operation model.
 - [FEATURE_MATRIX.md](FEATURE_MATRIX.md): cross-engine capability matrix; no capability marked fully preserved.
