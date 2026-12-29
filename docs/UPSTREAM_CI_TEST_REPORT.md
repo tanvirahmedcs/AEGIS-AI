@@ -239,3 +239,45 @@ Trivy's `uv.lock` scan reported 150 advisories, including 7 Critical, and the in
 ## ARTEX source SBOM and Trivy scan
 
 [Parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) generated CycloneDX and SPDX SBOMs at the exact ARTEX pin. Syft 1.20.0 found 786 package PURLs (593 npm, 170 Go, 23 GitHub), with license metadata on 589 and missing on 197. Trivy 0.76.1 source scan reported zero dependency CVEs and 10 Dockerfile misconfigurations (3 High root-user, 7 Low missing-HEALTHCHECK). Artifact SHA-256: `5555f112a21eec53bfc04c228f7a7c511f748b1253f0d80184827fb5939899d7`. Image-level ARTEX builds/scans remain pending.
+
+## AEGIS isolated exact-pin reproduction — 2026-12-29
+
+These are AEGIS-controlled GitHub-hosted executions. They are **Locally reproduced in an isolated runner**, not upstream vendor CI and not runs on the user's workstation.
+
+### ARTEX
+
+At `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`, Ubuntu 24.04, Go 1.26.12 and PostgreSQL 16.16:
+
+- Native build, module integrity, gofmt, vet and Darwin arm64/amd64 + Windows amd64 cross-builds passed.
+- SQL index setup/apply/rollback/idempotence/invalid-definition checks and `go test ./traffic/hookvm` passed.
+- Full all-package race suite passed.
+- Four upstream-equivalent shards passed: server-a, server-b, traffic-db and other. Server test partition coverage/disjointness checks and root-only permission/migration regressions passed.
+
+Evidence: [initial Go verification](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945) and [four-shard run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892).
+
+### Strix
+
+At `1435efc26a73d0fcf7f8f2e572c610980716d71d`:
+
+- CPython 3.12.16 locked environment, lint/format, mypy, Bandit and pytest passed.
+- CPython 3.14.11 pytest passed: **3,077 passed, 3 xfailed, 121 warnings**.
+- TUI formatting/vet/build/race tests passed.
+- Node 24 viewer build passed.
+- Wheel packaging, clean install and CLI smoke checks passed.
+- Original Strix Docker image built; image/source SBOM and Trivy reports generated and inspected.
+
+Evidence: [parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892), including [Strix Python/TUI/viewer/wheel](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/job/162436439907), [Python 3.14](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/job/162436440402) and [image/SBOM scan](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/job/162433128952).
+
+### ARTEX route extraction
+
+The corrected AST extractor completed successfully at the exact ARTEX pin: [run #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322), [artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322/artifacts/18139940006). It parsed 342 route registrations (335 static patterns, 7 dynamic expressions), mapped 337/337 unique handler symbols to source, and found no missing handler symbols among parsed entries. Request-type hints were found on 56 routes, response-expression hints on 333, status-expression hints on 332, DB-like call references on 193 and file-I/O references on 29. These are static syntax hints, not full API contract proofs. The older manual inventory's 343 count differs by one and remains to be reconciled. The broad-substring SSE false-positive heuristic was corrected in the latest extractor source.
+
+### Supply-chain evidence
+
+- ARTEX source SBOM: 786 package PURLs; 589 license records; Trivy source scan reported zero dependency vulnerabilities and 10 Dockerfile misconfigurations. ARTEX image-level builds/scans remain pending in [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864).
+- Strix image scan: 233 findings (0 Critical, 110 High, 103 Medium, 13 Low, 7 Unknown); 108 unique IDs.
+- Strix source/lockfile scan: 150 findings including 7 Critical, 62 High, 54 Medium and 27 Low.
+- Strix image SBOM license metadata: 2,062/5,697 package components; 3,635 without extracted license metadata.
+- Strix Python environment SBOM: 138 package PURLs, 120 with license metadata, 18 without.
+
+See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) and [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md). Missing SBOM license metadata is not legal approval; Trivy source results are not proof of zero risk.
