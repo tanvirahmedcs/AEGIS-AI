@@ -1,0 +1,56 @@
+name: Phase 0 - Strix skill inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/phase0/strix_skill_audit.py"
+      - ".github/workflows/phase0-strix-skill-inventory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    name: Extract pinned Strix skill and pack references
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout AEGIS audit scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout exact Strix source pin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          persist-credentials: false
+
+      - name: Extract static Markdown inventory
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 scripts/phase0/strix_skill_audit.py --root strix-src --out artifacts
+          test -s artifacts/strix-skill-inventory.json
+          test -s artifacts/strix-skill-inventory.md
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("artifacts/strix-skill-inventory.json").read_text())
+          print("built-in markdown skills:", data["builtin_markdown_skill_count"])
+          print("operational pack directories:", data["operational_pack_directory_count"])
+          print("operational pack markdown files:", data["operational_pack_markdown_file_count"])
+          print("total markdown records:", data["total_markdown_records"])
+          if data["builtin_markdown_skill_count"] == 0 or data["operational_pack_directory_count"] == 0:
+              raise SystemExit("Expected Strix skill directories were not found")
+          PY
+
+      - name: Upload static inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-skill-inventory
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 90
