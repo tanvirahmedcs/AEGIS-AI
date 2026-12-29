@@ -49,6 +49,7 @@ No ARTEX or Strix adapter is implemented and no assessment execution is exposed 
 - [ARTEX audit](docs/ARTEX_AUDIT.md)
 - [ARTEX image scan report](docs/ARTEX_IMAGE_SCAN_REPORT.md)
 - [Strix audit](docs/STRIX_AUDIT.md)
+- [Strix Cloud command contract](docs/STRIX_CLOUD_COMMANDS.md)
 - [Dependency inventory](docs/DEPENDENCY_INVENTORY.md)
 - [Engine compatibility report](docs/ENGINE_COMPATIBILITY_REPORT.md)
 - [Upstream compatibility policy](docs/UPSTREAM_COMPATIBILITY_POLICY.md)
