@@ -12,8 +12,8 @@ import (
 
 	"github.com/tanvirahmedcs/AEGIS-AI/core/api"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/auth"
-	"github.com/tanvirahmedcs/AEGIS-AI/core/store"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/store"
 )
 
 func main() {
@@ -28,13 +28,25 @@ func main() {
 		dbctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		database, err := store.OpenPostgres(dbctx, dsn)
-		if err != nil { logger.Error("database unavailable", "error", err); os.Exit(1) }
+		if err != nil {
+			logger.Error("database unavailable", "error", err)
+			os.Exit(1)
+		}
 		defer database.Close()
-		if err := database.Migrate(dbctx); err != nil { logger.Error("database migrations failed", "error", err); os.Exit(1) }
+		if err := database.Migrate(dbctx); err != nil {
+			logger.Error("database migrations failed", "error", err)
+			os.Exit(1)
+		}
 		authStore, err := auth.NewPostgresStore(database.DB())
-		if err != nil { logger.Error("authentication initialization failed", "error", err); os.Exit(1) }
+		if err != nil {
+			logger.Error("authentication initialization failed", "error", err)
+			os.Exit(1)
+		}
 		authService, err := auth.NewService(authStore, 24*time.Hour)
-		if err != nil { logger.Error("authentication initialization failed", "error", err); os.Exit(1) }
+		if err != nil {
+			logger.Error("authentication initialization failed", "error", err)
+			os.Exit(1)
+		}
 		handler = handler.WithAuthentication(authService)
 		logger.Info("database-backed authentication enabled")
 	} else {
