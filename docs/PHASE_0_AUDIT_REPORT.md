@@ -1,0 +1,52 @@
+# Phase 0 Audit Report
+
+**Status: IN PROGRESS — no sign-off requested.**  
+**Pinned revisions:** ARTEX `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`; Strix `1435efc26a73d0fcf7f8f2e572c610980716d71d`.
+
+## Assessment
+
+Exact upstream pins are established. Independent native-engine architecture is approved. Compatibility report and provisional feature matrix exist. Handler-level source contracts and full engine inventories remain incomplete. Dependency/license/advisory review is partial. Runtime builds/tests and SBOM generation are blocked. Phase 1 has not started.
+
+## Evidence documents
+
+- [ARTEX_AUDIT.md](ARTEX_AUDIT.md): 343 static API registrations, 13 executable entrypoints, 52 SQL migration files plus baseline schema, 23 skill docs, shared auth mechanism, configuration and tool assembly facts.
+- [STRIX_AUDIT.md](STRIX_AUDIT.md): package 1.8.1, Python/dependency constraints, 78 built-in skills and 9 top-level packs, Dockerfile binary declarations, TUI v3 and partial viewer routes.
+- [ENGINE_COMPATIBILITY_REPORT.md](ENGINE_COMPATIBILITY_REPORT.md): provisional integration classes and independent operation model.
+- [FEATURE_MATRIX.md](FEATURE_MATRIX.md): cross-engine capability matrix; no capability marked fully preserved.
+- [PHASE0_DEEP_DIVE_ADDENDUM.md](PHASE0_DEEP_DIVE_ADDENDUM.md): additional source observations and runtime constraints.
+- [UPSTREAM_COMPATIBILITY_POLICY.md](UPSTREAM_COMPATIBILITY_POLICY.md): required change detection, diff, supply-chain, regression, approval and rollback process.
+
+## Environment and actual execution evidence
+
+The available runner is Debian 13, not the recommended Ubuntu 24.04 audit host. Observed tools: Git present but outbound DNS to GitHub fails; Docker/Podman absent; Go 1.23.2 (ARTEX declares Go 1.26.12); Python 3.13.5 (Strix CI uses 3.12 and 3.14); Node 22.16.0 (viewer CI uses Node 24); uv 0.10.0; Syft, Trivy, Grype, PostgreSQL and Redis absent.
+
+An actual Git clone attempt failed with DNS resolution error. Therefore neither exact-pinned checkout could be built locally; no upstream tests ran; no Strix Docker image was built; no SBOM or advisory scan was generated. There are no test passes, failures or test-runner skips to report. Tests were **not executed**. This is an environment block, not a passing or failing test result.
+
+## Remaining Phase 0 priorities
+
+| Priority | Work | Acceptance evidence |
+|---|---|---|
+| P0 | ARTEX API handlers | Every concrete route has method/path, DTOs, permission, middleware, effects, stream, errors, limits, pagination, frontend consumer and tests. |
+| P0 | ARTEX agents/tools/providers/CLI | All constructors/roles, tool schemas and effects, provider/model/env contracts, 13 executable flag/env/protocol contracts. |
+| P0 | Strix CLI/cloud/config/skills | Full command tree; every settings field/alias/env read; per-skill binary/dependency/credential/network/filesystem/effect/scope record. |
+| P0 | Strix TUI/viewer | All routes, message schemas, events, commands, state transitions, auth guards, streams and UI consumers. |
+| P0 | Supply chain | Locked direct/transitive dependencies, licenses, advisory results, unpinned sources and external binaries. |
+| P0 | Docker and SBOM | Build pinned Strix image; record digest, OS packages, binary versions/provenance; generate SPDX/CycloneDX where possible. |
+| P0 | Runtime matrix | Exact-pinned builds/tests with environment, exact commands, outputs, exit codes, failures and skips. |
+| P0 | Reconciliation/legal | Capability status evidence; AGPL-3.0/Apache-2.0 and dependency distribution review. |
+
+## Proposed Phase 1 backlog — gated, not started
+
+1. **Authentication:** secure session lifecycle, password hashing, session rotation/revocation, CSRF protections, secure cookies and rate limits. Acceptance: unit/integration, fixation/revocation and security tests.
+2. **RBAC:** deny-by-default role/permission matrix and service identities. Acceptance: positive/negative authorization tests for every endpoint and cross-tenant access.
+3. **Organization/project isolation:** tenant-scoped data access, ownership constraints and membership lifecycle. Acceptance: adversarial IDOR and cross-org/project tests.
+4. **Database migrations:** versioned AEGIS-only schema, migration locking, backup/restore and rollback. Keep engine databases separate. Acceptance: clean install, upgrade, restore and concurrent migration tests.
+5. **Authorization/scope records:** immutable engagement authorization, asset scope/exclusions, expiry, allowed techniques, budgets and approver identity. Acceptance: out-of-scope/expired/unauthorized jobs rejected before engine launch.
+6. **Append-only audit:** actor, tenant, action, target, approval, engine job IDs, timestamps and tamper-evident storage. Acceptance: mutation/deletion denial and integrity verification.
+7. **Independent service boundaries:** versioned adapters, least-privilege credentials, isolated networks/secrets/workspaces. Acceptance: both engines remain standalone during AEGIS outage; adapter failure cannot corrupt engine state.
+8. **Integration health monitoring:** engine version/capability, readiness, worker/queue/dependency health. Acceptance: outage, stale status, safe retry and alert tests.
+9. **Security/failure isolation:** policy, sandbox/egress, cancellation, idempotency, timeout, budget, secret redaction and prompt-injection tests.
+
+## Phase 0 decision
+
+**Not complete. Do not begin Phase 1.** Complete source contracts and run pinned builds/tests/SBOM in a dedicated Ubuntu 24.04 environment. Explicitly disposition any impossible checks and reconcile every capability before requesting sign-off.
