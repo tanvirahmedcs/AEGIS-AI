@@ -397,3 +397,16 @@ See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md) for full scan evide
 - Original sandbox Docker image build and Syft/Trivy generation passed.
 
 The first 3.14 run had one process-reap assertion failure (3,076 pass); the full rerun passed without source changes. This remains recorded as an intermittent test observation. Image package inventory/nmap probes are being corrected; Python environment SBOM and full license coverage remain pending.
+
+
+### Installed Strix Python dependency SBOM and confirmed Critical advisories
+
+A separate locked Python environment job completed: [run 52505876568](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568), artifact [strix-python-environment-sbom](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682). It installed the exact pinned `uv.lock` environment under CPython 3.12.16 and generated Syft CycloneDX/SPDX SBOMs.
+
+- `uv pip list`: 118 package records.
+- Syft: 478 components, 138 package PURLs (130 PyPI, 6 NuGet, 1 LuaRocks, 1 Ruby/Gem).
+- License metadata: 120/138 packages; 18 missing.
+- Installed vulnerable versions confirmed: AnyIO 4.14.1, Pillow 12.3.0, PyJWT 2.13.0. These are transitive dependencies (AnyIO through Caido/LiteLLM/OpenAI/MCP, PyJWT through OpenAI Agents → MCP, Pillow through ReportLab).
+- Trivy lockfile scan found 7 Critical, 62 High, 54 Medium and 27 Low findings. The separate Trivy scan of the mounted venv returned an empty result despite these installed versions; treat this as a scanner coverage gap, not a clean bill of health. The lockfile scan is the applicable advisory evidence until installed-environment scanner coverage is corrected.
+
+This confirms the seven Critical findings apply to the Strix application Python runtime, not only unused lockfile entries. They are separate from the Kali sandbox image's own scan.
