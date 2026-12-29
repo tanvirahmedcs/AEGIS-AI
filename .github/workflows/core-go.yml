@@ -1,0 +1,40 @@
+name: AEGIS core Go checks
+
+on:
+  push:
+    paths:
+      - "core/**"
+      - ".github/workflows/core-go.yml"
+  pull_request:
+    paths:
+      - "core/**"
+      - ".github/workflows/core-go.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-go-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: core/go.mod
+      - name: Verify formatting
+        working-directory: core
+        run: test -z "$(gofmt -l policy/*.go cmd/aegis-policy/*.go)"
+      - name: Test with race detector
+        working-directory: core
+        run: go test -race ./...
+      - name: Vet
+        working-directory: core
+        run: go vet ./...
+      - name: Build
+        working-directory: core
+        run: go build ./...
