@@ -2,7 +2,7 @@
 
 AEGIS AI is an independent control plane designed to coordinate the full, native capabilities of [ARTEX](https://github.com/BaaRai/ARTEX) and [Strix](https://github.com/usestrix/strix), while adding centralized planning, multi-agent coordination, model routing, shared security intelligence, and a unified dashboard.
 
-> **Development status: Phase 0 — pinned native-engine audit and verification.** ARTEX and Strix have been tested at their pinned revisions in isolated CI runners, and source/image SBOM evidence has been collected. Neither engine is integrated into AEGIS yet. Do not use AEGIS to launch assessments: authorization, scope enforcement, engine adapters, and end-to-end integration tests are not implemented.
+> **Development status: audit in progress; initial policy foundation implemented.** A dependency-free Go policy library and `aegis-policy` CLI validate explicit authorization records and check HTTP(S) target host/scheme/port scope. This is a local policy check only: AEGIS cannot create or retain approvals, prove the approver's identity, resolve DNS safely, launch assessments, or integrate ARTEX/Strix. Do not use it as an assessment launcher.
 
 ## Architecture principle
 
@@ -40,7 +40,7 @@ ARTEX is AGPL-3.0; Strix is Apache-2.0. AEGIS's license is undecided pending leg
 
 ## Build status
 
-No ARTEX or Strix adapter is implemented and no assessment execution is exposed by AEGIS. Authentication, organization/project RBAC, durable unified storage, agent orchestration, model routing, dashboard, and engine parity tests remain future work. Phase 0 remains open; Phase 1 has not started.
+No ARTEX or Strix adapter is implemented and no assessment execution is exposed by AEGIS. Authentication, organization/project RBAC, durable unified storage, agent orchestration, model routing, dashboard, and engine parity tests remain future work. Phase 0 remains open; Phase 1 foundation work has begun but is incomplete. See [the policy CLI](core/README.md) and [roadmap](docs/DEVELOPMENT_ROADMAP.md).
 
 
 ## Audit references
