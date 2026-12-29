@@ -203,3 +203,27 @@ This appears to be a process-reaping/concurrency-sensitive assertion, but it is 
 ## Strix Python 3.14 discrepancy resolved by rerun
 
 The second isolated execution at the same Strix pin and the same CPython **3.14.10** resolved the prior one-test discrepancy: [parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132), job `162433128442`, completed successfully with **3,077 passed, 3 xfailed, 121 warnings in 325.46 seconds**. This supports classifying the first `test_reap_stops_the_processes_of_that_agent_only` failure as intermittent in this environment, not a confirmed code regression. The initial failure remains in the record. The newer workflow also pins the upstream CI patch versions (3.12.16/3.14.11) for an additional parity run.
+
+
+## Parallel run #2 — exact-pin execution matrix completed successfully
+
+[AEGIS parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132) completed all seven jobs successfully at the exact upstream pins.
+
+### ARTEX race-test shards
+
+- `server-a`: passed; test-list partition completeness/disjointness checks passed; root-only permission, run-directory, archive ownership, key lockdown, symlink/hardlink race and JEPA directory permission regressions passed.
+- `server-b`: passed; second disjoint server test partition.
+- `traffic-db`: passed.
+- `other`: passed (47 package results in shard output).
+- PostgreSQL: 16.16 on each isolated service. Go version: 1.26.12. All shards checked out `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`.
+
+### Strix tests and builds
+
+- Python 3.12 job: **3,077 passed, 3 xfailed, 121 warnings in 311.25 seconds**; lint, Ruff formatting, mypy and Bandit passed.
+- Python 3.14 job: **3,077 passed, 3 xfailed, 121 warnings in 325.46 seconds**. This rerun also resolved the one intermittent process-reap test failure from the first local run.
+- TUI: gofmt, `go vet ./...`, `CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/strix-tui`, `go test -race ./...` passed.
+- Viewer: `npm ci --no-audit --no-fund`, `npm run build` (Vite 6.4.4) and committed static bundle consistency check passed.
+- Wheel: `uv build --wheel`, package content assertions, clean Python 3.12 installation, `strix --version`, `strix --help` and Vertex AI/Bedrock imports passed.
+- Original Strix Docker image: build passed; image package SBOM and Trivy source/image scans generated. See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
+
+The initial Python 3.14 failure remains documented as an intermittent test result; the successful rerun is not used to erase it. The latest workflow additionally pins 3.12.16/3.14.11 to match upstream CI patch versions.
