@@ -62,3 +62,5 @@ No ARTEX or Strix adapter is implemented and no assessment execution is exposed 
 - [Phase 0 pinned engine audit workflow](.github/workflows/phase0-engine-audit.yml)
 
 - [Strix image and dependency scan report](docs/STRIX_IMAGE_SCAN_REPORT.md)
+
+- [ARTEX container image SBOM and vulnerability report](docs/ARTEX_IMAGE_SCAN_REPORT.md)
