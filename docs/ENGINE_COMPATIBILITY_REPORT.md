@@ -1,7 +1,7 @@
 # Engine Compatibility Report
 
 **Status:** Preliminary source-based compatibility assessment — Phase 0 remains open.  
-**Pinned upstreams:** ARTEX `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`; Strix `1435efc26a73d0fcf7f8f2e572c610716d71d`.
+**Pinned upstreams:** ARTEX `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`; Strix `1435efc26a73d0fcf7f8f2e572c610980716d71d`.
 
 This report classifies integration boundaries, not feature parity. “Native execution” means AEGIS launches or links to the original engine's own implementation; it does not mean AEGIS has already integrated it. Each classification remains provisional until handler/tool contracts and runtime contract tests are complete.
 
