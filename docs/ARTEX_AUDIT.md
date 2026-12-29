@@ -43,3 +43,15 @@ ARTEX is AGPL-3.0 per project licensing inventory. No transitive license scan or
 ## Runtime status
 
 No build or test executed. Available Go is 1.23.2, below the pinned go.mod's 1.26.12. GitHub DNS/network is unavailable, so the exact pinned source could not be checked out locally. This is an environment block, not a pass or test failure.
+
+
+## Upstream CI evidence for exact pin
+
+GitHub Actions run #7194 for this exact commit completed successfully. Jobs/steps observed:
+- `shell`: ShellCheck and listed shell test scripts passed.
+- `web`: extension tests, `npm ci`, Biome, TypeScript, node test runner and static build passed.
+- `govulncheck`: completed successfully.
+- `go-test`, `go-stable`, `go-checks`, `go`, `helm`, `jepa`: skipped by workflow conditions.
+- `changes`: completed successfully.
+
+This is partial upstream CI evidence. The Go test/build jobs did not run in this workflow, so do not report ARTEX's Go runtime or all engine tests as passing. Link: [ARTEX run #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424). The govulncheck job's success does not replace a full SBOM, license or image scan.
