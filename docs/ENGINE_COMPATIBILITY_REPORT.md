@@ -213,3 +213,7 @@ The pinned Strix Cloud CLI command table is fully extracted: 139 commands in 23 
 ## Strix skill-to-image compatibility findings
 
 The 78 built-in Markdown skills and 9 operational packs are inventoried at the exact pin. Cross-checking skill references against the built sandbox found kubectl documented by the Kubernetes skill but absent from the pinned Dockerfile and package inventory. Nmap is installed but fails its root version probe with Operation not permitted. These are concrete runtime capability gaps; AEGIS must not claim full Strix skill parity until they are corrected or the affected skill is explicitly disabled/marked unavailable. See [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md).
+
+## Strix TUI and viewer compatibility
+
+Protocol v3, capability negotiation, state/collection revisions, chunked bootstrap/delta/resync, structured command errors, local IPC and the native viewer route set are documented in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). Preserve the native Go sidecar and Python viewer; do not replace them with simplified interfaces. The viewer's URL bearer token, non-Secure cookie, unbounded POST body and remote-exposure model require hardening before production use.
