@@ -1,0 +1,63 @@
+name: Phase 0 Strix Python dependency SBOM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase0-strix-python-sbom.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-strix-python-sbom-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  python-environment-sbom:
+    name: Strix locked Python environment SBOM and advisory scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12.16'
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          enable-cache: true
+      - name: Verify pin and sync locked Python environment
+        working-directory: strix-src
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+          python --version
+          uv --version
+          uv sync --frozen --python 3.12.16
+          uv pip list --python .venv/bin/python --format json > ../python-packages.json
+          uv tree --locked > ../python-dependency-tree.txt
+      - name: Generate Python environment SBOMs and scan
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          cp strix-src/uv.lock artifacts/strix-uv.lock
+          cp python-packages.json artifacts/python-packages.json
+          cp python-dependency-tree.txt artifacts/python-dependency-tree.txt
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src/.venv:/src:ro" anchore/syft:v1.20.0 dir:/src -o cyclonedx-json > artifacts/strix-python-environment.cdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src/.venv:/src:ro" anchore/syft:v1.20.0 dir:/src -o spdx-json > artifacts/strix-python-environment.spdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src/.venv:/src:ro" -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 fs --scanners vuln --format json --output /out/trivy-strix-python-environment.json /src
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src:/src:ro" -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 fs --scanners vuln --format json --output /out/trivy-strix-source-lockfiles.json /src
+      - name: Upload Python dependency evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-python-environment-sbom
+          path: artifacts/
+          if-no-files-found: warn
