@@ -86,3 +86,14 @@
 - Partial: handler contracts, complete CLI options for all binaries, exact tool and skill configuration, provider matrix, runtime image contents, viewer/TUI protocols.
 - Not implemented in AEGIS: all engine adapters, unified data projections, orchestration, dashboard and runtime parity tests.
 - **No capability is marked fully preserved. Phase 0 remains open.**
+
+
+## Engine compatibility classification
+
+The integration approach for each capability is now assessed in [ENGINE_COMPATIBILITY_REPORT.md](ENGINE_COMPATIBILITY_REPORT.md). This is a provisional, source-based classification and does not indicate implementation or parity. Categories used: native execution, adapter-based integration, shared AEGIS service, requires upstream modification, not currently compatible, and requires further investigation.
+
+Pinned source revisions for this assessment:
+- ARTEX: `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`
+- Strix: `1435efc26a73d0fcf7f8f2e572c610716d71d`
+
+**Compatibility conclusion:** retain ARTEX Go and Strix Python as independent engines with separate native databases, configuration, auth/policy, runtime, CLI and deployment. AEGIS owns cross-engine identity, engagement authorization, audit and normalized projections; adapters preserve native engine behavior. No capability is declared integrated or fully preserved.
