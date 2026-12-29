@@ -4,7 +4,7 @@ Milestones are gated by evidence and tests. Dates are intentionally omitted unti
 
 | Phase | Target | Exit criteria | Status |
 |---|---|---|---|
-| 0 | Full ARTEX + Strix audit | API/CLI/config/tool/skill/deployment inventories, pinned commits, feature matrix with source evidence, license review | In progress: preliminary audit only |
+| 0 | Full ARTEX + Strix audit | API/CLI/config/tool/skill/deployment inventories, pinned commits, feature matrix with source evidence, license review | In progress: source maps and 343 ARTEX route registrations; handler contracts, exhaustive CLI/config/tool inventory and runtime tests remain open |
 | 1 | AEGIS foundation | Auth/RBAC, PostgreSQL migrations, project/engagement model, audit log, queue, config, local Compose, API tests | Not started |
 | 2 | ARTEX integration | Adapter, capability discovery, task lifecycle, native data/evidence mapping, cancellation and contract tests | Not started |
 | 3 | Strix integration | Adapter/worker wrapper, config and skills preservation, run lifecycle, artifact mapping, contract tests | Not started |
