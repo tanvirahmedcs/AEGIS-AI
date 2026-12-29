@@ -281,3 +281,8 @@ The corrected AST extractor completed successfully at the exact ARTEX pin: [run 
 - Strix Python environment SBOM: 138 package PURLs, 120 with license metadata, 18 without.
 
 See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) and [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md). Missing SBOM license metadata is not legal approval; Trivy source results are not proof of zero risk.
+
+
+## ARTEX image build and image scan run
+
+[Parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) built the original pinned ARTEX main, runner, worker and egress-proxy images successfully. Syft generated per-image CycloneDX SBOMs; Trivy 0.76.1 generated vulnerability/misconfiguration reports. Across the images: 7,890 findings, including 64 Critical and 1,521 High. The main image alone has 55 Critical/1,230 High. Main and runner Docker configs run as root; worker and egress-proxy use UID/GID 10001. The first dpkg-query text inventory is malformed; Syft package SBOMs remain authoritative. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md), artifact [artex-container-images-sbom-trivy](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18137044774).
