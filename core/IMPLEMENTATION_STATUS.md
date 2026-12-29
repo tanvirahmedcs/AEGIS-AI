@@ -15,11 +15,15 @@ This file is the implementation ledger for the executable product. It must be up
 - [x] PostgreSQL trigger rejecting audit event update/delete.
 - [x] Unit tests and PostgreSQL integration test for audit append, chain verification, and immutability.
 - [x] CI workflow with PostgreSQL service, Go formatting, module verification, race tests, vet and build.
+- [x] Argon2id password hash/verify primitives and opaque 256-bit bearer session service.
+- [x] PostgreSQL user/session store with hashed token persistence, expiry checks and revocation.
+- [x] Bearer authentication middleware and authenticated-user request context.
+- [x] Identity/session migration and unit tests for password, login, logout and middleware.
 
 ## Not implemented; required for production
 
-- [ ] User identity, password/SSO login, session lifecycle, MFA, recovery, rate limiting and secure cookie/Bearer policies.
-- [ ] Organizations, projects, memberships, RBAC/ABAC and tenant isolation.
+- [ ] Production identity completion: MFA, SSO/OIDC, password reset, email verification, account lockout, distributed login rate limiting, user provisioning/admin bootstrap, secure cookie/CSRF policy and session/device management. Password/session primitives and bearer middleware are implemented, but not yet wired to API routes.
+- [ ] Organizations, projects, memberships, RBAC/ABAC and tenant isolation (still blocks business API exposure).
 - [ ] Durable authorization CRUD, approval workflow, action-bound approval tokens, revocation and audit integration.
 - [ ] API persistence for core domain objects, migrations/versioning and backup/restore.
 - [ ] Durable task queue, idempotency, retry policy, worker leases, cancellation and recovery.
@@ -40,4 +44,4 @@ The API does not dispatch assessments. The engine registry is empty unless adapt
 
 ## Verification
 
-A successful GitHub Actions run for the initial foundation commit verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`. Later commits added the PostgreSQL audit store and integration test; their workflow run must pass before these additions are marked validated. No complete ARTEX/Strix integration or product acceptance claim is made.
+A successful GitHub Actions run for the merged foundation verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`, including PostgreSQL audit integration. The identity/session slice has been committed on `feat/aegis-identity-foundation`; its latest workflow is pending, so it is not yet marked CI-validated. No complete ARTEX/Strix integration or product acceptance claim is made.
