@@ -45,15 +45,24 @@ A static route extraction found 343 ARTEX API route registration entries (includ
 
 No feature is marked **Fully preserved**. A feature can only reach that state after native workflow mapping, configuration and output parity, evidence/provenance retention, cancellation/error semantics, and automated tests against pinned upstream commits. Documentation, source-path presence, or an adapter method alone are insufficient.
 
+## Additional source work completed in this audit pass
+
+- Captured all 343 statically registered ARTEX API route entries with handler/permission declarations.
+- Listed the 13 ARTEX executable entrypoints and inspected argument protocols for the auxiliary binaries.
+- Enumerated ARTEX skill documents and key subsystem source paths.
+- Enumerated Strix's built-in skill paths and the base function-tool tuple from its agent factory.
+- Inspected Strix CLI option declarations, TUI protocol version/capabilities, main keyboard event loop, viewer server entrypoint and Docker backend registry.
+- Added explicit dependency, independent-operation, integration strategy, tests and blockers columns to the expanded feature matrix.
+
 ## Blockers to Phase 0 completion
 
 1. Handler-level contract extraction for all ARTEX routes: DTOs, permission checks, errors, streaming, pagination, upload limits, side effects and native frontend consumers.
-2. Exhaustive ARTEX CLI flags for all 13 executables and full agent/tool constructor inventory.
+2. Exhaustive ARTEX CLI positional grammars, dedicated FlagSet options, all 13 executable environment contracts and full agent/tool constructor inventory.
 3. ARTEX DB model and graph operation map with all migration semantics.
 4. ARTEX provider list and exact per-provider environment/config/capability matrix.
 5. Strix full CLI/cloud subcommand and configuration-key inventory.
 6. Strix exhaustive skill inventory and per-skill dependencies; exact installed container executable/SBOM inventory.
-7. Strix complete agent topology, SDK capability/tool list and runtime event protocol.
+7. Strix complete agent topology, SDK capability/tool list, viewer route table and runtime event protocol.
 8. Strix provider/model compatibility, viewer routes/events/auth and remediation approval/rollback audit.
 9. Runtime verification: ARTEX Go tests and Compose/Helm profiles; Strix pytest and Docker image tests. These were not executed in this static audit.
 10. Legal review of distribution/hosting implications for AGPL-3.0 ARTEX and Apache-2.0 Strix.
