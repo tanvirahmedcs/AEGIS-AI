@@ -94,6 +94,6 @@ The integration approach for each capability is now assessed in [ENGINE_COMPATIB
 
 Pinned source revisions for this assessment:
 - ARTEX: `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`
-- Strix: `1435efc26a73d0fcf7f8f2e572c610716d71d`
+- Strix: `1435efc26a73d0fcf7f8f2e572c610980716d71d`
 
 **Compatibility conclusion:** retain ARTEX Go and Strix Python as independent engines with separate native databases, configuration, auth/policy, runtime, CLI and deployment. AEGIS owns cross-engine identity, engagement authorization, audit and normalized projections; adapters preserve native engine behavior. No capability is declared integrated or fully preserved.
