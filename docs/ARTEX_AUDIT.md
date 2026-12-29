@@ -62,3 +62,8 @@ This is partial upstream CI evidence. The Go test/build jobs did not run in this
 Pinned `go.mod` contains 87 requirement entries; pinned `go.sum` contains 238 checksum entries covering 117 unique module path names. Full requirement list and blob SHAs are in [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md).
 
 The exact-pin CI govulncheck job used Go **1.27.5** (the action inputs specify `go-version: stable` and `go-version-file: go.mod`; the log warns only `go-version` is used) and ran `govulncheck -C . -format text ./...`. Output: **“No vulnerabilities found.”** This is positive evidence for that govulncheck run at that time, not a complete CVE audit or license scan. ARTEX Go tests/build remain unverified because the corresponding CI jobs were skipped.
+
+
+### ARTEX workflow detail
+
+The CI run used Ubuntu 26.04. The govulncheck job used Go 1.27.5 (stable override) and explicitly reported “No vulnerabilities found.” The Go suite was not run in that push workflow because the path filter did not select Go-related jobs; those jobs were skipped, not passed.
