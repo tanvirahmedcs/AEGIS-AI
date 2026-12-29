@@ -411,3 +411,10 @@ This does not establish a clean ARTEX image or complete advisory coverage. ARTEX
 ### License and scanner caveats
 
 SBOM license fields are extraction results, not legal conclusions. 197 ARTEX source components and 3,635 Strix image components lack extracted license metadata. Trivy results are tied to version 0.76.1 and its downloaded database snapshot from 2026-12-29. Findings can duplicate across multiple versions or embedded binaries; prioritize package reachability, runtime use and fixed-version availability. No scan proves absence of all vulnerabilities.
+
+
+## ARTEX image-level SBOM and vulnerability scan
+
+All four pinned ARTEX images (main, runner, worker, egress-proxy) built successfully. Syft image SBOMs cover 3,090 per-image package PURLs; 1,478 have extracted license metadata and 1,612 do not. Trivy 0.76.1 reported 7,890 findings across images: 64 Critical, 1,521 High, 3,362 Medium, 2,442 Low, 501 Unknown; 2,875 unique vulnerability IDs. Main image: 55 Critical/1,230 High; runner: 1 Critical/90 High; worker: 7 Critical/190 High; egress proxy: 1 Critical/11 High. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) and [artifact ZIP](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18137044774).
+
+Main and runner Docker image configs run as root; worker and egress proxy use UID/GID 10001. This is a least-privilege issue to resolve or explicitly justify. The package inventory text file was malformed by a shell-format bug; Syft SBOMs are the authoritative package inventory for this run. Corrected package listing is pending. No production clearance is implied.
