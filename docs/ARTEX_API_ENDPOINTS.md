@@ -5,7 +5,7 @@
 **Permission wrapper:** `server/routes.go`; all routes are registered with `Server.handle`, which requires a non-zero permission.  
 **Extraction:** source-level route registration literals, plus dynamic route families in helper files. This inventory does not replace per-handler request/response schema and side-effect review.
 
-Total statically registered route entries extracted: **343** (328 in `server/server.go`, 15 in helper route files). The dynamic side-question loop emits GET/POST/DELETE variants for its parent route kinds; each concrete method/path must be expanded during the next route contract pass.
+AST reconciliation: **342 permission-wrapped API route registrations** through `s.handle` (328 in `server/server.go`, 14 in helper files: 7 in `finding_traffic.go`, 5 in `sharedbrowser_api.go`, 2 in `side_questions.go`). The server also registers one root SPA fallback (`root.HandleFunc("/")`), which is not an API endpoint; `root.Handle("/api/", api)` is the outer API mux mount. The dynamic side-question loop emits GET/POST/DELETE variants; the AST contract artifact records the concrete registration expressions.
 
 ## Registration lines and handlers
 
