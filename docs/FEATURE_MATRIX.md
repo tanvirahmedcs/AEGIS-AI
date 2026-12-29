@@ -217,3 +217,8 @@ The original pinned Strix Docker image build is **Locally reproduced — passed*
 ### Strix Python environment SBOM update
 
 A locked CPython 3.12.16 environment SBOM is now generated. It contains 138 package PURLs, 120 license records and 18 packages without extracted license metadata. The installed environment confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0, matching seven Critical lockfile advisories. Trivy's mounted-venv scan returned no findings despite these installed versions, so the lockfile scan remains authoritative and the venv scan coverage gap is outstanding.
+
+
+### ARTEX source SBOM update
+
+Source SBOM generated: 786 package PURLs (593 npm, 170 Go, 23 GitHub); 589 license records, 197 missing. Trivy source scan found zero dependency vulnerabilities but 10 Dockerfile misconfigurations (3 High root-user findings, 7 Low missing-healthcheck findings). ARTEX image builds and image-level scans remain pending.
