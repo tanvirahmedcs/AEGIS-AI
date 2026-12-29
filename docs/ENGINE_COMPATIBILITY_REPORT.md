@@ -209,3 +209,7 @@ The complete protocol-v3 source contract is documented in [STRIX_TUI_PROTOCOL.md
 ## Strix Cloud request contract mapping
 
 The pinned Strix Cloud CLI command table is fully extracted: 139 commands in 23 groups, with request parameters, methods/paths, binary operations, wait/poll behavior, URL handoffs and idempotency flags. See [STRIX_CLOUD_COMMANDS.md](STRIX_CLOUD_COMMANDS.md). This is request-side CLI compatibility only; it does not provide complete server response schemas or prove server authorization/tenant boundaries. Cloud remains an optional external integration, separate from local Strix runtime.
+
+## Strix skill-to-image compatibility findings
+
+The 78 built-in Markdown skills and 9 operational packs are inventoried at the exact pin. Cross-checking skill references against the built sandbox found kubectl documented by the Kubernetes skill but absent from the pinned Dockerfile and package inventory. Nmap is installed but fails its root version probe with Operation not permitted. These are concrete runtime capability gaps; AEGIS must not claim full Strix skill parity until they are corrected or the affected skill is explicitly disabled/marked unavailable. See [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md).
