@@ -250,3 +250,8 @@ The audit now has substantial exact-pin runtime and supply-chain evidence. This 
 ## ARTEX container image supply-chain findings
 
 The exact pinned main, runner, worker and egress-proxy images all built. Syft image SBOMs and Trivy scans were generated. Across the four images: 7,890 findings, including 64 Critical and 1,521 High; main alone has 55 Critical and 1,230 High. Main and runner run as root. License metadata is missing for 1,612 of 3,090 package entries. These are material security blockers, not production clearance. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). The first dpkg text inventory was malformed; Syft SBOM is authoritative until the corrected package probe reruns.
+
+
+## Strix cloud command inventory completed
+
+A pinned-source extractor now captures all 139 declarative cloud commands across 23 groups, including HTTP method/path and request parameter contracts. See [STRIX_CLOUD_CONTRACTS.md](STRIX_CLOUD_CONTRACTS.md) and the machine-readable artifact. Remaining cloud audit work is response/error/pagination/retry semantics in the transport layer and safe mock-tenant verification.
