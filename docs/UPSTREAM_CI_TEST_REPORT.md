@@ -296,3 +296,9 @@ The main image has 55 Critical and 1,230 High findings; worker has 7 Critical; r
 ## Strix Cloud request-contract extraction — 2026-12-29
 
 The pinned `spec.py` command table was loaded and serialized successfully in [cloud-contract run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530). It contains 139 commands across 23 groups, with request-side body/query metadata and binary/wait/link/idempotency flags. This was a static source extraction, not a live cloud API test. See [STRIX_CLOUD_COMMANDS.md](STRIX_CLOUD_COMMANDS.md).
+
+## Strix skill inventory and image-tool cross-check
+
+The exact-pin static skill inventory completed successfully: 78 built-in skill documents, 9 operational packs, 87 Markdown records. Full report: [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md); artifact: [skill inventory run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509876672/artifacts/18138749153). This was a static extraction, not execution of every skill.
+
+The image cross-check found kubectl missing from the stock image despite being referenced by the Kubernetes skill. Nmap is installed but the root version probe fails with Operation not permitted. These gaps are not covered by passing Strix Python/TUI/viewer tests.
