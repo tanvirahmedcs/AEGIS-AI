@@ -373,3 +373,10 @@ Caveats: first dpkg-query text output was malformed due shell interpolation, and
 The separate Python environment workflow [run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568) produced [CycloneDX/SPDX artifacts](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682) from the installed `uv.lock` environment on CPython 3.12.16. Syft found 138 package PURLs (130 PyPI, 6 NuGet, 1 LuaRocks, 1 Gem), with license metadata on 120 and missing on 18. `uv pip list` reported 118 packages.
 
 The installed environment confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0 are present. Trivy's source/lockfile scan reports seven Critical advisories for these installed versions (CVE IDs and fixed versions in STRIX_IMAGE_SCAN_REPORT.md). Trivy's scan of the mounted venv directory returned an empty result despite those packages; this is a scanner coverage gap and must not be treated as a clean result. The lockfile scan is the advisory source until scanner coverage is corrected.
+
+
+## ARTEX source SBOM and scan (2026-12-29)
+
+Syft 1.20.0 source SBOM at the exact ARTEX pin contains 786 package PURLs (593 npm, 170 Go, 23 GitHub) and 796 total components. License metadata is present on 589 package components and missing on 197. Trivy 0.76.1 source scan reported zero dependency vulnerabilities and 10 Dockerfile misconfigurations (3 High, 7 Low): High root-user findings in main, runner and egress-guard Dockerfiles; Low missing-HEALTHCHECK findings across seven images.
+
+Artifact: [ARTEX source SBOMs and scan](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18139000205), SHA-256 `5555f112a21eec53bfc04c228f7a7c511f748b1253f0d80184827fb5939899d7`. This does not replace container-image SBOMs, which are being built/scanned separately.
