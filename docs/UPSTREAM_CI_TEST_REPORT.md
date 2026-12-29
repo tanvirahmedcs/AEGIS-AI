@@ -234,3 +234,8 @@ The initial Python 3.14 failure remains documented as an intermittent test resul
 [Run 1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568) completed successfully. It checked out the exact Strix SHA, installed the frozen `uv.lock` environment on CPython 3.12.16, emitted `uv pip list` and `uv tree`, and generated CycloneDX/SPDX SBOMs. Syft reported 138 package PURLs (130 PyPI, 6 NuGet, 1 LuaRocks, 1 Gem), with 120 license records and 18 missing.
 
 Trivy's `uv.lock` scan reported 150 advisories, including 7 Critical, and the installed dependency tree confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0 are present. Trivy's separate scan of the mounted `.venv` directory returned an empty report despite those packages; this is a scanner coverage gap, not evidence of zero vulnerabilities. The lockfile scan and Syft installed-environment SBOM together establish the critical package presence.
+
+
+## ARTEX source SBOM and Trivy scan
+
+[Parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) generated CycloneDX and SPDX SBOMs at the exact ARTEX pin. Syft 1.20.0 found 786 package PURLs (593 npm, 170 Go, 23 GitHub), with license metadata on 589 and missing on 197. Trivy 0.76.1 source scan reported zero dependency CVEs and 10 Dockerfile misconfigurations (3 High root-user, 7 Low missing-HEALTHCHECK). Artifact SHA-256: `5555f112a21eec53bfc04c228f7a7c511f748b1253f0d80184827fb5939899d7`. Image-level ARTEX builds/scans remain pending.
