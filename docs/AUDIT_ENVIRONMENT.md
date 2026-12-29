@@ -40,3 +40,10 @@
 ## Current readiness
 
 The current assistant execution runner is Debian 13 with Go 1.23.2, Python 3.13.5, Node 22.16.0, no Docker/Podman, no Syft/Trivy/Grype, no PostgreSQL/Redis server and no outbound DNS to GitHub. Therefore this environment specification has not been executed here. Upstream GitHub Actions results are documented separately and are not local reproducibility evidence.
+
+
+## Automated isolated runner now committed
+
+The repository workflow [`.github/workflows/phase0-engine-audit.yml`](../.github/workflows/phase0-engine-audit.yml) provisions ephemeral GitHub-hosted `ubuntu-24.04` jobs with pinned source checkouts and no repository secrets. It creates a PostgreSQL 16 service for ARTEX, installs Go from the pinned `go.mod`, runs ARTEX Go checks/race tests, runs Strix Python/TUI/viewer/wheel checks, builds the original Strix Dockerfile, records the container package inventory and generates source/image SBOM and Trivy artifacts.
+
+This is an isolated CI runner, not a persistent self-hosted AEGIS server. It is suitable for repeatable audit jobs but does not by itself provide durable local debugging state. Exact workflow run links and outcomes belong in `UPSTREAM_CI_TEST_REPORT.md`. A run is only **Locally reproduced** for the exact steps that actually completed on the ephemeral runner; skipped/failed steps retain their own status.
