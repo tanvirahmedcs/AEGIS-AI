@@ -177,3 +177,23 @@ No Strix Cloud live API acceptance tests have been run. The table is a specifica
 | SK-09 | Tool failure behavior | Missing tools, unsupported architectures, capability denial and partial outputs are reported explicitly and do not become false findings. |
 
 No per-skill runtime matrix has been executed end-to-end; the inventory is static source evidence only.
+
+## Strix TUI and viewer security acceptance tests
+
+| ID | Test | Required assertion |
+|---|---|---|
+| TV-01 | Protocol negotiation | Version 3 and exact capabilities must match before commands/state are accepted; mismatches fail closed. |
+| TV-02 | IPC transport | POSIX uses inherited FD; Windows uses authenticated loopback with constant-time token comparison; no unauthenticated TCP listener. |
+| TV-03 | Frame/message bounds | Reject zero/oversized frames, command messages over 64 KiB and collection/state messages over 4 MiB. |
+| TV-04 | State/collection consistency | Validate revisions, cursors, base revisions, duplicate IDs and event versions; malformed deltas trigger collection.resync without corrupting state. |
+| TV-05 | Structured commands | Unknown/malformed commands return correlated structured errors; approvals are one-shot and scoped to the live run. |
+| TV-06 | Viewer bootstrap capability | Bare port reachability does not grant run data; token exchange mints only the expected HttpOnly/SameSite cookie. |
+| TV-07 | Remote transport | Remote mode is behind TLS; Secure cookie is set; bearer URL is redacted from logs/history and is never shared outside authorized users. |
+| TV-08 | Viewer request size/rate | Oversized Content-Length and malformed bodies are rejected before read/parse; telemetry and feedback endpoints are rate limited. |
+| TV-09 | Run/history isolation | Run selection cannot traverse; current run requires session; historical runs additionally require valid email verification. |
+| TV-10 | Report password | Report send only works for finished runs; relay receives encrypted PDF only; password is returned only to authorized browser and is never logged. |
+| TV-11 | Approval/steering | Only active live-run approval decisions and steering are accepted; invalid/settled IDs and unavailable handlers fail closed. |
+| TV-12 | Frontend partial failures | API failures for vulnerabilities/report/transcript appear as explicit error/partial states, not empty successful data. |
+| TV-13 | Static content protections | Asset traversal is blocked; X-Frame-Options DENY and CSP frame-ancestors none remain set. |
+
+These are required acceptance tests; source inspection and upstream CI success are not substitutes for running them.
