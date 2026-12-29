@@ -256,3 +256,34 @@ Six proxy tools are registered in the root/child agent base set: `list_requests`
 **Mutable or insufficiently pinned inputs:** Kali `rolling`; apt package versions resolved at image build time; several Go installs using `@latest`; git clone of JWT tooling without a commit pin; npm global package installs using `@latest`; nuclei templates refreshed during build; image tag without digest. These must be resolved by the actual image build inventory and SBOM. The Dockerfile source alone does not establish the installed package versions.
 
 **Skill-referenced but not guaranteed installed:** Hurl (skill instructs `cargo install --locked hurl`), `bloodhound-ce-python`, `promptfoo`, `pip-audit` and `pipdeptree`. These are optional/documented dependencies, not evidence of preinstalled runtime capability.
+
+
+### Exact cloud command keys extracted from pinned spec
+
+The following are the exact `spec.py` command keys (nested command keys are written with their parent path). This list is the parser/dispatch key inventory, not the full HTTP request/response schema.
+
+| Group | Exact command keys |
+|---|---|
+| scans | `list`, `start`, `get`, `delete`, `agents`, `cancel`, `message`, `report`, `rerun`, `retest-all`, `retests`, `sarif`, `sarif-upload`, `template`, `trace`, `trace-event` |
+| vulns | `list`, `get`, `history`, `update`, `retest`, `retest-bulk`, `fix-pr`, `push`, `push-bulk` |
+| domains | `list`, `add`, `update`, `remove`, `verify`, `auto-verify`, `test-users list`, `test-users add`, `test-users update`, `test-users remove`, `test-users provision-inbox`, `test-users inbox`, `test-users inbox-message`, `test-users verify`, `test-users verify-status` |
+| repos | `list`, `add`, `update`, `remove`, `supply-chain scan`, `supply-chain summary`, `supply-chain findings`, `supply-chain components`, `supply-chain sbom`, `supply-chain policy` |
+| supply-chain | `summary` |
+| schedules | `list`, `create`, `get`, `update`, `delete`, `template`, `trigger` |
+| pr-reviews | `list`, `get`, `findings`, `start`, `settings`, `settings update` |
+| billing | `credits`, `topup`, `subscribe`, `portal`, `auto-topup`, `auto-topup update` |
+| chat | `list`, `start`, `get`, `send`, `findings`, `finding`, `finding file`, `files`, `files download`, `files archive`, `credentials`, `credentials set`, `credentials clear`, `domains set`, `terminal`, `share` |
+| knowledge | `list`, `add`, `update`, `delete`, `policies`, `policies add`, `policies delete`, `repos`, `repos entries`, `repos profile` |
+| org | `get`, `update`, `members`, `members invite`, `members update`, `members remove`, `invitations`, `invitations revoke` |
+| integrations | `list`, `connect`, `validate`, `install`, `disconnect` |
+| connectors | `list`, `create`, `get`, `status`, `delete` |
+| webhooks | `list`, `create`, `get`, `update`, `delete`, `deliveries` |
+| analytics | `overview`, `stats`, `scan-frequency` |
+| audit | `list` |
+| costs | `overview`, `run` |
+| llm-settings | `get`, `update` |
+| settings | `notifications`, `notifications update` |
+| license | `show` |
+| tokens | `list`, `create`, `revoke` |
+| uploads | `request`, `complete`, `delete` |
+| workspaces | `list`, `create` |
