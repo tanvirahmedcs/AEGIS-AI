@@ -222,3 +222,7 @@ Protocol v3, capability negotiation, state/collection revisions, chunked bootstr
 ### Strix skill/runtime compatibility
 
 All skill documents and top-level packs have source-level dependency inventories. Several referenced optional tools are not explicitly bundled in the base sandbox image and must be provisioned through separately approved host/MCP/plugin dependencies. Do not claim full skill parity solely from the 78+9 document inventory. Runtime validation remains **Not verified**.
+
+## Strix runtime environment and tool assembly
+
+The pinned source now has a static inventory of direct/dynamic env reads and factory tool candidates. AEGIS must preserve the 44-tool base tuple together with root/child lifecycle tools, interactive wait_for_user, registered/per-run extras, SDK Filesystem/Shell capabilities, action approvals, provider conversion and dynamic MCP catalog. See [STRIX_RUNTIME_SURFACE.md](STRIX_RUNTIME_SURFACE.md) and [STRIX_AGENT_TOOL_REGISTRY.md](STRIX_AGENT_TOOL_REGISTRY.md). A static list of 44 names is not feature parity.
