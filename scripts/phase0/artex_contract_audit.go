@@ -272,8 +272,7 @@ func main() {
 		"handler_found_count": foundHandlers(routes),
 		"routes": routes,
 	}); err != nil { panic(err) }
-	fmt.Printf("wrote %d route registrations; %d unique handlers; %d handlers mapped to source
-", len(routes), uniqueHandlers(routes), foundHandlers(routes))
+	fmt.Printf("wrote %d route registrations; %d unique handlers; %d handlers mapped to source\\n", len(routes), uniqueHandlers(routes), foundHandlers(routes))
 }
 
 func uniqueHandlers(routes []Route) int {
