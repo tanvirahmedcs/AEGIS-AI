@@ -58,3 +58,8 @@ This confirms those workflow jobs passed at the pinned revision. It does not est
 The pinned `uv.lock` has **128 package records** (including duplicate package names at different version/marker combinations); exact name/version records and lock blob SHA are in [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md). The lockfile has no `license =` fields, so package licenses require artifact/metadata scanning.
 
 The two upstream pytest jobs each reported **3,077 passed, 3 xfailed, 121 warnings**: Python 3.12.16 in 300.38 seconds and Python 3.14.11 in 322.54 seconds. The warnings include Pydantic TypedDict ReadOnly warnings and LiteLLM/Pydantic deprecated attribute access. The CI job succeeded; xfailed tests were expected failures, not skips. See [run #1302](https://github.com/usestrix/strix/actions/runs/51636809258).
+
+
+### Strix test output detail
+
+Both pytest jobs passed with 3,077 passed, 3 xfailed and 121 warnings on CPython 3.12.16 and 3.14.11. Warnings included Pydantic TypedDict ReadOnly warnings and LiteLLM/Pydantic deprecated instance-attribute access. The workflow ran on Ubuntu 26.04. See the exact CI run link above.
