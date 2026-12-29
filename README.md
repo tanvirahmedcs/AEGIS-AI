@@ -58,3 +58,5 @@ No ARTEX or Strix adapter is implemented. No assessment execution is exposed. Au
 - [Upstream compatibility policy](docs/UPSTREAM_COMPATIBILITY_POLICY.md)
 
 - [Integration acceptance tests](docs/INTEGRATION_ACCEPTANCE_TESTS.md)
+
+- [Phase 0 pinned engine audit workflow](.github/workflows/phase0-engine-audit.yml)
