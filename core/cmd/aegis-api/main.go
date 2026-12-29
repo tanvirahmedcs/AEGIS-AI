@@ -14,6 +14,7 @@ import (
 	"github.com/tanvirahmedcs/AEGIS-AI/core/auth"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/store"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/tenant"
 )
 
 func main() {
@@ -47,8 +48,14 @@ func main() {
 			logger.Error("authentication initialization failed", "error", err)
 			os.Exit(1)
 		}
-		handler = handler.WithAuthentication(authService)
-		logger.Info("database-backed authentication enabled")
+		projectStore, err := store.NewProjectStore(database.DB())
+		if err != nil { logger.Error("project repository initialization failed", "error", err); os.Exit(1) }
+		membershipStore, err := tenant.NewPostgresStore(database.DB())
+		if err != nil { logger.Error("membership repository initialization failed", "error", err); os.Exit(1) }
+		authorizer, err := tenant.NewAuthorizer(membershipStore)
+		if err != nil { logger.Error("authorization initialization failed", "error", err); os.Exit(1) }
+		handler = handler.WithAuthentication(authService).WithTenantResources(projectStore, authorizer, database)
+		logger.Info("database-backed authentication and tenant project API enabled")
 	} else {
 		logger.Warn("AEGIS_DATABASE_URL is unset; authentication endpoints are disabled")
 	}
