@@ -222,3 +222,37 @@ The CLI table is a **managed-platform** surface and should not be conflated with
 ### TUI event projection details
 
 The live view consumes SDK `raw_response_event` and `run_item_stream_event`; it projects `response.output_text.delta` to streaming assistant text, `message_output_item` to final chat text, `tool_call_item` to a running tool event, and `tool_call_output_item` to completed/failed tool state. Its own event categories include `chat` and `tool`; MCP connection/tool metadata is separately projected into the connections collection. This is not a lossless dump of every provider SDK event: unknown SDK event types are ignored by this projection. The protocol also transports versioned `state`, `collection_bootstrap`, `collection_delta`, `command_result` and `hello` frames.
+
+
+## Browser, proxy, sandbox and external binary interfaces
+
+### Browser
+
+The browser capability is delivered to agents through the sandbox shell/filesystem capabilities and the `agent-browser` executable, with Chromium installed in the image. The `agent_browser` skill is instructional; it is not a separate Python browser-agent service. Browser state/artifacts live in the run workspace and are subject to sandbox bind-mount, workspace and cleanup behavior. Preserve the native executable and run-scoped browser profile rather than translating browser instructions into a different automation framework.
+
+### Caido proxy
+
+Source files:
+- `strix/tools/proxy/tools.py`: agent-facing function tools.
+- `strix/tools/proxy/caido_api.py`: Caido SDK/GraphQL API client and request/sitemap/scope operations.
+- `strix/runtime/caido_bootstrap.py`: bootstrap and fallback startup.
+- `strix/runtime/caido_handle.py`: lifecycle handle and failure logging.
+- `strix/runtime/session_manager.py`: per-run bootstrap/fallback, session lifecycle and cleanup.
+
+Six proxy tools are registered in the root/child agent base set: `list_requests`, `view_request`, `repeat_request`, `list_sitemap`, `view_sitemap_entry`, `scope_rules`. They use a run-context Caido client; proxy request replay supports controlled modifications and is gated by action approval in the tool implementation. Caido API helper functions cover client creation/guest login, list/get request, raw HTTP request/response parse/build, replay send, scope list/get/create/update/delete, sitemap list and sitemap entry view. This is not equivalent to a general-purpose browser proxy interface: AEGIS should preserve the Caido-specific request IDs, scope semantics, session lifecycle and approval checks.
+
+### Sandbox/runtime
+
+- Backend registry: `strix/runtime/backends.py`; supports registered runtime backends and exposes bind-mount support.
+- Default settings: Docker backend and image tag `ghcr.io/usestrix/strix-sandbox:1.4.2` (tag only until digest resolution).
+- Docker implementation: `strix/runtime/docker_client.py`, using OpenAI Agents SDK sandbox session/manifest APIs and Docker SDK. It configures network, devices, resource limits, log limits, labels and exposed ports; the session manager handles mounts, workspace files, Caido bootstrap/fallback and teardown.
+- Run/session lifecycle: `strix/runtime/session_manager.py`; creates/reuses a sandbox session, stages workspace files and source mounts, builds manifest entries, bootstraps Caido or falls back, and discards/cleans sessions.
+- Runtime backend registration: `register_backend(name, factory, supports_bind_mounts=...)` permits third-party backends before agent construction. Extra agent tools use a parallel registration hook in `strix/agents/factory.py`.
+
+### External binary provenance classes
+
+**Installed or built by the inspected Dockerfile:** Kali rolling package binaries including nmap/ncat/ndiff, sqlmap, nuclei, subfinder, naabu, ffuf, chromium, node/npm, Python, Go and common network/debug utilities; Go-installed httpx, vulnx, gospider, interactsh-client, govulncheck; Katana v1.8.0; Gitleaks v8.30.1; pipx tools arjun, dirsearch, wafw00f and bandit; Trivy 0.76.1; Opengrep 1.31.0 plus a pinned rule repository; Caido CLI (downloaded by versioned release); agent-browser; selected global npm tools and Python packages.
+
+**Mutable or insufficiently pinned inputs:** Kali `rolling`; apt package versions resolved at image build time; several Go installs using `@latest`; git clone of JWT tooling without a commit pin; npm global package installs using `@latest`; nuclei templates refreshed during build; image tag without digest. These must be resolved by the actual image build inventory and SBOM. The Dockerfile source alone does not establish the installed package versions.
+
+**Skill-referenced but not guaranteed installed:** Hurl (skill instructs `cargo install --locked hurl`), `bloodhound-ce-python`, `promptfoo`, `pip-audit` and `pipdeptree`. These are optional/documented dependencies, not evidence of preinstalled runtime capability.
