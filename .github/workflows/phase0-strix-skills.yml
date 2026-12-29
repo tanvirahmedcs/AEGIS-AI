@@ -43,7 +43,7 @@ jobs:
           x=json.load(open("artifacts/strix-skill-dependencies.json"))
           print("built-in docs",x["built_in_skill_markdown_count"],"top-level packs",x["top_level_skill_pack_count"],"documents",x["documents"])
           for s in x["skills"]:
-              print(s["category"],s["path"],"binaries",",".join(s["known_binary_references"]),"env",len(s["environment_tokens"]),"install commands",len(s["install_commands"]))
+              print(s["category"],s["path"],"binaries",",".join(s["mentioned_binaries"]),"env",len(s["environment_variable_refs"]),"install commands",len(s["install_commands"]))
           PY
       - name: Upload skill dependency inventory
         if: always()
