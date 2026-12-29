@@ -179,3 +179,8 @@ The Strix source/lockfile scan reports seven Critical findings (AnyIO 4.14.1, Pi
 - Complete ARTEX image SBOM/scans and inspect corrected Strix package inventory/nmap probe.
 - Remediate or disposition supply-chain findings and license metadata gaps.
 - Build and test adapters under [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md).
+
+
+### ARTEX deployment image compatibility and risk
+
+The original main, runner, worker and egress-proxy images build successfully at the pinned ARTEX revision. Image SBOM/Trivy results show 64 Critical and 1,521 High findings across four images; main and runner run as root, and license extraction is incomplete. Native build compatibility is verified, but production deployment compatibility is **Not verified** until findings are triaged/remediated and root execution is justified or removed.
