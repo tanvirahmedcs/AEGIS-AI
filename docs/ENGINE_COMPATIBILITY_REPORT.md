@@ -1,0 +1,83 @@
+# Engine Compatibility Report
+
+**Status:** Preliminary source-based compatibility assessment — Phase 0 remains open.  
+**Pinned upstreams:** ARTEX `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`; Strix `1435efc26a73d0fcf7f8f2e572c610716d71d`.
+
+This report classifies integration boundaries, not feature parity. “Native execution” means AEGIS launches or links to the original engine's own implementation; it does not mean AEGIS has already integrated it. Each classification remains provisional until handler/tool contracts and runtime contract tests are complete.
+
+## Classification key
+
+- **Native execution** — retain and execute the original engine workflow unchanged.
+- **Adapter-based integration** — translate AEGIS job/control/event/artifact envelopes to an existing native interface.
+- **Shared AEGIS service** — capability belongs to the AEGIS control plane and is not duplicated inside engines.
+- **Requires upstream modification** — native interface currently lacks a required supported hook; prefer an external wrapper first and revisit only with evidence.
+- **Not currently compatible** — incompatible semantics or security constraints prevent safe integration as currently understood.
+- **Requires further investigation** — source contract or runtime behavior is not sufficiently mapped.
+
+## ARTEX compatibility matrix
+
+| Original capability | Classification | Proposed boundary and rationale | Independent operation / remaining verification |
+|---|---|---|---|
+| ARTEX planner, worker scheduler and task lifecycle | Native execution + adapter-based integration | ARTEX remains authoritative for native planning and execution. Adapter submits native jobs and maps status/cancel/events without replacing planner behavior. | Preserve standalone ARTEX CLI/API and DB. Need job lifecycle, retries, resume, cancellation and event contracts. |
+| 343 API route registrations and handlers | Adapter-based integration + requires further investigation | Prefer supported API routes, but map each route's DTO, permission, response, effects, pagination and stream before exposure. Do not proxy all routes indiscriminately. | Standalone API remains. Handler-level mapping incomplete; some routes may remain engine-local. |
+| ARTEX authentication, sessions and permission system | Native execution | Keep engine authentication and route permissions active even behind AEGIS. AEGIS identity must not silently bypass native authorization. | Standalone login/session behavior preserved. Need identity mapping, token lifetime and revocation tests. |
+| ARTEX assets and exploration graphs | Native execution + adapter-based integration | Keep native graph stores and IDs. AEGIS consumes provenance-preserving projections and links back to native records. | Native DB remains authoritative. Need complete schema/graph operation and migration audit. |
+| ARTEX evidence, findings and traffic recording | Native execution + adapter-based integration | Preserve native evidence blobs, request/response captures, hashes and finding lifecycle. AEGIS stores references/projections, not lossy copies. | Native evidence workflows remain usable. Need artifact API, streaming, retention and integrity tests. |
+| ARTEX intercept proxy, browser and shared browser | Native execution | Keep native proxy/browser services and policy enforcement. AEGIS may deep-link and correlate metadata. | Standalone proxy/browser path retained. Need protocol, auth, scope and session contract tests. |
+| ARTEX native tool registry, skills and MCP | Native execution + adapter-based integration | Keep dynamic assembly, per-skill deferred tools, MCP sessions, tool unlocks and cleanup native. Adapter only invokes native job/tool mechanisms. | Native engine can operate with its original registry. Complete tool schemas, MCP modes and agent constructor inventory pending. |
+| ARTEX LLM providers and model routing | Native execution | Preserve native provider profiles, capability selection and failover. AEGIS model routing is a separate control-plane service and must not override engine-specific policy. | ARTEX provider config remains independently usable. Full provider/env/model contract matrix pending. |
+| ARTEX sandbox, Landlock, egress and approvals | Native execution | Native security boundary remains authoritative. AEGIS policy can impose stricter preflight gates but must never weaken native scope, egress or approval checks. | Native execution remains possible standalone. Require adversarial policy tests and sandbox integration verification. |
+| ARTEX CLI and auxiliary binaries | Native execution + adapter-based integration | Launch native binaries as subprocesses only where API coverage is insufficient; preserve argument, env, exit-code and output contracts. | All 13 entrypoints remain separately runnable. Complete flags/env/protocol inventory pending. |
+| ARTEX PostgreSQL schema and migrations | Native execution | Separate ARTEX database/schema and migration lifecycle; do not merge upstream migrations into AEGIS DB. | ARTEX can upgrade and run independently. Migration-by-migration compatibility and backup tests pending. |
+| ARTEX deployment, telemetry and notifications | Native execution + shared AEGIS service | Retain native deploy/telemetry. AEGIS may aggregate health/metrics and provide cross-engine notifications without owning engine internals. | Native Compose/Helm paths retained. Profiles and telemetry contract tests pending. |
+
+## Strix compatibility matrix
+
+| Original capability | Classification | Proposed boundary and rationale | Independent operation / remaining verification |
+|---|---|---|---|
+| Strix CLI and scan lifecycle | Native execution + adapter-based integration | Execute the native Python CLI/runner as a worker process; pass native target, skill, workspace, instruction and output options. | Keep `strix` CLI and exit semantics. Full cloud command tree and parser contract pending. |
+| Strix cloud/platform commands | Requires further investigation | Determine exact cloud API ownership, auth, tenancy, billing and hosted-run semantics before integrating; do not assume local CLI parity. | Cloud features remain outside AEGIS until API and licensing review. |
+| Strix agent topology and orchestration | Native execution | Preserve root/child agents, native SDK lifecycle, delegation, messaging and wait/stop semantics. | Native Strix remains operable. Full agent topology and dynamic tool inventory pending. |
+| Strix function tools and SDK sandbox tools | Native execution + adapter-based integration | Keep SDK-native tool implementations and their schemas inside Strix. AEGIS maps run metadata and results, not reimplementations. | CLI and native runtime retain complete tool behavior. Exact SDK tool/version contracts pending. |
+| Strix skills and external skill packs | Native execution | Mount original skill directories and resolve native skill names through original loader; no conversion into simplified AEGIS prompts. | Standalone skill loading remains. All 78 built-ins and external skill dependencies need per-file verification. |
+| Strix Docker runtime and security binaries | Native execution | Preserve native Docker sandbox, image entrypoint, PATH and tool versions. AEGIS schedules/isolates worker containers without sharing host privileges. | Independent Docker-based operation. Image build, resolved versions, SBOM and runtime smoke tests not executed. |
+| Strix MCP registry and client | Native execution + adapter-based integration | Preserve per-run registry, auth, discovery, sessions and reconnection. AEGIS may expose configured connections but must not flatten dynamic MCP into a fixed list. | Native MCP setup remains. Transport/auth/config matrix pending. |
+| Strix browser, Caido and proxy | Native execution | Keep browser/proxy service and scope controls in Strix. AEGIS stores references and correlation metadata only. | Standalone integration remains. Exact Caido/browser dependencies and lifecycle tests pending. |
+| Strix reports, dedupe and vulnerability validation | Native execution + adapter-based integration | Native report remains source of truth; AEGIS correlates normalized metadata with explicit source and confidence. | Original reports and evidence stay available. Need report schema, validation and provenance tests. |
+| Strix patch/remediation tools | Native execution; AEGIS approval is shared service | Native patch operation executes only after AEGIS engagement policy and human approval, with original path constraints and rollback retained. | Standalone behavior preserved under native policy. Approval, rollback and retest flow needs audit. |
+| Strix viewer, event stream and TUI | Native execution + adapter-based integration | Keep original viewer/TUI and protocol. AEGIS can link to native sessions or consume a documented event adapter; no cloned UI before contract parity. | Viewer/TUI stay available. Complete routes, events, commands, schemas and auth tests pending. |
+| Strix LLM providers and model settings | Native execution | Keep LiteLLM/provider settings and per-agent effort-model connections native. AEGIS gateway remains separate and optional. | Native local/cloud provider configuration retained. Full model/provider matrix pending. |
+| Strix config, packaging and CI/CD | Native execution | Preserve `uv`, wheel, sidecar and static viewer packaging. AEGIS pins image and package artifacts and records SBOM/provenance. | Native install and CI path retained. Clean wheel/image builds and supply-chain verification pending. |
+
+## Shared AEGIS control-plane services
+
+| Capability | Classification | Boundary |
+|---|---|---|
+| User identity, authentication and RBAC | Shared AEGIS service | AEGIS governs users, organizations, projects and platform permissions; engine-native auth remains enforced for direct engine access. |
+| Engagement authorization and target scope records | Shared AEGIS service | Immutable authorization evidence, scope constraints, expiry and approver identity gate job submission. Native engine scope controls remain an additional enforcement layer. |
+| Cross-engine audit log | Shared AEGIS service | Append-only record of user action, approval, job submission, engine result references and administrative changes. Never replace native engine logs. |
+| Cross-engine job catalogue and event correlation | Shared AEGIS service + adapter-based integration | Store normalized job IDs/status/timestamps and retain original engine IDs, event payload references and provenance. |
+| Unified asset/finding/evidence projections | Shared AEGIS service | Store versioned projections with source-engine references; do not rewrite native evidence or silently merge conflicting findings. |
+| Platform secrets and connection metadata | Shared AEGIS service | Encrypt AEGIS-managed credentials; engine-native secrets remain in native stores unless explicit supported credential injection is verified. |
+| Global policy, budgets and approvals | Shared AEGIS service | Apply stricter global limits and approvals before launch; engine-local policy remains authoritative and may reject work. |
+| Cross-engine dashboard and reporting | Shared AEGIS service | Build only after stable APIs and real engine-backed data; native viewer/report artifacts remain accessible. |
+
+## Not currently compatible / prohibited shortcuts
+
+1. **Single-runtime rewrite:** ARTEX is Go and Strix is Python with a Go TUI sidecar. A forced shared runtime would discard native semantics and is not an accepted integration strategy.
+2. **Database unification:** merging engine migrations or using one shared schema risks breaking independent upgrades and provenance. Separate databases are required initially.
+3. **Permission bypass:** AEGIS authentication must not become a proxy that bypasses native route permissions, target scope, approvals or sandbox enforcement.
+4. **Lossy tool/skill conversion:** replacing native tool registries, MCP, skills or SDK sandbox tools with a smaller common set is not compatible with the parity requirement.
+5. **Unreviewed remediation or destructive execution:** no generic AEGIS adapter may grant broader execution than the original engine's explicit scope and approval gates.
+6. **Unverified cloud integration:** Strix hosted/cloud semantics cannot be classified as compatible until command/API and tenancy contracts are audited.
+
+## Independent-operation model
+
+- **ARTEX:** remains a separately deployable Go service with its own PostgreSQL database, configuration, secrets, migrations, API authentication, CLI binaries, skills, planner/worker, proxy, sandbox, evidence and native deployment profiles. AEGIS connects through a least-privilege service identity and a versioned adapter. If AEGIS is unavailable, ARTEX continues to run under its own authorization controls.
+- **Strix:** remains a separately installable Python package and CLI, with its own `uv.lock`, model configuration, skills, MCP connections, Docker sandbox image, TUI sidecar, viewer, reports and CI workflows. AEGIS launches it as an isolated worker with explicit workspace/scope/secret mounts. If AEGIS is unavailable, users can invoke Strix natively.
+- **Failure isolation:** adapter/network/database failure must not corrupt native engine state. AEGIS stores engine references and idempotency keys; retries must not duplicate a scan or remediation. Cancellation is propagated where supported and reported as unknown if the native engine cannot confirm it.
+- **Versioning:** pin engine commits and image digests; adapters declare tested engine versions and fail closed on unsupported versions. Upgrades are explicit and require contract/regression tests.
+
+## Evidence gaps and disposition
+
+This assessment is source-based and provisional. Complete handler contracts, full CLI/config inventories, per-skill dependency analysis, all tool/provider schemas, full viewer/TUI protocol, image-resolved package inventory, SBOMs, license/advisory scans, and actual upstream test/build results remain incomplete. No integration is declared implemented or runtime-verified. Revisit all “requires further investigation” rows after those artifacts are complete.
