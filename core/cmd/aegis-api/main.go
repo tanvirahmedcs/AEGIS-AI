@@ -49,11 +49,20 @@ func main() {
 			os.Exit(1)
 		}
 		projectStore, err := store.NewProjectStore(database.DB())
-		if err != nil { logger.Error("project repository initialization failed", "error", err); os.Exit(1) }
+		if err != nil {
+			logger.Error("project repository initialization failed", "error", err)
+			os.Exit(1)
+		}
 		membershipStore, err := tenant.NewPostgresStore(database.DB())
-		if err != nil { logger.Error("membership repository initialization failed", "error", err); os.Exit(1) }
+		if err != nil {
+			logger.Error("membership repository initialization failed", "error", err)
+			os.Exit(1)
+		}
 		authorizer, err := tenant.NewAuthorizer(membershipStore)
-		if err != nil { logger.Error("authorization initialization failed", "error", err); os.Exit(1) }
+		if err != nil {
+			logger.Error("authorization initialization failed", "error", err)
+			os.Exit(1)
+		}
 		handler = handler.WithAuthentication(authService).WithTenantResources(projectStore, authorizer, database)
 		logger.Info("database-backed authentication and tenant project API enabled")
 	} else {

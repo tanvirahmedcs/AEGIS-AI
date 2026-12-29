@@ -8,18 +8,18 @@ import (
 	"time"
 
 	"github.com/tanvirahmedcs/AEGIS-AI/core/auth"
-	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/domain"
-	"github.com/tanvirahmedcs/AEGIS-AI/core/tenant"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/store"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/tenant"
 )
 
 type Server struct {
-	registry *platform.Registry
-	auth     *auth.Service
-	projects ProjectRepository
+	registry   *platform.Registry
+	auth       *auth.Service
+	projects   ProjectRepository
 	authorizer OrganizationAuthorizer
-	audit store.AuditStore
+	audit      store.AuditStore
 }
 
 func NewServer(registry *platform.Registry) *Server {
