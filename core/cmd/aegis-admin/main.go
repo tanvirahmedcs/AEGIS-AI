@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -56,7 +57,7 @@ func run() error {
 	var consumed bool
 	err = tx.QueryRowContext(ctx, "SELECT TRUE FROM aegis_bootstrap_state WHERE singleton=TRUE FOR UPDATE").Scan(&consumed)
 	if err == nil { return errors.New("initial owner has already been provisioned") }
-	if !errors.Is(err, context.DeadlineExceeded) && err.Error() != "sql: no rows in result set" { return fmt.Errorf("check bootstrap state: %w", err) }
+	if !errors.Is(err, sql.ErrNoRows) { return fmt.Errorf("check bootstrap state: %w", err) }
 	if _, err := tx.ExecContext(ctx, "INSERT INTO aegis_users(id,email,password_hash) VALUES($1::uuid,$2,$3)", userID,email,passwordHash); err != nil { return fmt.Errorf("create owner user: %w", err) }
 	if _, err := tx.ExecContext(ctx, "INSERT INTO aegis_organizations(id,name,slug) VALUES($1::uuid,$2,$3)", orgID,orgName,orgSlug); err != nil { return fmt.Errorf("create organization: %w", err) }
 	if _, err := tx.ExecContext(ctx, "INSERT INTO aegis_memberships(organization_id,user_id,role,active) VALUES($1::uuid,$2::uuid,'owner',TRUE)", orgID,userID); err != nil { return fmt.Errorf("assign organization owner: %w", err) }
