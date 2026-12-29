@@ -87,6 +87,7 @@ jobs:
           mkdir -p artifacts
           docker run --rm -v "$GITHUB_WORKSPACE/artex-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o cyclonedx-json > artifacts/artex-source.cdx.json
           docker run --rm -v "$GITHUB_WORKSPACE/artex-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o spdx-json > artifacts/artex-source.spdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/artex-src:/src:ro" -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 fs --scanners vuln,misconfig --format json --output /out/trivy-artex-source.json /src
       - name: Upload ARTEX source SBOMs
         if: always()
         uses: actions/upload-artifact@v4
@@ -200,6 +201,7 @@ jobs:
           set -euo pipefail
           docker run --rm -v "$GITHUB_WORKSPACE/strix-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o cyclonedx-json > artifacts/strix-source.cdx.json
           docker run --rm -v "$GITHUB_WORKSPACE/strix-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o spdx-json > artifacts/strix-source.spdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src:/src:ro" -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 fs --scanners vuln,misconfig --format json --output /out/trivy-strix-source.json /src
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft:v1.20.0 strix-audit:1435efc -o cyclonedx-json > artifacts/strix-image.cdx.json
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 image --scanners vuln,misconfig --format json --output /out/trivy-image.json strix-audit:1435efc
       - name: Upload image, package and SBOM evidence
