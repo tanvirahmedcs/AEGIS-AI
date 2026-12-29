@@ -192,3 +192,23 @@ Each directory is `skills/<name>/SKILL.md`. The tree confirms files exist; indiv
 - `cmd/artex-runner/main.go`
 
 Only the primary `artex` server flags have been transcribed in this pass. Each auxiliary binary still needs its own flags, environment, stdin/stdout protocol, exit codes, required capabilities and optional dependencies recorded.
+
+
+## Auxiliary ARTEX executable argument protocols (source inspection)
+
+| Executable | Source | Observed interface | Remaining work |
+|---|---|---|---|
+| `artex-adb` | `cmd/artex-adb/main.go` | Positional arguments from `os.Args[1:]`; Unix/non-Unix detach helpers | Enumerate positional grammar, broker/relay behavior, exit codes |
+| `artex-adb-broker` | `cmd/artex-adb-broker/main.go` | `-listen`, `-endpoint`, `-proxy`, `-serial` | Validate env defaults, authentication and socket access |
+| `artex-adb-relay` | `cmd/artex-adb-relay/main.go` | `-listen`, `-endpoint`, `-proxy` | Validate tunnel framing, timeout and shutdown |
+| `artex-android-surface` | `cmd/artex-android-surface/main.go` | `-o`, `-pretty`, APK positional argument | Record schema/version and malformed APK behavior |
+| `artex-archive-check` | `cmd/artex-archive-check/main.go` | No standard flag declarations found in inspected entrypoint | Inspect positional args, archive format, exit codes |
+| `artex-egress-proxy` | `cmd/artex-egress-proxy/main.go` | No standard flag declarations found in inspected entrypoint | Inspect env/config and proxy lifecycle |
+| `artex-evidence-verify` | `cmd/artex-evidence-verify/main.go` | Dedicated `flag.FlagSet` parsed by `run(os.Args[1:])` | Transcribe every flag and verification exit code |
+| `artex-exec-wrap` | `cmd/artex-exec-wrap/main.go` | Positional protocol: `--init`, `--kill-uid`, `--lockdown=...`, exec args | Record full parser grammar and platform-specific behavior |
+| `artex-mcp-bridge` | `cmd/artex-mcp-bridge/main.go` | Positional `os.Args[1:]` protocol | Record transport and command grammar |
+| `artex-mcp-server` | `cmd/artex-mcp-server/main.go` | No standard flag declarations found in inspected entrypoint | Inspect stdio/HTTP mode and MCP protocol behavior |
+| `artex-nmap` | `cmd/artex-nmap/main.go` | Arguments passed to `run(ctx, os.Args[1:], ...)` | Transcribe accepted options, Nmap binary requirements and scope guards |
+| `artex-runner` | `cmd/artex-runner/main.go` | No standard flag declarations found in inspected entrypoint | Inspect env contract, worker protocol, shutdown and exit codes |
+
+"No standard flag declarations" is not proof that an executable has no options: several use positional arguments, environment variables, dedicated parsers or protocol input. Their complete contracts remain an open Phase 0 item.
