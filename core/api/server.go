@@ -2,7 +2,7 @@ package api
 
 import (
 	"context"
-	"errors"
+	"io"
 	"encoding/json"
 	"net/http"
 	"time"
@@ -81,7 +81,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var request loginRequest
 	if err := decoder.Decode(&request); err != nil { writeJSON(w, http.StatusBadRequest, map[string]string{"error":"invalid_request"}); return }
 	var extra any
-	if err := decoder.Decode(&extra); !errors.Is(err, context.Canceled) && err == nil { writeJSON(w, http.StatusBadRequest, map[string]string{"error":"invalid_request"}); return }
+	if err := decoder.Decode(&extra); err != io.EOF { writeJSON(w, http.StatusBadRequest, map[string]string{"error":"invalid_request"}); return }
 	token, expires, err := s.auth.Login(r.Context(), request.Email, request.Password)
 	if err != nil { writeJSON(w, http.StatusUnauthorized, map[string]string{"error":"invalid_credentials"}); return }
 	writeJSON(w, http.StatusOK, map[string]any{"access_token":token,"token_type":"Bearer","expires_at":expires})
