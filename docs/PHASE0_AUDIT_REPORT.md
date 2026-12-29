@@ -1,0 +1,85 @@
+# AEGIS AI — Phase 0 audit progress report
+
+**Report date:** 2026-12-29  
+**Upstream snapshots reviewed:**  
+- ARTEX: `BaaRai/ARTEX` commit `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`
+- Strix: `usestrix/strix` commit `1435efc26a73d0fcf7f8f2e572c610980716d71d`
+
+## Executive summary
+
+The initial source-level pass confirms that the two engines have materially different native execution models and should remain independently deployable. ARTEX is a Go service with a PostgreSQL-backed dual graph, planner/worker engine, extensive API, traffic capture/proxy, approval and OS-isolation controls. Strix is a Python agent runtime built on the OpenAI Agents SDK/LiteLLM, with Docker sandbox sessions, dynamic MCP, skill system, Caido proxy tools, CLI/TUI and viewer/reporting.
+
+A static route extraction found 343 ARTEX API route registration entries (including helper-generated families). The ARTEX repository tree has 2,888 tracked files and the Strix tree inventory was inspected at commit above. This is not equivalent to reviewing every line of all files or validating runtime behavior. Phase 0 therefore remains **IN PROGRESS**, not complete.
+
+## New audit artifacts
+
+- [ARTEX API endpoint registrations](ARTEX_API_ENDPOINTS.md) — 343 source registration entries with handler and permission metadata.
+- [ARTEX source inventory](ARTEX_SOURCE_INVENTORY.md) — API, CLI, agents, graphs, proxy, evidence, DB, LLM, sandbox, deployment and integration map.
+- [Strix source inventory](STRIX_SOURCE_INVENTORY.md) — CLI/TUI, runtime, tools, skills, MCP, browser/proxy, code analysis, sandbox, reporting, LLM and CI map.
+- [Feature matrix](FEATURE_MATRIX.md) — capability-level implementation and integration status.
+- [Architecture](ARCHITECTURE.md), [integration plan](INTEGRATION_PLAN.md), [licensing](LICENSING.md), [roadmap](DEVELOPMENT_ROADMAP.md).
+
+## Verified source observations
+
+### ARTEX
+
+- Recursive tree at pinned commit: 2,888 tracked files (not truncated).
+- 343 API route registration entries statically extracted: 328 in `server/server.go`, 15 in helper route files. Some route paths are assembled dynamically; exact concrete path expansion remains outstanding.
+- 13 executable Go entrypoints under `cmd/*/main.go`.
+- 52 SQL files under `db/migrations/` plus schema baseline `db/schema.sql`.
+- Planner and worker implementations: `agent/planner.go`, `agent/worker.go`; tool assembly: `agent/assembly.go`, `agent/tools.go`.
+- Asset and exploration graph stores are distinct; preserve native IDs, node/edge kinds, anchors and provenance.
+- Traffic and interception are substantial native subsystems; do not replace them with a generic proxy.
+- OS sandboxing, egress controls, target gating, command interception and human approvals are distributed across `sandbox/`, `landlock/`, `egress/`, `intercept/`, `server/`.
+
+### Strix
+
+- Python package version 1.8.1 observed in `pyproject.toml`; console entrypoint is `strix.interface.main:main`.
+- Agent construction and tool registry: `strix/agents/factory.py`; scan orchestration: `strix/core/runner.py`.
+- Dynamic per-run MCP registry with auth, tool discovery, sessions and reconnection.
+- Native Docker sandbox runtime in `strix/runtime/`; built-in backend registry lists Docker, with downstream custom backend hook.
+- Built-in function tools are separate from security binaries in the sandbox image; skills document common tool workflows but do not prove every executable is installed.
+- Native CLI/TUI/viewer and report artifacts are independent operational interfaces that must remain available during AEGIS integration.
+
+## Feature-matrix verification policy
+
+No feature is marked **Fully preserved**. A feature can only reach that state after native workflow mapping, configuration and output parity, evidence/provenance retention, cancellation/error semantics, and automated tests against pinned upstream commits. Documentation, source-path presence, or an adapter method alone are insufficient.
+
+## Blockers to Phase 0 completion
+
+1. Handler-level contract extraction for all ARTEX routes: DTOs, permission checks, errors, streaming, pagination, upload limits, side effects and native frontend consumers.
+2. Exhaustive ARTEX CLI flags for all 13 executables and full agent/tool constructor inventory.
+3. ARTEX DB model and graph operation map with all migration semantics.
+4. ARTEX provider list and exact per-provider environment/config/capability matrix.
+5. Strix full CLI/cloud subcommand and configuration-key inventory.
+6. Strix exhaustive skill inventory and per-skill dependencies; exact installed container executable/SBOM inventory.
+7. Strix complete agent topology, SDK capability/tool list and runtime event protocol.
+8. Strix provider/model compatibility, viewer routes/events/auth and remediation approval/rollback audit.
+9. Runtime verification: ARTEX Go tests and Compose/Helm profiles; Strix pytest and Docker image tests. These were not executed in this static audit.
+10. Legal review of distribution/hosting implications for AGPL-3.0 ARTEX and Apache-2.0 Strix.
+
+## Prioritized implementation backlog (gated)
+
+| Priority | Work item | Why / acceptance evidence | Gate |
+|---|---|---|---|
+| P0 | Finish ARTEX API contracts | All 343 route registrations mapped to DTOs, auth, effects, stream contracts and tests | Phase 0 |
+| P0 | Finish Strix tool/skill/image inventory | Exact function tools, SDK capabilities, skills, installed binaries and versions | Phase 0 |
+| P0 | Finish configuration/provider matrices | Every config key, secret, provider and model capability traced | Phase 0 |
+| P0 | Run upstream test/build matrices | Green reproducible tests on pinned commits and documented profiles | Phase 0 |
+| P0 | Licensing/distribution decision | Written legal review and attribution/SBOM approach | Before redistribution |
+| P1 | AEGIS foundation | Auth/RBAC, project/engagement, authorization record, audit events, DB migrations and policy envelope | After Phase 0 sign-off |
+| P1 | Engine adapter contracts | Versioned health/capability/job/event/cancel/artifact interfaces with contract tests | After foundation |
+| P1 | ARTEX adapter | Calls native API/CLI without bypassing native policy; preserves graph and evidence references | Engine test environment |
+| P1 | Strix worker adapter | Invokes native CLI/runtime, preserving skills, MCP, workspace, Docker sandbox and artifacts | Engine test environment |
+| P2 | Unified intelligence projections | Idempotent asset/finding/evidence projections with source provenance | Both adapters stable |
+| P2 | Model gateway and orchestrator | Capability-aware model routing, task DAG and approvals; never overrides engine policies | Foundation stable |
+| P2 | Dashboard and unified reporting | Real engine data, native deep links and preserved report artifacts | Stable APIs |
+| P3 | Integrations and deployment hardening | CI/CD, notifications, monitoring, backups, multi-host deployment | Parity tests |
+
+## Phase 0 exit criteria
+
+Phase 0 is complete only when the remaining tasks above are closed or explicitly dispositioned with source evidence, tests and known limitations. Until then, do not start ARTEX/Strix replacement implementations and do not describe either engine as integrated.
+
+## Implementation milestone decision
+
+The next approved implementation milestone is **Phase 1 — AEGIS foundation**, but it is gated on Phase 0 sign-off. Safe independent preparation (design of versioned contracts and audit automation) can proceed; no engine replacement, execution adapter, or dashboard-first implementation is approved before the audit gate.
