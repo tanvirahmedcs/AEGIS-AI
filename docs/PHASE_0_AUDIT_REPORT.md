@@ -300,3 +300,9 @@ The TUI protocol and viewer routes/security controls are mapped in [STRIX_TUI_VI
 ## Strix skill dependency mapping completed at source level
 
 All 78 built-in skills and 9 top-level packs were machine-inventoried. The result captures per-file tool references, install commands, environment-like tokens and MCP mentions. See [STRIX_SKILL_DEPENDENCIES.md](STRIX_SKILL_DEPENDENCIES.md). This does not execute skills or prove optional binaries are bundled; tool references outside the sandbox image remain outstanding runtime dependencies.
+
+## Strix runtime environment and tool registry mapping
+
+The exact-pin static scan now covers 145 Python and 60 Go files, with literal/dynamic environment reads, 47 decorated tool functions, 48 factory call sites, 10 TUI command handlers and 16 viewer routes. See [STRIX_RUNTIME_SURFACE.md](STRIX_RUNTIME_SURFACE.md). The 44-tool base tuple is not the effective runtime tool set; see [STRIX_AGENT_TOOL_REGISTRY.md](STRIX_AGENT_TOOL_REGISTRY.md) for lifecycle, SDK filesystem/shell, dynamic MCP and provider-specific behavior.
+
+Remaining work is third-party SDK/subprocess environment discovery, dynamic config precedence, and per-tool semantic authorization/side-effect tests.
