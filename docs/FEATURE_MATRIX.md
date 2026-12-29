@@ -38,7 +38,7 @@
 
 | Individual capability | Original implementation locations | Key dependencies | AEGIS integration strategy | Native engine independent? | Required tests | Outstanding blockers / verification |
 |---|---|---|---|---|---|---|
-| ARTEX API route surface | `server/server.go:1249-1618`, `server/routes.go`, `server/sharedbrowser_api.go`, `server/finding_traffic.go`, `server/side_questions.go` | Go HTTP server, permission middleware, PostgreSQL, native UI | Versioned authenticated HTTP adapter; retain native route semantics | Yes | Per-route DTO/auth/error/stream contract tests | 343 registrations extracted; handler schemas and dynamic route expansion pending |
+| ARTEX API route surface | `server/server.go:1249-1618`, `server/routes.go`, `server/sharedbrowser_api.go`, `server/finding_traffic.go`, `server/side_questions.go` | Go HTTP server, permission middleware, PostgreSQL, native UI | Versioned authenticated HTTP adapter; retain native route semantics | Yes | Per-route DTO/auth/error/stream contract tests | 342 permission-wrapped API registrations mapped; 7 dynamic route expressions; handler schemas/side effects still incomplete |
 | ARTEX CLI/server flags | `cmd/artex/main.go`; other `cmd/*/main.go` entrypoints | Go toolchain, config/env, OS facilities | Preserve all executable entrypoints and arguments; adapter passes through supported flags | Yes | CLI golden tests, exit codes, install and help output | Only primary `artex` flag declarations mapped so far |
 | ARTEX planner | `agent/planner.go`, `server/orchestration.go`, `server/scheduler.go` | Norma LLM/agent runtime, exploration DB, transcript store | Keep native planner; AEGIS dispatches objectives and observes state | Yes | Planner round, reassessment, trigger, timeout and recovery tests | Full trigger/goal/constraint semantics not yet enumerated |
 | ARTEX worker execution | `agent/worker.go`, `agent/tools.go`, `server/engine.go` | Native toolset, sandbox, egress, DB, model provider | Keep native workers and execution workspace; no Python reimplementation | Yes | Intent claim/lease, worker stop, retry, budget and artifact tests | Full worker role and tool constructor map pending |
@@ -143,7 +143,7 @@ Use these exact labels; they are not interchangeable:
 
 | Area | Primary classification | Evidence / limitation |
 |---|---|---|
-| ARTEX API route registrations and permission gate | Source inspected | 343 registrations catalogued; per-handler request/response/side-effect contracts incomplete. |
+| ARTEX API route registrations and permission gate | Source inspected | 342 API registrations catalogued; per-handler request/response/side-effect contracts incomplete. |
 | ARTEX agent assembly and planner/worker | Source inspected | Assembly hook and dynamic tool composition inspected; exhaustive constructor/role inventory incomplete. |
 | ARTEX Go build/test/race matrix | Blocked | CI run #7194 skipped Go jobs; local runner has Go 1.23.2, no PostgreSQL and no GitHub network. |
 | ARTEX shell/web CI | Upstream CI verified | Relevant jobs passed at exact pin; not Go verification. |
@@ -168,7 +168,7 @@ Integration test specification: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_AC
 
 | Capability | Original source locations | Dependencies / integration approach | Verification status | Required tests / limitations |
 |---|---|---|---|---|
-| ARTEX API routing/auth | `server/server.go`, `server/routes.go`, route handler families under `server/*_api.go` | Native HTTP service; adapter must preserve permission wrapper, handler DTOs, object ownership and streaming semantics. | Source inspected | 343 registrations catalogued; only representative handler bodies/contracts have been manually inspected. All handler schemas/side effects remain incomplete. |
+| ARTEX API routing/auth | `server/server.go`, `server/routes.go`, route handler families under `server/*_api.go` | Native HTTP service; adapter must preserve permission wrapper, handler DTOs, object ownership and streaming semantics. | Source inspected | 342 API registrations catalogued; only representative handler bodies/contracts have been manually inspected. All handler schemas/side effects remain incomplete. |
 | ARTEX agent roles | `agent/planner.go`, `agent/worker.go`, `agent/mainagent.go`, `agent/toolcatalog.go`, `agent/assembly.go` | Keep native Go agent runtime; register/dispatch through service adapter; preserve per-role tool subsets. | Source inspected | Exact per-tool schema and dynamic deferred-tool lifecycle remain incomplete. |
 | ARTEX LLM providers | `agent/provider.go`, `llmpool/*`, `server/llmpool.go` | Preserve Anthropic, OpenAI chat/responses, Ollama, Bedrock gateway, profiles and ordered health-aware failover. | Source inspected | Provider contract and retry semantics need fixture tests against local mock endpoints. |
 | ARTEX CLI/worker binaries | `cmd/*/main.go`, `sandbox/*`, `landlock/*`, `egress/*` | Keep native executables and their environment/protocol contracts. | Source inspected | 13 entrypoints inventoried; OS-specific runtime tests and all env interactions incomplete. |
