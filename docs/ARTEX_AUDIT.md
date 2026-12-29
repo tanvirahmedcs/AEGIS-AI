@@ -104,3 +104,15 @@ The separate `go-stable` job uses `go-version: stable`, runs build, vet and `go 
 ### Current verification state
 
 All commands and dependencies above are **Source inspected**. They have **not been Locally reproduced** in the AEGIS runner. Required local preconditions include Ubuntu runner with Go 1.26.12, PostgreSQL server/client and role/database setup, package/module network or populated module cache, and permissions for root-only tests. No command output or pass/fail is claimed for this local audit.
+
+
+## Verification classification and remaining contract scope
+
+- **Source inspected:** route registration/permission wrapper, configuration precedence, assembly/tool-augmentation hooks, planner/worker source areas, CI workflow and Go module metadata.
+- **Upstream CI verified:** only shell, web and govulncheck jobs in exact-pin run #7194.
+- **Locally reproduced:** none in this audit.
+- **Integration tested:** none; AEGIS adapter not implemented.
+- **Not verified:** complete handler request/response schemas, per-handler DB mutations and side effects, all streaming/cancellation paths, exhaustive agent/role constructors, complete tool schemas, provider capability/failover contract and all 13 CLI entrypoint argument contracts.
+- **Blocked:** pinned Go build/test/race matrix locally, due missing Go 1.26.12, PostgreSQL service and outbound dependency access in current runner.
+
+The detailed cross-engine integration acceptance suite is [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md). ARTEX Go job commands and prerequisites are recorded above and in [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md).
