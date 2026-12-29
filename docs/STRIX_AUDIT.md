@@ -521,3 +521,11 @@ Important distinction: tool mentions are not proof of required or bundled execut
 A later exact-pin build captured 932 resolved Debian/Kali package rows (matching 932 Debian PURLs in the image SBOM). The actual versions include Kali 2026.4, Chromium 156.0.8078.149, Node 24.24.0, npm 12.2.3, Go 1.27.5, Python 3.14.11, ffuf 2.3.0, Nuclei 3.11.1, Subfinder 2.17.0, Naabu 2.7.0, sqlmap 1.10.12, Gospider 1.1.6, Gitleaks 8.30.1, Trivy 0.76.1, Opengrep 1.31.0, Caido 0.56.0 and agent-browser 0.26.0. See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
 
 Nmap is installed as package 7.993+dfsg-1kali1, but nmap --version fails with Operation not permitted as both the default user and root without additional capabilities. The capability-enabled probe is pending. adb was not found. Do not treat a package being present as proof its binary is usable.
+
+## Runtime environment and tool registry inventory — 2026-12-29
+
+A static AST scan covered 145 Python files and 60 Go files under the pinned Strix package. It found 2 literal reads in central config modules, 26 literal reads outside those modules (21 unique names), 9 dynamic environment-access sites, 6 Go environment references (4 unique runtime names; 2 test references), 47 decorated tool-function definitions, 48 factory-call sites, 10 TUI controller command mappings and 16 viewer API route literals. Full source map: [STRIX_RUNTIME_SURFACE.md](STRIX_RUNTIME_SURFACE.md), [artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52512022932/artifacts/18141500615).
+
+The 44-entry native base tool tuple is only one part of the effective tool set. Root/child lifecycle tools, interactive wait_for_user, globally registered/per-run extras, SDK Filesystem/Shell capabilities, provider-specific CustomTool conversion, selection callbacks and coverage/proxy toggles change the actual registry. Full preservation requirements: [STRIX_AGENT_TOOL_REGISTRY.md](STRIX_AGENT_TOOL_REGISTRY.md).
+
+High-sensitivity direct env reads include STRIX_API_TOKEN and MPPX_STRIPE_SECRET_KEY; MCP config interpolation is dynamic. AEGIS must keep these values out of shared memory/logs/evidence. The scan is static and does not capture every third-party SDK or subprocess-inherited environment variable.
