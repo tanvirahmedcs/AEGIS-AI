@@ -189,3 +189,12 @@ The PostgreSQL log contained repeated lock-timeout messages for a row-locking qu
 - The image path was corrected to `-f strix-src/containers/Dockerfile` with build context `strix-src`.
 - [Parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132) uses the corrected path. Its ARTEX race shards, Strix Python tests and Docker image build were running at the last poll. Do not claim their results until jobs finish.
 - A separate ARTEX source SBOM job has since been added to the parallel workflow; its next push-triggered run is pending.
+
+
+## Strix local Python 3.14 first result — one failure
+
+In [parallel run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52503969387), the isolated Python job resolved CPython **3.14.10** (not 3.14.11 used by the previously recorded upstream CI run). It reported **3,076 passed, 1 failed, 3 xfailed, 121 warnings** in 295.07 seconds. The single failure was:
+
+`tests/test_agent_processes.py::test_reap_stops_the_processes_of_that_agent_only - assert 2 == 3`.
+
+This appears to be a process-reaping/concurrency-sensitive assertion, but it is not yet classified as a flaky test without a controlled rerun. The pinned upstream CI run on Python 3.14.11 passed 3,077 tests. The AEGIS workflow has now pinned Python to 3.12.16 and 3.14.11 to match the upstream CI environment and will rerun the suite. Do not treat this first local Python 3.14 result as a pass or as a confirmed upstream regression.
