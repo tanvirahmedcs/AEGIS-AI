@@ -418,3 +418,16 @@ SBOM license fields are extraction results, not legal conclusions. 197 ARTEX sou
 All four pinned ARTEX images (main, runner, worker, egress-proxy) built successfully. Syft image SBOMs cover 3,090 per-image package PURLs; 1,478 have extracted license metadata and 1,612 do not. Trivy 0.76.1 reported 7,890 findings across images: 64 Critical, 1,521 High, 3,362 Medium, 2,442 Low, 501 Unknown; 2,875 unique vulnerability IDs. Main image: 55 Critical/1,230 High; runner: 1 Critical/90 High; worker: 7 Critical/190 High; egress proxy: 1 Critical/11 High. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) and [artifact ZIP](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18137044774).
 
 Main and runner Docker image configs run as root; worker and egress proxy use UID/GID 10001. This is a least-privilege issue to resolve or explicitly justify. The package inventory text file was malformed by a shell-format bug; Syft SBOMs are the authoritative package inventory for this run. Corrected package listing is pending. No production clearance is implied.
+
+## ARTEX image-level SBOM and Trivy scan results
+
+All four pinned ARTEX images built successfully in [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864). Artifact: [image SBOMs and Trivy reports](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139321524), SHA-256 `c88e10bd827f96fec4b9b23bb14c69a53e6ff95f89c9a5d46e105f05d1c12c3e`. Per-image package/license counts and IDs are in [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md).
+
+| Image | Critical | High | Medium | Low | Unknown | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| ARTEX main | 55 | 1,230 | 2,692 | 1,835 | 418 | 6,230 |
+| ARTEX runner | 1 | 90 | 173 | 178 | 12 | 454 |
+| ARTEX worker | 7 | 190 | 389 | 330 | 59 | 975 |
+| ARTEX egress proxy | 1 | 11 | 108 | 99 | 12 | 231 |
+
+These are per-image findings and repeat across bundled binaries/packages; do not sum them as unique CVEs. Main has 34 distinct Critical CVE IDs. ARTEX source-tree Trivy scan reported zero dependency CVEs, but image scans expose material findings in resolved OS packages and bundled binaries. Many Debian package results have no `FixedVersion` field and require vendor backport verification. Image SBOM license metadata: main 1,088/2,636; runner 106/112; worker 193/234; egress proxy 91/97. The accompanying dpkg text exports are defective in this artifact; Syft CycloneDX components are the package inventory until the corrected package-row assertion workflow completes.
