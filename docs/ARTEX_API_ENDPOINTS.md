@@ -419,4 +419,4 @@ The latest exact-pin extraction completed in [AEGIS run #5](https://github.com/t
 - DB-like call references on 193 routes (385 references); file-I/O references on 29 routes (83 references).
 - Two async markers and three streaming candidates after fixing a false-positive substring heuristic.
 
-This AST report is a static syntax index, not a semantic contract. It does not establish full DTO validation, normalized response schemas, transaction boundaries, indirect side effects, object/tenant authorization, or complete SSE event/reconnect/cancel behavior. The older manual count of 343 differs by one and still requires source-level reconciliation.
+This AST report is a static syntax index, not a semantic contract. It does not establish full DTO validation, normalized response schemas, transaction boundaries, indirect side effects, object/tenant authorization, or complete SSE event/reconnect/cancel behavior. The earlier 343 total HTTP route-entry count is reconciled: 342 permission-wrapped API registrations plus one SPA fallback route outside the API permission wrapper. The AST artifact covers the 342 API registrations.
