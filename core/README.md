@@ -6,6 +6,7 @@ This Go module contains the first executable AEGIS control-plane foundations. It
 
 - `aegis-api`: health/readiness and native-engine discovery endpoints.
 - `aegis-api` optional PostgreSQL-backed login/logout endpoints when `AEGIS_DATABASE_URL` is configured.
+- Authenticated organization-scoped project list/read/create routes protected by the membership role matrix and audit intent records.
 - Argon2id password hashing and opaque bearer sessions; only SHA-256 token digests are stored.
 - One-time owner bootstrap command (`aegis-admin`) protected by a deployment-provided token digest.
 - Organization membership roles and a conservative RBAC permission matrix.
@@ -44,6 +45,7 @@ The command provisions one owner, organization, and active membership in a singl
 
 - `POST /v1/auth/login` with JSON `email` and `password`; returns a bearer access token and expiry.
 - `POST /v1/auth/logout` with `Authorization: Bearer <token>`; revokes the session.
+- `GET /v1/orgs/{orgID}/projects`, `GET /v1/orgs/{orgID}/projects/{projectID}`, and `POST /v1/orgs/{orgID}/projects` for active organization members with the required role.
 
 Terminate TLS at a trusted reverse proxy or serve the API only on a protected private network. Login rate limiting, MFA, OIDC/SSO, password recovery, session/device administration, and complete account lifecycle controls remain required before production exposure.
 
@@ -53,6 +55,6 @@ The authorization policy validates HTTP(S) URL scheme, hostname, and effective p
 
 ## Engine integration status
 
-ARTEX and Strix remain separate native engines. The registry is designed to host adapters without flattening either engine's native tools, skills, workflows, or runtime. No complete ARTEX/Strix adapter or assessment-dispatch path is implemented yet. The empty engine registry is intentional; it does not invent engine availability.
+ARTEX and Strix remain separate native engines. The registry is designed to host adapters without flattening either engine's native tools, skills, workflows, or runtime. No complete ARTEX/Strix adapter, engagement API, or assessment-dispatch path is implemented yet. The empty engine registry is intentional; it does not invent engine availability.
 
 The module is not production-ready. The implementation ledger in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) lists implemented components and remaining gates.
