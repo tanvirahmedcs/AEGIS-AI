@@ -144,3 +144,8 @@ Strix pinned image build is now **Locally reproduced — passed**. Image SBOM an
 ### Completed native-engine verification
 
 At the exact pinned commits, ARTEX's Go build/static/SQL checks, full race suite, four shard matrix and root-only permission regressions are now **Locally reproduced — passed**. Strix Python 3.12/3.14 tests, lint, TUI, viewer, wheel and original sandbox image build are also **Locally reproduced — passed**. Strix image/source SBOM and Trivy scans are generated. These are native engine verification results only; **Integration tested** remains false for both engines because AEGIS adapters and end-to-end cross-engine tests have not been implemented.
+
+
+### Strix application dependency risk
+
+The locked Strix Python application environment SBOM confirms three packages implicated in seven Critical lockfile advisories are installed: AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0. This is a material upstream supply-chain risk that must be resolved or explicitly accepted before production use. The Kali sandbox image itself has a separate scan profile. No AEGIS adapter or Phase 1 work should assume the pinned Strix Python dependency set is vulnerability-free.
