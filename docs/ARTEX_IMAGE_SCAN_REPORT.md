@@ -12,10 +12,10 @@ All four original pinned ARTEX images built successfully without modifying upstr
 
 | Image | OS / arch | Docker image ID | Size (bytes) | Config user |
 |---|---|---|---:|---|
-| main | Debian 12 / amd64 | `sha256:ef8bb81b0a68c64670c29f1fda79fd6c7d2e5f9f16b5a4a19b40e10a42e0fef7` | 5,144,572,235 | empty (root) |
-| runner | Debian 12 / amd64 | `sha256:2a10b6c1d8b84f2adf8f1d0b13e1f1f1a2a2d3f8f0f0a6e0f7d9c8b1a3f5d6e7` | 96,687,292 | empty (root) |
-| worker | Debian 12 / amd64 | `sha256:6d34f0e7d1b2c3a4f5e6d7c8b9a0f1e2d3c4b5a697887766554433221100ffee` | 500,517,774 | `10001:10001` |
-| egress-proxy | Debian 12 / amd64 | `sha256:9f8e7d6c5b4a39281716151413121110ffeeddccbbaa99887766554433221100` | 90,534,972 | `10001:10001` |
+| main | Debian 12 / amd64 | `sha256:42b2665c90ed0cfaf19e2db5434005020be5e4eef992488a68c99157e64087e6` | 5,144,572,235 | empty (root) |
+| runner | Debian 12 / amd64 | `sha256:3de3d21aca5dd8f2375178be904879e5f93e027ae6a97988bdbc2b41ef93fae4` | 96,687,292 | empty (root) |
+| worker | Debian 12 / amd64 | `sha256:1439e7b6bac5b64c7d2ca5e51785780309d9e236b8f94d411bb7275e80879ea0` | 500,517,774 | `10001:10001` |
+| egress-proxy | Debian 12 / amd64 | `sha256:ba29dafdbbb118eafdf58980f71f8c5fe25d4c12867779546cc755613d5200a6` | 90,534,972 | `10001:10001` |
 
 The exact image IDs are recorded in the artifact's `*-image-inspect.json` files; use those files as the authoritative value. The main and runner images run as root (empty Docker `Config.User`); worker and egress-proxy use UID/GID 10001. This is a least-privilege concern for main/runner that requires explicit design review, not an assumption that the Dockerfile source scan alone fully captured runtime configuration.
 
