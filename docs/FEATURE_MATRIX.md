@@ -127,3 +127,33 @@ See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) for exact manifest/lockfi
 
 
 Detailed CI outputs: [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md). Dependency lock evidence: [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md). Local reproducibility requirements: [AUDIT_ENVIRONMENT.md](AUDIT_ENVIRONMENT.md).
+
+
+## Required verification classifications (2026-12-29)
+
+Use these exact labels; they are not interchangeable:
+1. **Source inspected** — source and contract reviewed.
+2. **Upstream CI verified** — relevant upstream job passed at the exact pinned commit.
+3. **Locally reproduced** — executed in the isolated AEGIS audit environment with logs.
+4. **Integration tested** — AEGIS adapter/service tested end-to-end with original engine.
+5. **Not verified** — insufficient evidence.
+6. **Blocked** — concrete environment/access/implementation blocker.
+
+### Reconciled area-level status
+
+| Area | Primary classification | Evidence / limitation |
+|---|---|---|
+| ARTEX API route registrations and permission gate | Source inspected | 343 registrations catalogued; per-handler request/response/side-effect contracts incomplete. |
+| ARTEX agent assembly and planner/worker | Source inspected | Assembly hook and dynamic tool composition inspected; exhaustive constructor/role inventory incomplete. |
+| ARTEX Go build/test/race matrix | Blocked | CI run #7194 skipped Go jobs; local runner has Go 1.23.2, no PostgreSQL and no GitHub network. |
+| ARTEX shell/web CI | Upstream CI verified | Relevant jobs passed at exact pin; not Go verification. |
+| ARTEX govulncheck | Upstream CI verified | Workflow reported no vulnerabilities found; not a complete SBOM/license/image scan. |
+| Strix Python lint/tests | Upstream CI verified | Exact-pin CI passed lint and pytest on Python 3.12/3.14. |
+| Strix TUI/viewer/wheel/binary CI | Upstream CI verified | Exact-pin CI jobs passed; this does not establish AEGIS integration. |
+| Strix CLI/config/MCP/TUI/viewer source facts listed in audit | Source inspected | Full command/route/setting/event inventories remain incomplete. |
+| Strix Docker runtime/image package set | Blocked | No Docker/Podman or image build environment. |
+| ARTEX/Strix AEGIS adapters | Not verified | No integration adapter has been implemented or tested in Phase 0. |
+| AEGIS integration acceptance suite | Source inspected | Test specifications created; none executed. |
+| Local reproduction / end-to-end integration | Not verified | No dedicated Ubuntu runner available; no AEGIS adapter implementation. |
+
+Do not mark a capability “verified” solely because its source is mapped or because an unrelated CI job passed. Per-capability records must retain source paths, dependencies, integration strategy, required tests and limitations.
