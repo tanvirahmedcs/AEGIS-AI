@@ -285,3 +285,9 @@ The pinned TUI protocol v3 source map now documents message framing, handshake, 
 The pinned `spec.py` command table is now fully extracted: **139 commands across 23 groups**, with method/path, request body/query fields, binary outputs, wait semantics, URL handoffs and idempotency metadata. Evidence: [cloud contract run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530), [report](STRIX_CLOUD_COMMANDS.md).
 
 This closes the declarative CLI request-shape inventory, but not server-side response schemas, per-endpoint authorization, tenant isolation, rate limits, or database/external side effects. AEGIS still needs secret redaction, explicit approval for sensitive cloud operations, idempotency preservation and ambiguous-outcome handling. Strix Cloud remains optional and separate from the local engine.
+
+## Strix skill inventory and runtime-tool gaps
+
+The pinned Markdown inventory is complete: 78 built-in skill documents and 9 operational packs (87 records), with per-file hashes, metadata, code fences, command tokens, URL/path references and environment-variable candidates. See [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md) and [workflow artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509876672/artifacts/18138749153).
+
+The stock sandbox has two concrete skill parity gaps: kubectl is referenced by the Kubernetes skill but absent from the pinned Dockerfile and package inventory; Nmap is installed but its root-user version probe fails with Operation not permitted. The Go version probe is also invalid and must be corrected. Static Markdown extraction does not replace per-skill runtime/tool-registry/credential/network/filesystem/side-effect review, so Phase 0 remains open.
