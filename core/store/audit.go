@@ -66,7 +66,9 @@ func (p *Postgres) Append(ctx context.Context, event AuditEvent) (AuditEvent, er
 		return AuditEvent{}, ErrInvalidAuditEvent
 	}
 	if len(event.Metadata)==0 { event.Metadata=json.RawMessage(`{}`) }
-	if !json.Valid(event.Metadata) { return AuditEvent{}, ErrInvalidAuditEvent }
+	canonical, canonicalErr := canonicalJSON(event.Metadata)
+	if canonicalErr != nil { return AuditEvent{}, ErrInvalidAuditEvent }
+	event.Metadata = canonical
 	tx, err := p.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
 	if err != nil { return AuditEvent{}, err }
 	defer func(){ _ = tx.Rollback() }()
@@ -75,7 +77,7 @@ func (p *Postgres) Append(ctx context.Context, event AuditEvent) (AuditEvent, er
 	var previous string
 	err = tx.QueryRowContext(ctx, "SELECT event_hash FROM aegis_audit_events WHERE organization_id=$1 ORDER BY id DESC LIMIT 1", event.OrganizationID).Scan(&previous)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) { return AuditEvent{}, err }
-	event.OccurredAt = time.Now().UTC()
+	event.OccurredAt = time.Now().UTC().Truncate(time.Microsecond)
 	event.PreviousHash = previous
 	event.Hash = hashEvent(event)
 	err = tx.QueryRowContext(ctx, `INSERT INTO aegis_audit_events
@@ -103,6 +105,13 @@ FROM aegis_audit_events WHERE organization_id=$1 ORDER BY id ASC`, organizationI
 		previous=e.Hash
 	}
 	return rows.Err()
+}
+
+func canonicalJSON(raw []byte) (json.RawMessage, error) {
+	var value any
+	if err := json.Unmarshal(raw, &value); err != nil { return nil, err }
+	encoded, err := json.Marshal(value)
+	return json.RawMessage(encoded), err
 }
 
 func hashEvent(e AuditEvent) string {
