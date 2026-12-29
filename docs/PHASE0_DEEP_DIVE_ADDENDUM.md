@@ -84,3 +84,17 @@ The following are proposed commands, not reported results:
 ## Current Phase 0 disposition
 
 Phase 0 remains **IN PROGRESS**. The source facts above narrow the audit, but do not satisfy exhaustive API/CLI/config/skill/binary/event contracts or runtime verification. Do not begin Phase 1 implementation yet. Preserve ARTEX Go and Strix Python runtimes as separate services, with independent databases and native controls.
+
+## CI-derived test/build commands and toolchain constraints
+
+Additional source inspection of Strix `.github/workflows/ci.yml` and `Makefile` gives a stronger reproducibility target than the preliminary commands above. The upstream CI matrix explicitly runs:
+- Python lint job: `uv lock --check`, `uv run --frozen ruff check .`, `uv run --frozen ruff format --check .`, `uv run --frozen mypy strix/`, `uv run --frozen bandit -r strix/ -c pyproject.toml`.
+- Python tests: `uv run --frozen pytest -q`, on Python 3.12 and 3.14.
+- TUI: `test -z "$(gofmt -l .)"`, `go vet ./...`, `CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/strix-tui`, `go test -race ./...` from `strix/interface/tui`.
+- Viewer: `npm ci --no-audit --no-fund`, `npm run build`, and verify the committed static bundle has no diff; CI uses Node 24.
+- Wheel: `uv build --wheel`; then assert the wheel contains `strix/bin/strix-tui` and `strix/interface/viewer/static/index.html`, excludes frontend source/TUI command source, installs into a clean Python 3.12 environment, and runs `strix --version` and `strix --help`. CI also imports Vertex AI and Bedrock dependencies after install.
+- Makefile adds `make check-all` (format, lint, mypy, pyright, Bandit), `make tui-test` (Go race tests), `make tui-lint`, and `make viewer`.
+
+ARTEX `go.mod` declares Go `1.26.12` and pins direct Go module dependencies, including Norma v0.4.11 with a replace to `github.com/BaaRai/Norma v0.4.15`, pgx v5.13.0, AWS SDK modules, and other runtime libraries. This is a source-level toolchain requirement; whether a Go 1.26.12 toolchain is available in a test runner must be checked before execution. The canonical ARTEX test/build workflow file was not yet identified in this pass, so `go test ./...` and per-command builds remain proposed local verification commands, not upstream-CI claims.
+
+**Execution status unchanged:** none of these commands were executed. The commands above are CI-declared or source-proposed test instructions, not pass/fail results.
