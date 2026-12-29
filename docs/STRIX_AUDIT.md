@@ -185,3 +185,40 @@ The MCP config is a separate file contract: explicit path argument, else `STRIX_
 - Viewer POST routes: `/api/event`, `/api/auth/otp/start`, `/api/auth/otp/verify`, `/api/auth/forget`, `/api/report/send`, `/api/feedback`, `/api/agents/steer`, `/api/approvals/decide`.
 - Viewer session capability is required for run metadata/scan output; historical runs add email verification. `/api/runs` only unlocks history when both the capability and email verification are present. `/api/capabilities` is public and reports whether steering is wired. Auth status hides email unless session capability is present. Viewer sends `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`. POST telemetry only forwards an explicit event allowlist and selected properties.
 - These viewer/TUI source contracts are **Source inspected**. Their complete request body schemas, all event variants and every UI state transition are still not exhaustively mapped.
+
+
+### Cloud command group/operation count (pinned spec)
+
+Static extraction from `strix/interface/cloud/spec.py` finds **139 declarative operations across 23 groups**:
+
+| Group | Operations |
+|---|---|
+| scans | list, start, get, delete, agents, cancel, message, report, rerun, retest-all, retests, sarif, sarif-upload, template, trace, trace-event |
+| vulns | list, get, history, update, retest, retest-bulk, fix-pr, push, push-bulk |
+| domains | list, add, update, remove, verify, auto-verify, test-users list/add/update/remove/provision-inbox/inbox/inbox-message/verify/verify-status |
+| repos | list, add, update, remove, supply-chain scan/summary/findings/components/sbom/policy |
+| supply-chain | summary |
+| schedules | list, create, get, update, delete, template, trigger |
+| pr-reviews | list, get, findings, start, settings, settings update |
+| billing | credits, topup, subscribe, portal, auto-topup, auto-topup update |
+| chat | list, start, get, send, findings, finding, finding file, files, files download, files archive, credentials, credentials set/clear, domains set, terminal, share |
+| knowledge | list, add, update, delete, policies, policies add/delete, repos, repos entries, repos profile |
+| org | get, update, members, members invite/update/remove, invitations, invitations revoke |
+| integrations | list, connect, validate, install, disconnect |
+| connectors | list, create, get, status, delete |
+| webhooks | list, create, get, update, delete, deliveries |
+| analytics | overview, stats, scan-frequency |
+| audit | list |
+| costs | overview, run |
+| llm-settings | get, update |
+| settings | notifications, notifications update |
+| license | show |
+| tokens | list, create, revoke |
+| uploads | request, complete, delete |
+| workspaces | list, create |
+
+The CLI table is a **managed-platform** surface and should not be conflated with local scan CLI/API. For every command AEGIS must preserve method/path, query/body schema, wait/poll behavior, idempotency support, output/binary mode and cloud entitlement requirements.
+
+### TUI event projection details
+
+The live view consumes SDK `raw_response_event` and `run_item_stream_event`; it projects `response.output_text.delta` to streaming assistant text, `message_output_item` to final chat text, `tool_call_item` to a running tool event, and `tool_call_output_item` to completed/failed tool state. Its own event categories include `chat` and `tool`; MCP connection/tool metadata is separately projected into the connections collection. This is not a lossless dump of every provider SDK event: unknown SDK event types are ignored by this projection. The protocol also transports versioned `state`, `collection_bootstrap`, `collection_delta`, `command_result` and `hello` frames.
