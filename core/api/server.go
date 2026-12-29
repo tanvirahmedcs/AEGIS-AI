@@ -9,11 +9,17 @@ import (
 
 	"github.com/tanvirahmedcs/AEGIS-AI/core/auth"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/domain"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/tenant"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/store"
 )
 
 type Server struct {
 	registry *platform.Registry
 	auth     *auth.Service
+	projects ProjectRepository
+	authorizer OrganizationAuthorizer
+	audit store.AuditStore
 }
 
 func NewServer(registry *platform.Registry) *Server {
@@ -31,6 +37,11 @@ func (s *Server) Handler() http.Handler {
 	if s.auth != nil {
 		mux.HandleFunc("POST /v1/auth/login", s.login)
 		mux.Handle("POST /v1/auth/logout", s.auth.Middleware(http.HandlerFunc(s.logout)))
+		if s.projects != nil && s.authorizer != nil && s.audit != nil {
+			mux.Handle("GET /v1/orgs/{orgID}/projects", s.auth.Middleware(http.HandlerFunc(s.listProjects)))
+			mux.Handle("POST /v1/orgs/{orgID}/projects", s.auth.Middleware(http.HandlerFunc(s.createProject)))
+			mux.Handle("GET /v1/orgs/{orgID}/projects/{projectID}", s.auth.Middleware(http.HandlerFunc(s.getProject)))
+		}
 	}
 	return securityHeaders(mux)
 }
@@ -110,4 +121,23 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+type ProjectRepository interface {
+	CreateProject(context.Context, domain.Project) error
+	GetProject(context.Context, string, string) (domain.Project, error)
+	ListProjects(context.Context, string, int) ([]domain.Project, error)
+}
+
+type OrganizationAuthorizer interface {
+	Authorize(context.Context, string, string, tenant.Permission) error
+}
+
+// WithTenantResources enables organization-scoped project endpoints. Every
+// route is authenticated, checks membership/role, and records write intent.
+func (s *Server) WithTenantResources(projects ProjectRepository, authorizer OrganizationAuthorizer, audit store.AuditStore) *Server {
+	s.projects = projects
+	s.authorizer = authorizer
+	s.audit = audit
+	return s
 }
