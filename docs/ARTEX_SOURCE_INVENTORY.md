@@ -165,3 +165,30 @@ Do not weaken OS sandbox, UID/GID drop, path confinement, target authorization, 
 - Enumerate provider IDs, environment variables, supported request modes, and capability differences.
 - Inspect all 52 migrations for schema ownership and upgrade compatibility.
 - Run upstream Go test suite and Compose/Helm integration tests in isolated CI; no runtime tests were run during this static pass.
+
+
+## Exact ARTEX skill and command inventory (tree-derived)
+
+### Skill documents (23)
+
+`ad-network-audit`, `ai-app-security`, `android-device`, `android-surface`, `api-recon`, `api-security`, `bbot-recon`, `binary-security-review`, `cloud-k8s-audit`, `codeaudit`, `edr-bypass-re`, `electron-fuses`, `finding-evidence`, `ghidra`, `greybox-source`, `gsc-sast`, `homoglyph`, `nuclei-scan`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`.
+
+Each directory is `skills/<name>/SKILL.md`. The tree confirms files exist; individual runtime loading, external executable dependencies, environment variables, authorization side effects and tool invocation paths still need per-skill review.
+
+### Executable command inventory (13)
+
+- `cmd/artex/main.go`
+- `cmd/artex-adb/main.go`
+- `cmd/artex-adb-broker/main.go`
+- `cmd/artex-adb-relay/main.go`
+- `cmd/artex-android-surface/main.go`
+- `cmd/artex-archive-check/main.go`
+- `cmd/artex-egress-proxy/main.go`
+- `cmd/artex-evidence-verify/main.go`
+- `cmd/artex-exec-wrap/main.go`
+- `cmd/artex-mcp-bridge/main.go`
+- `cmd/artex-mcp-server/main.go`
+- `cmd/artex-nmap/main.go`
+- `cmd/artex-runner/main.go`
+
+Only the primary `artex` server flags have been transcribed in this pass. Each auxiliary binary still needs its own flags, environment, stdin/stdout protocol, exit codes, required capabilities and optional dependencies recorded.
