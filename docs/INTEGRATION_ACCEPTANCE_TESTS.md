@@ -140,3 +140,24 @@ The upstream workflow's successful ARTEX CI run #7194 did not select these Go jo
 ## Current execution status
 
 No acceptance test in this document has been integration-tested by AEGIS. The upstream Strix CI and ARTEX shell/web/govulncheck results are recorded separately in [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md). They must not be counted as AEGIS integration test passes.
+
+## Strix Cloud adapter acceptance tests
+
+These tests are required only if AEGIS implements the optional Strix Cloud connector. They must not be prerequisites for local ARTEX or local Strix engine operation.
+
+| ID | Test | Required assertion |
+|---|---|---|
+| SC-01 | Stored token origin binding | A saved Bearer token is never sent to a different platform origin; redirects are not followed. |
+| SC-02 | Workspace binding | A request carries only the selected workspace context; token override behavior is explicit and cannot silently inherit another tenant. |
+| SC-03 | HTTP error mapping | 401/403, 402, usage errors, generic 4xx/5xx, malformed JSON and transport ambiguity map to distinct safe error states. |
+| SC-04 | Idempotency | Only the four declared idempotent mutations retry; the same stable key/body is reused and only retry-safe 5xx/429/409 outcomes are retried. |
+| SC-05 | Non-idempotent mutation | Connector, token, credential, member, webhook and billing mutations are never automatically retried after an ambiguous outcome. |
+| SC-06 | Wait/cancellation | Wait polling respects terminal states, timeout, cancellation and operation-ID recovery; interruption never triggers an unverified duplicate action. |
+| SC-07 | Local source approval | Non-interactive upload requires reviewed digest approval or explicit one-shot approval; exclusions and selected-file manifest are enforced. |
+| SC-08 | Upload destination | Signed upload URLs are restricted to the trusted app origin or approved storage path; redirects are disabled and upload tokens are never sent elsewhere. |
+| SC-09 | Secret redaction | API tokens, passwords, TOTP secrets, webhook secrets, connector enrollment commands and credential payloads are absent from logs, traces, shared memory and model prompts. |
+| SC-10 | Human approval | Terminal commands, scan launches/retests, external issue/PR actions, account changes, token changes and billing require policy authorization and human approval as configured. |
+| SC-11 | Binary downloads | Report/SARIF/SBOM/file downloads enforce tenant, path, size, content-type and output-path constraints without corrupting binary stdout. |
+| SC-12 | URL handoff/payment | Checkout, portal and install URLs are validated against the trusted origin; payment cannot proceed in non-interactive mode without explicit confirmation. |
+
+No Strix Cloud live API acceptance tests have been run. The table is a specification for a future optional adapter.
