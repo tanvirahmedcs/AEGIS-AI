@@ -1,0 +1,54 @@
+name: Phase 0 Strix cloud contract extraction
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/phase0/strix_cloud_contract_audit.py"
+      - ".github/workflows/phase0-strix-cloud-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-strix-cloud-contracts-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: Extract pinned Strix cloud command schemas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: aegis-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Extract exact command request contracts
+        run: |
+          set -euo pipefail
+          test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+          python3 aegis-src/scripts/phase0/strix_cloud_contract_audit.py --source strix-src --commit 1435efc26a73d0fcf7f8f2e572c610980716d71d --out artifacts/strix-cloud-contracts.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open("artifacts/strix-cloud-contracts.json"))
+          print("groups:",x["command_group_count"],"commands:",x["command_count"])
+          for c in x["commands"]:
+              print(" ".join(c["group"]+[c["command"]]),c["method"],c["path"],"query",len(c["query"]),"body",len(c["body"]),"idempotent",c["idempotent"])
+          PY
+      - name: Upload Strix cloud contract artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-cloud-contracts
+          path: artifacts/
+          if-no-files-found: warn
