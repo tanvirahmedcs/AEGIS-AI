@@ -91,3 +91,97 @@ These are **Source inspected** findings. The full cloud command tree, complete c
 - **Blocked:** Docker image build, resolved container package inventory, local runtime verification and container SBOM because Docker/Podman and scanners are absent in the current runner.
 
 See [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md) for the AEGIS cross-engine acceptance specification.
+
+
+## Complete Markdown skill catalog and operational dependency map
+
+**Pinned source:** `usestrix/strix@1435efc26a73d0fcf7f8f2e572c610980716d71d`. All Markdown skill documents under `strix/skills/` and the nine top-level `skills/*/SKILL.md` packs were individually fetched and reviewed for their headings, instructions and referenced executables/configuration. The built-in directory contains 78 skill documents; the top-level directory contains 9 workflow packs. `strix/skills/README.md` is a catalogue, not a skill.
+
+### Built-in skill inventory (78)
+
+| Category | Count | Exact skill files (without `.md`) |
+|---|---:|---|
+| analysis | 4 | `counterevidence`, `fix_verification`, `severity_calibration`, `source_aware_discovery` |
+| cloud | 4 | `aws`, `azure`, `gcp`, `kubernetes` |
+| coordination | 2 | `root_agent`, `source_aware_whitebox` |
+| custom | 4 | `api_spec_testing`, `dependency_cve_scanning`, `npx_confusion`, `source_aware_sast` |
+| frameworks | 5 | `django`, `fastapi`, `nestjs`, `nextjs`, `springboot` |
+| protocols | 2 | `graphql`, `oauth` |
+| reconnaissance | 3 | `asset_discovery`, `infrastructure_lifecycle`, `internal_network` |
+| scan_modes | 4 | `deep`, `diff`, `quick`, `standard` |
+| technologies | 7 | `active_directory`, `auth0`, `electron_desktop_apps`, `firebase`, `grafana_prometheus`, `llm_applications`, `supabase` |
+| tooling | 13 | `agent_browser`, `ffuf`, `httpx`, `hurl`, `hypothesis`, `katana`, `naabu`, `nmap`, `nuclei`, `opengrep`, `python`, `sqlmap`, `subfinder` |
+| vulnerabilities | 30 | `agentic_system_security`, `argument_injection`, `authentication_jwt`, `broken_function_level_authorization`, `browser_security`, `business_logic`, `csrf`, `header_injection`, `http_request_smuggling`, `idor`, `information_disclosure`, `insecure_deserialization`, `insecure_file_uploads`, `llm_prompt_injection`, `mass_assignment`, `nosql_injection`, `open_redirect`, `path_traversal_lfi_rfi`, `prototype_pollution`, `query_language_injection`, `race_conditions`, `rce`, `semantic_confusion`, `sql_injection`, `ssrf`, `ssti`, `subdomain_takeover`, `weak_password_detection`, `xss`, `xxe` |
+
+### Top-level operational packs (9)
+
+- `skills/api-security-testing/SKILL.md`
+- `skills/application-security-testing/SKILL.md`
+- `skills/ci-security-scanning-with-strix/SKILL.md`
+- `skills/find-security-vulnerabilities-in-code/SKILL.md`
+- `skills/fix-security-vulnerabilities-with-strix/SKILL.md`
+- `skills/managed-pentesting-with-strix/SKILL.md`
+- `skills/owasp-top-10-testing/SKILL.md`
+- `skills/penetration-testing-with-strix/SKILL.md`
+- `skills/web-app-penetration-testing/SKILL.md`
+
+These are procedural instructions, not independently registered Python plugins. They depend on the native scan CLI/cloud command path, sandbox tools, target scope and the binaries they invoke. The managed-cloud pack also invokes a remote install script and therefore is not equivalent to local self-hosted runtime.
+
+### Skill-to-runtime dependency findings
+
+| Skill family / documents | Referenced operational dependencies | Dockerfile provision status |
+|---|---|---|
+| Browser/tooling: agent_browser | `agent-browser`, Chromium, browser profile/screenshot directory | Both CLI and Chromium installed; executable path and user-agent configured. |
+| HTTP/recon: ffuf, httpx, katana, naabu, nmap, nuclei, subfinder | Corresponding ProjectDiscovery/Nmap binaries, DNS/network, templates/wordlists | Installed; httpx/katana are Go-built, others via Kali packages. Nuclei templates are updated during image build (mutable external content). |
+| SQLi: sqlmap | `sqlmap` and reachable authorized test endpoint | Kali package installed. |
+| Source analysis: opengrep, source_aware_whitebox, source_aware_sast, deep/quick/standard | `opengrep`, `/opt/opengrep-rules`, custom Strix rules, `gitleaks`, `trivy fs`, `ast-grep`, tree-sitter grammars | Opengrep 1.31.0 and rule-set commit are pinned with SHA-256; gitleaks 8.30.1, Trivy 0.76.1, ast-grep and tree-sitter installed. Some JS packages use `@latest`. |
+| Cloud and framework SAST: aws, azure, gcp, kubernetes, Django, Spring Boot | Cloud APIs/credentials, Kubernetes APIs, opengrep, bandit, trivy, httpx, interactsh-client; optional package audit tools | Base tools listed are installed; cloud credentials and remote services are external. Django instructions mention `pip-audit`; Spring Boot uses pinned rules path. |
+| OAuth/JWT: oauth, authentication_jwt | `jwt_tool`, Python, HTTP client, authorized identity provider | jwt_tool cloned from upstream without a pinned commit; Python libs installed. |
+| IDOR and parameter discovery | `arjun`, curl/HTTP client | arjun installed with pipx. |
+| SSRF/RCE/XXE and OOB verification | `interactsh-client` plus network-reachable callback service | Go-installed; live callback operation depends on external network and authorization. |
+| Active Directory | `nmap`, `bloodhound-ce-python` (referenced in skill) | nmap installed; BloodHound CE Python tool is not installed by the inspected Dockerfile. |
+| LLM application security | `promptfoo` package/CLI | Skill recommends project-local install at a reviewed version; not baked into the image. |
+| Hurl regression | Hurl CLI; skill shows `cargo install --locked hurl` | Not installed by Dockerfile. |
+| Dependency CVE/SCA | Trivy, npm/pip/pnpm ecosystem lockfiles, optional `pip-audit`, `pipdeptree` | Trivy present; pip-audit/pipdeptree not guaranteed by image. |
+| Python sandbox | Python 3, app venv, requests/httpx/bs4/lxml/PyJWT/cryptography/Caido SDK | Installed in `/app/.venv`. |
+| CI workflow pack | GitHub Actions, pinned Strix CLI/package, GitHub code scanning for SARIF | Workflow is user-supplied integration; requires repository/workflow permissions. |
+
+**Interpretation:** skill instructions can mention optional tools that are not installed in the image. The skill file existing does not prove its suggested command is available. AEGIS must preserve skill content and runtime context, and surface missing executable/dependency state rather than silently pretending the skill ran.
+
+## Cloud command contract inventory
+
+The cloud CLI is driven by the declarative command table in `strix/interface/cloud/spec.py` and generic request/parser execution in `strix/interface/cloud/runner.py`. The pinned spec defines 23 command groups:
+
+`scans`, `vulns`, `domains`, `repos`, `supply-chain`, `schedules`, `pr-reviews`, `billing`, `chat`, `knowledge`, `org`, `integrations`, `connectors`, `webhooks`, `analytics`, `audit`, `costs`, `llm-settings`, `settings`, `license`, `tokens`, `uploads`, `workspaces`.
+
+The command table contains operations for scan listing/start/get/delete/agents/cancel/message/report/rerun/retest/SARIF/trace/template; vulnerability list/get/history/update/retest/fix-PR/push; domain and test-user management; repository and supply-chain scan/SBOM/policy operations; schedules; PR reviews; billing/credits/top-up/subscription/portal; cloud chat/files/credentials/terminal/share; knowledge documents/policies; organization/membership; integrations/connectors/webhooks; analytics/audit/cost/LLM/settings/license/token/upload/workspace management. The table's HTTP method, path template, parameter schema, body/query fields, wait path and binary response handling are the source of truth. The complete individual operation-to-field map remains to be transcribed into a machine-readable API contract; do not infer that a command is supported by a self-hosted deployment just because it exists in the CLI spec.
+
+Global runner options include JSON output, token override, expected workspace ID, app URL, timeout, output path/format and wait controls; operation-specific flags are generated from the command parameter schema. Idempotency keys are resolved for supported mutation commands. Raw binary stdout/file output is handled separately from JSON responses.
+
+## Configuration and precedence
+
+`strix/config/loader.py` confirms:
+1. Process environment variables win.
+2. Saved JSON env block is read from `~/.strix/cli-config.json` unless `apply_config_override(path)` changes the active path.
+3. Pydantic field defaults apply last.
+4. Settings are memoized until the config override invalidates the cache.
+5. `persist_current()` merges currently-set environment values into `{"env": {...}}`, writes via the secret-file helper and preserves stored values when the corresponding env var is unset. Empty env values clear stored entries. Changing any linked main model/API key/API base removes the saved linked connection plus effort-model/model-connection values to avoid mixing credentials from different providers.
+6. Settings are case-insensitive, populate by field name, and ignore extra keys; nested connection models use stricter validation.
+
+The pinned `settings.py` field aliases include:
+- Main model: `STRIX_LLM`, `STRIX_EFFORT_LLMS`, `STRIX_MODEL_CONNECTIONS`, `STRIX_API_TYPE`/`STRIX_FORCE_API`, `LLM_API_KEY`/`OPENAI_API_KEY`, `LLM_API_BASE`/`OPENAI_API_BASE`/`OPENAI_BASE_URL`/`LITELLM_BASE_URL`/`OLLAMA_API_BASE`, `LLM_EXTRA_HEADERS`, `LLM_EXTRA_BODY`, `STRIX_REASONING_EFFORT`, cost-per-MTok settings, required tool choice, parallel calls, prompt caching, cache block size, OpenRouter sticky sessions, provider quota pause, streaming disable, LLM/preflight/stream timeouts and max tool calls per turn.
+- Dedupe model: `STRIX_DEDUPE_MODEL`, `STRIX_DEDUPE_REASONING_EFFORT`, `DEDUPE_LLM_API_KEY`, `DEDUPE_LLM_API_BASE`, `DEDUPE_LLM_EXTRA_HEADERS`, `DEDUPE_LLM_EXTRA_BODY`.
+- Action approval: `STRIX_ACTION_APPROVALS`, `STRIX_ACTION_APPROVAL_MODE`, `STRIX_ACTION_APPROVAL_MODEL`, `STRIX_ACTION_APPROVAL_TIMEOUT_SECONDS`, `STRIX_ACTION_APPROVAL_ON_TIMEOUT`, `ACTION_APPROVAL_API_KEY`, `ACTION_APPROVAL_API_BASE`.
+- Context limits: `STRIX_CONTEXT_AUTO_COMPACT`, `STRIX_CONTEXT_BUFFER_TOKENS`, `STRIX_CONTEXT_KEEP_TOKENS`, `STRIX_CONTEXT_FALLBACK_TOKENS`, `STRIX_CONTEXT_SUMMARY_TOKENS`, `STRIX_TOOL_OUTPUT_MAX_TOKENS`, `STRIX_TOOL_OUTPUT_MAX_LINES`, `STRIX_TOOL_OUTPUT_MAX_BYTES`.
+- Runtime/telemetry/integrations: `STRIX_IMAGE`, `STRIX_RUNTIME_BACKEND`, `STRIX_MAX_CONTEXT_IMAGES`, `STRIX_TELEMETRY`, `STRIX_RUN_RECORD_TIMINGS`, `PERPLEXITY_API_KEY`, `EXA_API_KEY`, `STRIX_WEB_SEARCH_PROVIDER`, `STRIX_EXA_SEARCH_TYPE`, `STRIX_EXA_NUM_RESULTS`, `POSTMAN_API_KEY`, `STRIX_APP_URL`.
+
+The MCP config is a separate file contract: explicit path argument, else `STRIX_MCP_CONFIG`, else `~/.strix/mcp-servers.json`; `STRIX_MCP_ONLY` and `STRIX_MCP_EXCLUDE` select connections per run. Connection records support HTTP streamable transport or local stdio subprocess, bearer auth, tool allowlist/active tools, env, notes, HTTP/SSE/session timeouts and per-connection max concurrency (default 4). Malformed entries are skipped (fail-open); this behavior must be preserved and exposed in AEGIS diagnostics.
+
+## TUI and viewer contract additions
+
+- Go and Python TUI protocol definitions both pin protocol version 3 and capabilities `state-revisions`, `collection-deltas`, `structured-command-errors`, `agents-collection`, `action-approvals`. Envelopes contain version/type/payload and optional request ID. Command frame limit is 64 KiB; collection frame limit is 4 MiB. Collections are `agents`, `events`, `vulnerabilities`; event and vulnerability collections are bounded.
+- Confirmed TUI command names in `strix/interface/tui/backend/controller.py`: `setup.add_target`, `setup.set_instruction`, `setup.start`, `setup.confirm_mount`, `agent.send_message`, `approval.decide`, `agent.stop`. `collection.resync` is handled by the backend server. Commands receive correlated `command_result` with typed error code/message/retryable.
+- Viewer GET routes: `/api/runs`, `/api/capabilities`, `/api/auth/status`, `/api/run`, `/api/vulnerabilities`, `/api/report`, `/api/transcript`, `/api/approvals`.
+- Viewer POST routes: `/api/event`, `/api/auth/otp/start`, `/api/auth/otp/verify`, `/api/auth/forget`, `/api/report/send`, `/api/feedback`, `/api/agents/steer`, `/api/approvals/decide`.
+- Viewer session capability is required for run metadata/scan output; historical runs add email verification. `/api/runs` only unlocks history when both the capability and email verification are present. `/api/capabilities` is public and reports whether steering is wired. Auth status hides email unless session capability is present. Viewer sends `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'`. POST telemetry only forwards an explicit event allowlist and selected properties.
+- These viewer/TUI source contracts are **Source inspected**. Their complete request body schemas, all event variants and every UI state transition are still not exhaustively mapped.
