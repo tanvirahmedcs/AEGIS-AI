@@ -96,6 +96,100 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
 
+  artex-go-race:
+    name: ARTEX race tests (${{ matrix.shard }})
+    needs: artex-go
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [server-a, server-b, traffic-db, other]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ARTEX_PG_DSN: postgres://artex:testpass@localhost:5432/artextest?sslmode=disable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BaaRai/ARTEX
+          ref: 80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091
+          path: artex-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: artex-src/go.mod
+      - name: Prepare PostgreSQL
+        run: |
+          set -euo pipefail
+          test "$(git -C artex-src rev-parse HEAD)" = "80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE artex WITH LOGIN SUPERUSER PASSWORD 'testpass'"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE artextest OWNER artex"
+      - name: Run upstream Go race shard
+        working-directory: artex-src
+        env:
+          SHARD: ${{ matrix.shard }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          server_a_run='^Test[A-Na-n]'
+          server_b_run='^(Test($|[^A-Na-n])|Example|Fuzz)'
+          run_args=()
+          case "$SHARD" in
+            server-a) pkg_shard=server; parallel=1; run_args=(-run "$server_a_run") ;;
+            server-b) pkg_shard=server; parallel=1; run_args=(-run "$server_b_run") ;;
+            traffic-db) pkg_shard=traffic-db; parallel=2 ;;
+            other) pkg_shard=other; parallel=4 ;;
+            *) echo "Unknown shard: $SHARD"; exit 1 ;;
+          esac
+          module=$(go list -m)
+          packages=$(go list ./...)
+          selected=()
+          while IFS= read -r pkg; do
+            case "$pkg" in
+              "$module/server") shard=server ;;
+              "$module/traffic"|"$module/db") shard=traffic-db ;;
+              "$module/traffic/hookvm") continue ;;
+              *) shard=other ;;
+            esac
+            if [[ "$shard" == "$pkg_shard" ]]; then selected+=("$pkg"); fi
+          done <<< "$packages"
+          if (( ${#selected[@]} == 0 )); then echo "No packages selected"; exit 1; fi
+          if [[ "$SHARD" == server-a || "$SHARD" == server-b ]]; then
+            list_dir=$(mktemp -d)
+            trap 'rm -rf "$list_dir"' EXIT
+            go test -race -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -c -o "$list_dir/server.test" ./server
+            (cd server && env -u ARTEX_PG_DSN "$list_dir/server.test" -test.list '^(Test|Example|Fuzz)' | LC_ALL=C sort > "$list_dir/all")
+            (cd server && env -u ARTEX_PG_DSN "$list_dir/server.test" -test.list "$server_a_run" | LC_ALL=C sort > "$list_dir/a")
+            (cd server && env -u ARTEX_PG_DSN "$list_dir/server.test" -test.list "$server_b_run" | LC_ALL=C sort > "$list_dir/b")
+            test -s "$list_dir/all" && test -s "$list_dir/a" && test -s "$list_dir/b"
+            test -z "$(comm -12 "$list_dir/a" "$list_dir/b")"
+            LC_ALL=C sort -u "$list_dir/a" "$list_dir/b" > "$list_dir/union"
+            diff -u "$list_dir/all" "$list_dir/union"
+          fi
+          go test -race -p "$parallel" -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -timeout 20m "${run_args[@]}" "${selected[@]}"
+      - name: Root permission migration regressions
+        if: ${{ matrix.shard == 'server-a' }}
+        working-directory: artex-src
+        run: |
+          set -euo pipefail
+          root_test_dir=$(mktemp -d)
+          chmod 755 "$root_test_dir"
+          trap 'sudo rm -rf "$root_test_dir"' EXIT
+          go test -race -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -c -o "$root_test_dir/server.test" ./server
+          sudo env -u ARTEX_PG_DSN "$root_test_dir/server.test" -test.v -test.run 'Test(PermissionMigration|RunDir|ShareTask|ShareRun|ShareWith|TaskArchiveRestoreRunDirOwnership|PrepareExecPrivilege|IsolationSelf|LockDown|OpenJepaDir)'
   strix-ci:
     name: Strix Python, TUI, viewer and wheel
     runs-on: ubuntu-24.04
