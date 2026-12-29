@@ -264,3 +264,18 @@ This fills important dynamic assembly and tool-availability behavior, but it doe
 ## Local Go verification result
 
 The pinned ARTEX Go verification is now **Locally reproduced — passed** in [AEGIS Actions run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945), job ID `162422010311`. Actual environment: Ubuntu 24.04, Go 1.26.12 linux/amd64, PostgreSQL 16.16. Formatting, module tidy/verify, native build, Darwin arm64/amd64 and Windows amd64 cross-builds, vet, SQL index apply/rollback/invalid-definition integration checks, direct `traffic/hookvm` tests and full `go test -race -p 2 ... ./...` all passed. The full race suite returned 52 successful package lines (51 unique; hookvm appears twice) and four no-test-file packages. No Go test failure or race detector finding was present. Root-only permission/migration tests are still pending in the parallel four-shard matrix.
+
+
+## ARTEX authentication and authorization contract
+
+Pinned `server/auth.go`, `server/principal.go` and `server/routes.go` show a single authenticated-user principal model, not organization/project RBAC.
+
+- JWT: HS256 only, issuer `artex`, audience `artex-api`, 7-day TTL, required expiration, subject/user and session `jti`; signing key is 32 bytes in `ARTEX_JWT_KEY_DIR/jwt.key` (0600), with legacy key migration from data/base directories.
+- Session validity is not signature-only: token password-version must match, `jti` must map to an active user-session row, and session store failures fail closed (503 on auth store outage). Legacy no-session-row tokens are accepted only under bounded migration policy and never newly issued.
+- Session cache rechecks active session rows at 2-second intervals, touches `last_seen_at` at 1-minute intervals and is bounded at 4,096 entries. SSE streams revalidate session state on each event/keepalive.
+- Principal fields include user ID, username, auth method, token issue and expiry times. Session ID and raw token are not returned by `GET /api/me`.
+- Auth routes are explicitly public to the route-permission wrapper but are handled by the auth middleware: `GET /api/auth/status`, `POST /api/auth/init`, `POST /api/auth/login`, `POST /api/auth/change-password`, `POST /api/auth/logout`. `GET /api/me` and all other non-public API routes require a principal.
+- Login attempts are rate-limited per client IP; password changes are rate-limited by IP plus session token. First-time initialization uses a one-time setup token. Password changes increment a password-version counter, invalidating sessions.
+- `requirePerm` has only `perm.Public` and `perm.Authenticated` levels. It does not implement role/permission/organization/project membership policy. Object-level task checks are in handlers and are not a global tenant isolation mechanism.
+
+**AEGIS requirement:** AEGIS must enforce its own organization/project RBAC and object ownership before any engine call, and bind the authenticated AEGIS principal to an explicit engine task/session context. ARTEX native auth remains enabled for its own native API. Do not expose ARTEX directly as the multi-tenant authorization authority. Validate both layers and prevent bypass through direct engine endpoints, MCP, CLI, file downloads and SSE.
