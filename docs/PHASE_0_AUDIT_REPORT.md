@@ -279,3 +279,9 @@ The pinned viewer's 16 API routes (8 GET, 8 POST) are now documented with reques
 ## Strix TUI protocol inventory completed
 
 The pinned TUI protocol v3 source map now documents message framing, handshake, capabilities, 10 command paths, event/collection schemas, revision/resync and keybindings in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md). Live interoperability and AEGIS adapter tests remain unverified.
+
+## Strix Cloud command-contract extraction — latest correction
+
+The pinned `spec.py` command table is now fully extracted: **139 commands across 23 groups**, with method/path, request body/query fields, binary outputs, wait semantics, URL handoffs and idempotency metadata. Evidence: [cloud contract run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530), [report](STRIX_CLOUD_COMMANDS.md).
+
+This closes the declarative CLI request-shape inventory, but not server-side response schemas, per-endpoint authorization, tenant isolation, rate limits, or database/external side effects. AEGIS still needs secret redaction, explicit approval for sensitive cloud operations, idempotency preservation and ambiguous-outcome handling. Strix Cloud remains optional and separate from the local engine.
