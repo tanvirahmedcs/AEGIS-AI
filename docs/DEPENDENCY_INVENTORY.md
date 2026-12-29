@@ -348,3 +348,8 @@ Pinned ARTEX `Dockerfile`, `Dockerfile.runner`, `Dockerfile.worker`, `Dockerfile
 - Docker Compose local image tags such as `artex:local`, `artex-runner:local`, `artex-worker:local` are build outputs, not registry digest pins.
 
 The ARTEX Dockerfiles are more strongly pinned than the Strix Kali-rolling image for base layers and many security tools. However, resolved apt/apk package versions, final image digests, full SBOMs and scanner advisories still require actual image builds and scans. The pinned Go/source CI result does not establish these image-level facts.
+
+
+### ARTEX image-level verification workflow
+
+A parallel audit workflow now attempts the exact pinned ARTEX main, runner, worker and egress-proxy Dockerfiles. For each successful build it records image inspect metadata, installed Debian package versions, a Syft CycloneDX image SBOM and a Trivy 0.76.1 vulnerability/misconfiguration report. Build failures are retained as per-image logs and do not prevent the other image builds from being attempted. This workflow definition is committed; results remain pending until artifacts are fetched and inspected.
