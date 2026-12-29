@@ -430,7 +430,7 @@ All four pinned ARTEX images built successfully in [parallel run #7](https://git
 | ARTEX worker | 7 | 190 | 389 | 330 | 59 | 975 |
 | ARTEX egress proxy | 1 | 11 | 108 | 99 | 12 | 231 |
 
-These are per-image findings and repeat across bundled binaries/packages; do not sum them as unique CVEs. Main has 34 distinct Critical CVE IDs. ARTEX source-tree Trivy scan reported zero dependency CVEs, but image scans expose material findings in resolved OS packages and bundled binaries. Many Debian package results have no `FixedVersion` field and require vendor backport verification. Image SBOM license metadata: main 1,088/2,636; runner 106/112; worker 193/234; egress proxy 91/97. The accompanying dpkg text exports are defective in this artifact; Syft CycloneDX components are the package inventory until the corrected package-row assertion workflow completes.
+These are per-image findings and repeat across bundled binaries/packages; do not sum them as unique CVEs. Main has 34 distinct Critical CVE IDs. ARTEX source-tree Trivy scan reported zero dependency CVEs, but image scans expose material findings in resolved OS packages and bundled binaries. Many Debian package results have no `FixedVersion` field and require vendor backport verification. Image SBOM license metadata: main 1,088/2,636; runner 106/112; worker 193/234; egress proxy 91/97. The dpkg text export was corrected and validated in [run #11](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509000703), capturing 537/106/178/91 package rows. Syft CycloneDX and direct Debian package inventories are both available for the latest image snapshot.
 
 
 ## Direct versus transitive dependency counts
