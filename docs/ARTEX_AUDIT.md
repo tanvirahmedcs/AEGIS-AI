@@ -279,3 +279,12 @@ Pinned `server/auth.go`, `server/principal.go` and `server/routes.go` show a sin
 - `requirePerm` has only `perm.Public` and `perm.Authenticated` levels. It does not implement role/permission/organization/project membership policy. Object-level task checks are in handlers and are not a global tenant isolation mechanism.
 
 **AEGIS requirement:** AEGIS must enforce its own organization/project RBAC and object ownership before any engine call, and bind the authenticated AEGIS principal to an explicit engine task/session context. ARTEX native auth remains enabled for its own native API. Do not expose ARTEX directly as the multi-tenant authorization authority. Validate both layers and prevent bypass through direct engine endpoints, MCP, CLI, file downloads and SSE.
+
+
+## ARTEX deployment image supply-chain architecture
+
+The pinned ARTEX repository has distinct images for the main service, runner, worker, egress proxy, MCP/REA and JEPA, plus an egress-guard image. The main Dockerfile is multi-stage: static web build, Go 1.26.12 build, pinned Debian tools stage, Python 3.12 runtime, security tools and browser/Playwright components. Compose includes a digest-pinned PostgreSQL 16 Alpine service and separately built runner/worker/egress-proxy services.
+
+Base image digests and many external security tool versions/checksums are pinned (Nuclei 3.11.1, httpx 1.12.0, Subfinder 2.17.0, Katana 1.8.0, ffuf 2.3.0, Dalfox 3.2.4, sqlmap 1.9.9 at a specific commit, Nuclei templates v10.5.1 at a specific commit, Node 22.23.4, BBOT 3.1.0, Playwright MCP/CLI/Playwright versions, Android platform tools 37.0.3 and Frida versions). See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) for the image-by-image version and digest table.
+
+Residual floating dependencies: apt/apk packages resolved at build time, and a small number of versioned external downloads without a checked-in checksum. Do not infer final installed versions or image digest from Dockerfile declarations. Image builds, package inventories, SBOMs and Trivy/Grype scans remain pending; the current CI workflow generates source SBOMs and Trivy source scan but does not yet build all ARTEX service images.
