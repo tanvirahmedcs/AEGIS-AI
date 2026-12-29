@@ -364,3 +364,8 @@ Provider base URL also accepts provider-specific aliases from the source's conne
 ## Local Python 3.14 test observation
 
 The first AEGIS isolated run on CPython 3.14.10 reported 3,076 passed, 1 failed, 3 xfailed and 121 warnings. The failure was `tests/test_agent_processes.py::test_reap_stops_the_processes_of_that_agent_only` (`assert 2 == 3`). Upstream CI at the same pinned Strix SHA passed 3,077 tests on Python 3.14.11. This is an unresolved local discrepancy, not a confirmed product defect or accepted pass. The audit workflow now pins Python 3.14.11 to match the upstream job and repeats the full suite.
+
+
+### Python 3.14 rerun result
+
+The same pinned Strix revision on the same CPython 3.14.10 was rerun in [parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132), job `162433128442`: **3,077 passed, 3 xfailed, 121 warnings in 325.46 seconds**. The first one-test process-reap failure did not reproduce. Treat it as an intermittent test result in this audit environment, retain the failed-run evidence, and do not mask it.
