@@ -197,3 +197,21 @@ No per-skill runtime matrix has been executed end-to-end; the inventory is stati
 | TV-13 | Static content protections | Asset traversal is blocked; X-Frame-Options DENY and CSP frame-ancestors none remain set. |
 
 These are required acceptance tests; source inspection and upstream CI success are not substitutes for running them.
+
+## Strix native agent tool-registry acceptance tests
+
+| ID | Test | Required assertion |
+|---|---|---|
+| TR-01 | Base registry parity | All 44 native base tools are registered with exact names, schemas, descriptions and invocation semantics at the pinned source revision. |
+| TR-02 | Root/child lifecycle | Root receives configured finish tool; child receives agent_finish; completion signals stop only the correct agent/run. |
+| TR-03 | Interactive tools | wait_for_user is added only for interactive runs and parks/resumes the agent without ending the scan. |
+| TR-04 | Dynamic extra tools | register_agent_tools and per-run extra_tools preserve root/child inheritance, uniqueness checks and run-scoped cleanup. |
+| TR-05 | Tool selection/toggles | select_tools, coverage_tools, proxy_tools, report_tool, finish_tool, effort_levels and supports_images produce the same effective registry/schema as native Strix. |
+| TR-06 | SDK Filesystem/Shell | Preserve native SDK Filesystem/Shell tools, CustomTool conversion, strict-schema compatibility and per-provider tool configuration. |
+| TR-07 | Action approval enforcement | exec_command, write_stdin input, apply_patch and custom tools invoke the native approval guard before side effects; denied/expired approvals never execute. |
+| TR-08 | Tool output/error bounds | Enforce configured line/byte/token caps; validation, manifest-path and execution errors are bounded and returned with native model-visible semantics. |
+| TR-09 | Process behavior | Preserve PTY yield cap, TTY polling, non-TTY background/output-loss semantics, process attribution and cancellation. |
+| TR-10 | MCP dynamic catalog | List/search connections, retrieve exact schema, dispatch call_mcp and clean per-run state; never flatten remote tools into a stale static list. |
+| TR-11 | Provider schema mode | Strict JSON-schema mode, CustomTool-to-FunctionTool conversion, argument coercion and image capability switches match the selected provider route. |
+
+No AEGIS adapter has passed these tool-registry tests. Static source inventory is not runtime parity.
