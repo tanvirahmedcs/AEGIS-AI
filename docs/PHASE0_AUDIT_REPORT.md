@@ -104,7 +104,7 @@ See [Phase 0 deep-dive addendum](PHASE0_DEEP_DIVE_ADDENDUM.md) for newly inspect
 ### Pinned upstream revisions
 
 - ARTEX: `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091` ([commit](https://github.com/BaaRai/ARTEX/commit/80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091)).
-- Strix: `1435efc26a73d0fcf7f8f2e572c610716d71d` ([commit](https://github.com/usestrix/strix/commit/1435efc26a73d0fcf7f8f2e572c610716d71d)).
+- Strix: `1435efc26a73d0fcf7f8f2e572c610980716d71d` ([commit](https://github.com/usestrix/strix/commit/1435efc26a73d0fcf7f8f2e572c610980716d71d)).
 
 Both commit objects were retrieved from GitHub and the returned commit SHA matched the requested pin.
 
