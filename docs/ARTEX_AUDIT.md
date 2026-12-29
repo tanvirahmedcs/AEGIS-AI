@@ -367,7 +367,7 @@ ARTEX main/runner/worker/egress-proxy image builds and image-level SBOM/scans ar
 
 ### Remaining ARTEX source-contract work
 
-Open items: reconcile the 343-vs-342 route count; complete handler DTO/validation/response/auth/object-ownership/DB/file/external-side-effect/SSE/cancellation mapping; exhaustively map tool schemas and role visibility, provider retry/failover fixtures, all CLI flags/env/stdin/stdout/exit codes, and migration compatibility. The extractor is a syntax index, not a full semantic contract.
+Open items: complete handler DTO/validation/response/auth/object-ownership/DB/file/external-side-effect/SSE/cancellation mapping; exhaustively map tool schemas and role visibility, provider retry/failover fixtures, all CLI flags/env/stdin/stdout/exit codes, and migration compatibility. The extractor is a syntax index, not a full semantic contract.
 
 
 ## ARTEX image builds and scan results
