@@ -507,3 +507,10 @@ This closes the Markdown inventory, not per-skill runtime parity. Each skill sti
 The pinned TUI and viewer surfaces are now mapped in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). The report records protocol v3 capabilities, envelope/state/collection types, IPC transports and limits, command vocabulary, all eight GET and eight POST viewer routes, frontend polling behavior, auth gates, report/approval/steering semantics and residual security risks.
 
 Important controls include a per-process viewer capability, HttpOnly/SameSite session cookie, email-gated history, 0600 local auth record, fail-closed expiry, static/run path traversal guards, approval validation and bounded steering/feedback text. Material residuals: bootstrap token is carried in a URL query, cookie lacks Secure, POST body has no explicit size cap, unauthenticated telemetry endpoint lacks an explicit rate/body cap, and frontend fetchAll can suppress partial endpoint failures. Remote exposure should remain loopback-only unless protected by TLS and a carefully managed bearer link.
+
+
+## Skill-by-skill dependency inventory
+
+A pinned-source extractor covered all 78 built-in skill Markdown documents and 9 top-level operational skill packs (87 documents total). It found 36 distinct binary/tool references, 71 environment-variable-like uppercase tokens across 27 docs, explicit install commands in 4 docs (11 lines), dependency/prerequisite sections in 29 docs and MCP mentions in 6 docs. The complete per-file inventory and interpretation are in [STRIX_SKILL_DEPENDENCIES.md](STRIX_SKILL_DEPENDENCIES.md) and [JSON artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52511238226/artifacts/18139398154).
+
+Important distinction: tool mentions are not proof of required or bundled executables. The sandbox Dockerfile includes only a subset; cloud CLIs, Kubernetes/Terraform tools, Android ADB, hashcat/john and dirsearch are not explicitly installed by the inspected image definition. Skill execution and optional host/MCP dependencies remain unverified. The extractor is heuristic source inventory, not execution.
