@@ -8,7 +8,7 @@
 
 ## Image build result
 
-<badge>Build passed</badge>
+**Build result: passed.**
 
 - Original `containers/Dockerfile` built successfully without modifying upstream source.
 - Image tag: `strix-audit:1435efc`.
