@@ -69,3 +69,5 @@ No ARTEX or Strix adapter is implemented and no assessment execution is exposed 
 - [Strix cloud command request contracts](docs/STRIX_CLOUD_CONTRACTS.md)
 
 - [Strix local viewer HTTP API](docs/STRIX_VIEWER_API.md)
+
+- [Strix TUI protocol v3 contract](docs/STRIX_TUI_PROTOCOL.md)
