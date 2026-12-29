@@ -86,3 +86,9 @@ Added [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md):
 - Strix pytest outputs: 3,077 passed, 3 xfailed and 121 warnings on both Python 3.12.16 and 3.14.11.
 
 No SBOM has been generated and no full transitive license/advisory scan has been performed. Exact resolved dependency records are documented, but this is not an SBOM.
+
+## Audit environment preparation requirements
+
+The next reproducible run should use a dedicated Ubuntu 24.04 disposable VM or isolated CI runner with pinned tool versions, no production credentials, no public target scope, and no shared Docker socket. Provision Git, Docker Engine/BuildKit/Compose, Go 1.26.12 (plus ability to test the upstream CI-selected stable Go 1.27.5), Python 3.12 and 3.14, Node 24, uv, PostgreSQL, Redis, Syft, Trivy and Grype. Record OS image digest, package versions, runner architecture, tool versions and advisory DB timestamps. Use separate worktrees/containers and databases per engine; keep egress denied except package registries and required upstream endpoints. Do not mount host secrets or the Docker socket into scan containers.
+
+ARTEX CI uses PostgreSQL-backed Go tests; its workflow defines `ARTEX_PG_DSN` and starts PostgreSQL. Strix tests use frozen uv lock and its TUI/viewer packaging checks. Docker image build and SBOM jobs must be separate from normal unit tests and run with explicit resource limits.
