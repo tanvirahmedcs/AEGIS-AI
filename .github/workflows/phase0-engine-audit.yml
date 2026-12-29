@@ -263,6 +263,33 @@ jobs:
           /tmp/strix-smoke/bin/strix --help >/dev/null
           /tmp/strix-smoke/bin/python -c "import google.auth.transport.requests, boto3"
 
+  strix-python-314:
+    name: Strix pytest (Python 3.14)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          enable-cache: true
+      - name: Sync locked Strix environment
+        working-directory: strix-src
+        run: uv sync --frozen --python 3.14
+      - name: Verify exact pin and run pytest
+        working-directory: strix-src
+        run: |
+          test "$(git rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+          uv run --frozen pytest -q
+
   strix-image-sbom:
     name: Strix original Docker image, SBOM and vulnerability scan
     runs-on: ubuntu-24.04
