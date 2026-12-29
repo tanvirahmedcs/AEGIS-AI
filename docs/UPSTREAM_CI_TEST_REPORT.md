@@ -112,3 +112,6 @@ The separate four-shard race test runs `go test -race` across server-a/server-b/
 The stable Go job is advisory and `continue-on-error: true`; it uses latest stable Go and runs `go build ./...`, `go vet ./...`, `go test -p 2 ./...`. It is not the pinned required check.
 
 No commands above were executed locally in this audit. Source inspection is not local reproduction.
+
+
+The AEGIS end-to-end acceptance suite remains a specification only: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md). No integration tests were executed.
