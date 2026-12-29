@@ -1,0 +1,64 @@
+name: Phase 0 ARTEX handler contract extraction
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/phase0/artex_contract_audit.go"
+      - ".github/workflows/phase0-artex-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-artex-contracts-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: Extract pinned ARTEX route and handler contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: aegis-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BaaRai/ARTEX
+          ref: 80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091
+          path: artex-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: artex-src/go.mod
+      - name: Run static contract extractor
+        run: |
+          set -euo pipefail
+          test "$(git -C artex-src rev-parse HEAD)" = "80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091"
+          mkdir -p artifacts
+          go run aegis-src/scripts/phase0/artex_contract_audit.go -root artex-src/server -out artifacts/artex-handler-contracts.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open("artifacts/artex-handler-contracts.json"))
+          routes=x["routes"]
+          print("registrations:",len(routes))
+          print("unique handlers:",x["unique_handler_count"])
+          print("mapped handlers:",x["handler_found_count"])
+          print("missing handlers:",sorted({r["handler"] for r in routes if not r["handler_found"]}))
+          print("handlers with request types:",sum(bool(r.get("request_types")) for r in routes))
+          print("handlers with response expressions:",sum(bool(r.get("response_expressions")) for r in routes))
+          print("async handlers:",sum(bool(r.get("async")) for r in routes))
+          print("streaming handlers:",sum(bool(r.get("streaming")) for r in routes))
+          PY
+      - name: Upload extracted handler contract inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artex-handler-contracts
+          path: artifacts/
+          if-no-files-found: warn
