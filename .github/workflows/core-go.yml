@@ -48,7 +48,7 @@ jobs:
           go mod verify
       - name: Verify formatting
         working-directory: core
-        run: test -z "$(gofmt -l $(git ls-files '*.go' | grep '^core/' | sed 's#^core/##'))"
+        run: test -z "$(find . -type f -name '*.go' -print0 | xargs -0 gofmt -l)"
       - name: Test with race detector
         working-directory: core
         run: go test -race ./...
