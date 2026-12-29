@@ -166,3 +166,8 @@ The initial Strix local job failures were caused by the AEGIS workflow's incorre
 - AEGIS adapter integration tests: specified, not implemented or executed.
 
 **Phase 0 remains open. Phase 1 remains unstarted.**
+
+
+## ARTEX Go verification completed
+
+The exact pinned ARTEX revision passed isolated Ubuntu 24.04 Go verification with Go 1.26.12 and PostgreSQL 16.16 in [run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945). Native build, three cross-builds, formatting, module checks, vet, SQL integration checks, hookvm tests and full all-package race tests all passed. Root-only permission/migration regression tests are still pending in the separate shard matrix. Strix local tests and image/SBOM verification remain pending.
