@@ -92,3 +92,8 @@ Phase 0 is complete only when the remaining tasks above are closed or explicitly
 ## Implementation milestone decision
 
 The next approved implementation milestone is **Phase 1 — AEGIS foundation**, but it is gated on Phase 0 sign-off. Safe independent preparation (design of versioned contracts and audit automation) can proceed; no engine replacement, execution adapter, or dashboard-first implementation is approved before the audit gate.
+
+
+## Deep-dive addendum
+
+See [Phase 0 deep-dive addendum](PHASE0_DEEP_DIVE_ADDENDUM.md) for newly inspected ARTEX authorization/config/tool-assembly facts, Strix CLI/settings/Docker/viewer facts, and explicit runtime-verification limits. This pass does not close any Phase 0 gate; no upstream build/test was run.
