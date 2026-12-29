@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"go/ast"
+	"go/format"
 	"go/parser"
 	"go/token"
 	"os"
@@ -155,7 +156,7 @@ func main() {
 					receiver, method := callName(n.Fun)
 					fileRel := entry.Files[len(entry.Files)-1]
 					line := fset.Position(n.Pos()).Line
-					if name, nameIndex, defaultIndex, usageIndex, ok := flagNameIndex(method); ok && len(n.Args) > nameIndex {
+					if name, nameIndex, defaultIndex, usageIndex, ok := flagNameIndex(method); ok && (receiver == "flag" || receiver == "fs" || strings.Contains(strings.ToLower(receiver), "flag")) && len(n.Args) > nameIndex {
 						entry.Flags = append(entry.Flags, FlagRecord{
 							Name: literal(fset, n.Args[nameIndex]), Kind: name,
 							Default: func() string { if defaultIndex >= 0 && len(n.Args) > defaultIndex { return literal(fset, n.Args[defaultIndex]) }; return "" }(),
@@ -170,7 +171,7 @@ func main() {
 						arg := ""; if len(n.Args)>0 { arg=literal(fset,n.Args[0]) }
 						appendCall(&entry.Environment, full, arg, fileRel, line)
 					case strings.HasSuffix(full, ".Command") || strings.HasSuffix(full, ".CommandContext"):
-						arg := ""; if len(n.Args)>0 { arg=literal(fset,n.Args[len(n.Args)-1]) }
+						arg := ""; index := 0; if strings.HasSuffix(full, ".CommandContext") { index = 1 }; if len(n.Args)>index { arg=literal(fset,n.Args[index]) }
 						appendCall(&entry.Executables, full, arg, fileRel, line)
 					case full == "os.Open" || full == "os.Create" || full == "os.OpenFile" || full == "os.ReadFile" || full == "os.WriteFile" || full == "os.MkdirAll" || full == "os.Remove" || full == "os.RemoveAll" || full == "os.Stat" || full == "ioutil.ReadFile" || full == "ioutil.WriteFile":
 						arg := ""; if len(n.Args)>0 { arg=literal(fset,n.Args[0]) }
@@ -180,7 +181,7 @@ func main() {
 						appendCall(&entry.NetworkOperations, full, arg, fileRel, line)
 					case full == "os.Exit" || full == "log.Fatal" || full == "log.Fatalf" || full == "log.Fatalln":
 						appendCall(&entry.ExitOperations, full, "", fileRel, line)
-					case method == "Parse":
+					case method == "Parse" && (receiver == "flag" || receiver == "fs" || strings.Contains(strings.ToLower(receiver), "flag")):
 						appendCall(&entry.FlagParseCalls, full, "", fileRel, line)
 					}
 				}
@@ -213,10 +214,16 @@ func main() {
 			fmt.Fprintln(file, "\\n### Flags\\n\\n| Name | Kind | Default | Usage | Source |\\n|---|---|---|---|---|")
 			for _, f := range e.Flags { fmt.Fprintf(file, "| %s | %s | %s | %s | %s:%d |\\n", f.Name, f.Kind, f.Default, strings.ReplaceAll(f.Usage,"|","\\\\|"), f.File, f.Line) }
 		}
-		for title, calls := range map[string][]CallRecord{"Environment reads":e.Environment,"Argument reads":e.Args,"External command calls":e.Executables,"File operations":e.FileOperations,"Network operations":e.NetworkOperations,"Exit calls":e.ExitOperations,"Flag parsing":e.FlagParseCalls,"Standard streams":e.StandardStreams} {
-			if len(calls)==0 { continue }
-			fmt.Fprintf(file, "\\n### %s\\n\\n", title)
-			for _, c := range calls { fmt.Fprintf(file, "- %s %s (%s:%d)\\n", c.Call, c.Argument, c.File, c.Line) }
+		sections := []struct { title string; calls []CallRecord }{
+			{"Environment reads", e.Environment}, {"Argument reads", e.Args},
+			{"External command calls", e.Executables}, {"File operations", e.FileOperations},
+			{"Network operations", e.NetworkOperations}, {"Exit calls", e.ExitOperations},
+			{"Flag parsing", e.FlagParseCalls}, {"Standard streams", e.StandardStreams},
+		}
+		for _, section := range sections {
+			if len(section.calls)==0 { continue }
+			fmt.Fprintf(file, "\\n### %s\\n\\n", section.title)
+			for _, c := range section.calls { fmt.Fprintf(file, "- %s %s (%s:%d)\\n", c.Call, c.Argument, c.File, c.Line) }
 		}
 	}
 }
