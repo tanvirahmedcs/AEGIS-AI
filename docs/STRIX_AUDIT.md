@@ -488,3 +488,16 @@ The pinned declarative command table was loaded directly from `strix/interface/c
 The default renderer summarizes credentials without secrets, but JSON mode emits complete credential metadata. AEGIS must redact secrets from logs, shared memory, evidence, telemetry and model context. Hosted billing/install URLs are validated and handed off to a human; payment top-up has explicit non-interactive confirmation.
 
 **Completeness limit:** this is a full extraction of the 139 declarative CLI request definitions, not the managed platform's full server-side OpenAPI contract. Success response schemas, per-endpoint error schemas, object-level authorization, tenant isolation, rate limits, database/external side effects and live API behavior remain unverified. Strix Cloud remains an optional external service, not the local Strix engine API.
+
+## Complete Strix Markdown skill inventory — 2026-12-29
+
+A pinned static extraction completed in [skill inventory run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509876672), with the full per-document JSON/Markdown artifact at [strix-skill-inventory](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509876672/artifacts/18138749153). Durable path-by-path inventory: [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md).
+
+- 78 built-in skill documents in 11 categories; all have frontmatter name and description.
+- 9 top-level operational packs, each with name/description/license/metadata.
+- 87 Markdown records total; 283 fenced code blocks; 20 distinct command tokens in code fences; 13 documents with candidate environment-variable names.
+- The lexical extractor identifies network/filesystem/process/credential/MCP/state-change language per file. These are broad review flags, not actual execution counts.
+
+**Confirmed stock-image gaps:** the Kubernetes skill references kubectl, but the pinned Dockerfile does not install it and the 932-row image package inventory contains no kubectl. The Nmap package is present (7.993+dfsg-1kali1), but the root version probe fails with `/usr/lib/nmap/nmap: Operation not permitted`. The Dockerfile applies setcap to `$(which nmap)`; the actual binary/capability path needs inspection. The Go version probe also used an invalid `-version` flag; govulncheck reports Go 1.27.5, but the exact Go CLI version probe must be corrected.
+
+This closes the Markdown inventory, not per-skill runtime parity. Each skill still needs tool-registry, dependency, credential, network, filesystem, side-effect, sandbox and approval mapping. Do not claim Kubernetes or Nmap skill parity in the stock sandbox until these gaps are resolved.
