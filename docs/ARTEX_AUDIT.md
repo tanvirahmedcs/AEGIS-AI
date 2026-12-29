@@ -293,3 +293,15 @@ Residual floating dependencies: apt/apk packages resolved at build time, and a s
 ## ARTEX four-shard and privileged regression verification
 
 The exact upstream-equivalent race matrix passed all four shards in [AEGIS parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132): `server-a`, `server-b`, `traffic-db`, `other`. The server test partition script verified both disjointness and complete coverage. The root-only regression suite also passed, including run-directory permissions, archive/restore ownership, key-directory lockdown, symlink/hardlink race handling, isolation self-test and JEPA directory ownership. This closes the ARTEX Go verification gate for the pinned source revision in the isolated runner.
+
+
+## ARTEX source SBOM and Trivy source scan
+
+[Parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) generated ARTEX source SBOMs at the exact pin. Artifact: [artex-source-sboms](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18139000205), SHA-256 `5555f112a21eec53bfc04c228f7a7c511f748b1253f0d80184827fb5939899d7`.
+
+- Syft 1.20.0 CycloneDX: 796 components, 786 package PURLs (593 npm, 170 Go, 23 GitHub); 589 package components have license metadata, 197 do not.
+- Trivy 0.76.1 source scan: zero dependency vulnerability findings in this source scan; 10 Dockerfile misconfiguration findings (3 High, 7 Low).
+- High misconfiguration: `DS-0002 Image user should not be root` in main `Dockerfile`, `Dockerfile.runner` and `egress-guard/Dockerfile`.
+- Low misconfiguration: missing HEALTHCHECK in main, runner, worker, egress-proxy, JEPA, MCP/REA and egress-guard Dockerfiles.
+
+This is source-level scanning only. It is not a complete image SBOM, license clearance or proof of no vulnerabilities. The separate ARTEX govulncheck exact-pin upstream CI also reported no vulnerabilities. ARTEX service image builds/scans are still running in the same parallel workflow; their results will be recorded separately.
