@@ -1,0 +1,108 @@
+# Strix Container and Dependency Scan Report
+
+**Scan date:** 2026-12-29  
+**Engine source:** `usestrix/strix@1435efc26a73d0fcf7f8f2e572c610980716d71d`  
+**Workflow:** [Parallel exact-pin run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132)  
+**Artifact:** [strix-image-supply-chain](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/artifacts/18136729116)  
+**Artifact ZIP SHA-256:** `4ef185f5038a861199de4c8d257b05b1939822031602495252fcad5c0ae0b88a`
+
+## Image build result
+
+<badge>Build passed</badge>
+
+- Original `containers/Dockerfile` built successfully without modifying upstream source.
+- Image tag: `strix-audit:1435efc`.
+- Local image ID: `sha256:fece4220a825faa666233461122b9925c5941f71ba4d86fa90ea9745e7e14f80`.
+- OS: Kali GNU/Linux Rolling, release `2026.4`.
+- Architecture: `linux/amd64`.
+- Image size reported by Docker inspect: 4,068,868,538 bytes.
+- Created: `2026-12-29T10:50:36Z`.
+- This is a local runner image ID, not a registry digest.
+
+## Resolved image package inventory
+
+Syft 1.20.0 image SBOM timestamp: `2026-12-29T10:52:52Z`.
+
+| Package ecosystem | Package entries |
+|---|---:|
+| npm | 1,799 |
+| Go modules/binaries | 1,636 |
+| Cargo/Rust | 1,064 |
+| Debian/Kali packages | 932 |
+| PyPI | 266 |
+| **Total package entries with PURLs** | **5,697** |
+
+There are 4,434 distinct PURLs. The CycloneDX SBOM also contains 71,055 file components and one OS component.
+
+License metadata was present on 2,062 of the 5,697 package components; 3,635 had no extracted license metadata. Most common extracted identifiers were MIT (1,630), ISC (147), BSD-3-Clause (75), Apache-2.0 (56), BSD-2-Clause (28) and BlueOak-1.0.0 (24). These counts are package-component license records, not a complete legal clearance. Several packages contain full-text or non-normalized license expressions.
+
+### Runtime version probes captured
+
+- Go: `go1.27.5 linux/amd64`
+- Python: `3.14.11`
+- Node.js: `v24.24.0`
+- npm: `12.2.3`
+- uv: `0.14.0`
+- Nuclei: `v3.11.1`
+- Subfinder: `v2.17.0`
+- Naabu: `v2.7.0`
+- ffuf: `2.3.0`
+- Gitleaks: `8.30.1`
+- Trivy: `0.76.1`
+- Opengrep: `1.31.0`
+- Caido CLI: `0.56.0`
+- agent-browser: `0.26.0`
+
+The `nmap --version` probe as the image's default `pentester` user failed with `/usr/lib/nmap/nmap: Operation not permitted`. This is an observed runtime limitation and must not be hidden. A root-user nmap probe and corrected dpkg package listing have been added to the next audit run.
+
+The first package-inventory command had a shell-escaping defect in the dpkg-query format string, so the text file contains blank package fields. The Syft image SBOM is the authoritative package inventory for this run. Do not use the defective dpkg text output as a package list.
+
+## Trivy vulnerability results
+
+Scanner: Trivy 0.76.1. The scanner downloaded the vulnerability DB (`mirror.gcr.io/aquasec/trivy-db:2`, 149.44 MiB) at approximately `2026-12-29T10:52:59Z`, and the checks bundle at approximately `10:53:37Z`. Trivy warned that 0.77.0 was available. Findings below are therefore tied to this scanner/database snapshot, not a timeless statement.
+
+### Built image
+
+| Severity | Findings |
+|---|---:|
+| Critical | 0 |
+| High | 110 |
+| Medium | 103 |
+| Low | 13 |
+| Unknown | 7 |
+| **Total** | **233** |
+
+The 233 findings represent 108 unique vulnerability IDs across 29 package names; repeated findings can arise from multiple versions/binaries in the image. Notable affected components include `golang.org/x/crypto`, `golang.org/x/net`, `golang.org/x/sys`, `cryptography`, `setuptools`, `minimatch`, `lodash`, `domutils`, `pyo3`, `rustls`, `quinn-proto`, `mcp`, `filelock` and `github.com/jackc/pgx/v5`. Several records include fixed versions; remediation requires confirming which binary/package copy is reachable and updating the owning lockfile/tool.
+
+### Source tree and lockfiles
+
+| Severity | Findings |
+|---|---:|
+| Critical | 7 |
+| High | 62 |
+| Medium | 54 |
+| Low | 27 |
+| **Total** | **150** |
+
+The source scan reported 150 unique vulnerability IDs across 12 package names. The seven Critical findings were:
+- `CVE-2026-63374` — AnyIO 4.14.1; fixed in 4.14.2.
+- `CVE-2026-112393`, `CVE-2026-112398`, `CVE-2026-112403`, `CVE-2026-112900`, `CVE-2026-96639` — Pillow 12.3.0; fixed in 13.0.0.
+- `CVE-2026-102268` — PyJWT 2.13.0; fixed in 2.14.0.
+
+These source findings are derived from repository lockfiles and do not imply the exact affected versions are present in the built sandbox image. For example, the image SBOM identified newer AnyIO/PyJWT versions and did not identify Pillow. The application Python dependency graph still requires its own installed-environment SBOM and separate remediation triage.
+
+### Misconfiguration results
+
+- Built image scan: 14 findings (4 High, 4 Medium, 6 Low). Targets include embedded Dockerfiles under `home/pentester/tools/jwt_tool` and Go toolchain source directories; they are not all findings against the top-level Strix runtime image configuration.
+- Source scan: 7 findings (2 High, 3 Medium, 2 Low). The top-level `containers/Dockerfile` findings include Kali rolling/latest base references, missing `--no-install-recommends` on two apt installs, `RUN cd` patterns, mixed curl/wget usage and no HEALTHCHECK. These are actionable Dockerfile hardening findings.
+
+## Supply-chain limitations
+
+1. The source Syft SBOM detected npm, Go and GitHub components but did not capture the Python `uv.lock` dependency graph (174 PURL components total). Trivy did scan `uv.lock`; a separate SBOM of the installed Strix Python environment is still required.
+2. The image SBOM includes 5,697 package entries but 3,635 lack license metadata. Normalize license expressions and review the high-risk/unknown licenses before redistribution.
+3. Kali rolling and apt package versions are floating inputs. The image's resolved OS/package versions are a snapshot of this build only.
+4. Some Go/npm tools are installed using `@latest` in the Dockerfile; JWT tooling is cloned without an immutable commit pin; Nuclei templates are updated during image build. These remain upstream reproducibility gaps.
+5. The nmap execution permission failure and dpkg inventory formatting defect require a corrected repeat run.
+6. Trivy findings need package reachability, exploitability and remediation review. A zero Critical image count does not negate the 110 High findings or seven Critical source-lock findings.
+
+**Conclusion:** Strix's original sandbox image builds, and actual image/source SBOMs plus Trivy reports have been generated and inspected. The image is not yet security-cleared for production; the scan exposes material High/Medium findings and seven Critical source dependency findings. The Python lockfile SBOM, complete license review and corrected external-binary probes remain outstanding.
