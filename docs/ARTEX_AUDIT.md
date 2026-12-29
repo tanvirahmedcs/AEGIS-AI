@@ -316,3 +316,55 @@ It found 342 permission-wrapped API registrations, 337 unique `Server` handler m
 The earlier 343 count included the root SPA fallback `/`; the 342 API count comprises 328 `server/server.go` registrations and 14 helper registrations. The outer `/api/` mux mount is infrastructure, not an API endpoint.
 
 This is a useful machine-generated source map, not a completed semantic contract audit. The extractor does not prove transitive DB effects, all DTO fields, all response/status branches, object-level authorization, async worker semantics or cancellation. Handler-by-handler review remains a material Phase 0 gap.
+
+## Exact-pin verification and route-contract extraction — 2026-12-29
+
+This section supersedes earlier statements in this document that ARTEX Go verification and source SBOM generation had not yet run.
+
+### Native Go verification
+
+At the exact pin `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`, the isolated AEGIS GitHub-hosted Ubuntu 24.04 runner reproduced the pinned Go 1.26.12 checks with PostgreSQL 16.16: formatting, module tidy/verify, native build, Darwin arm64/amd64 and Windows amd64 cross-builds, vet, SQL index setup/apply/rollback/idempotence/invalid-definition checks, hookvm tests and the full all-package race suite. The four-shard race matrix also passed (server-a, server-b, traffic-db, other), including server test partition coverage/disjointness and root-only permission/migration regressions. Evidence: [Go verification](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945) and [four-shard run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504058892).
+
+### AST-derived API inventory
+
+The corrected static extractor completed at the pinned ARTEX source. Latest successful run: [contract extraction #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322); [artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322/artifacts/18139940006).
+
+| Metric | Result |
+|---|---:|
+| Parsed route registrations | 342 |
+| Static pattern expressions | 335 |
+| Dynamic pattern expressions | 7 |
+| Unique handler names | 337 |
+| Unique handlers resolved to source | 337 |
+| Missing handler symbols among parsed registrations | 0 |
+| Routes with request-type hints | 56 |
+| Routes with explicit request-field extraction | 8 |
+| Request fields extracted | 81 |
+| Routes with query/path parameter reads | 146 |
+| Query/path parameter reads | 228 |
+| Routes with response-expression hints | 333 |
+| Response expressions | 1,332 |
+| Routes with status-expression hints | 332 |
+| Status expressions | 998 |
+| Routes with DB-like call hints | 193 |
+| DB-like call references | 385 |
+| Routes with file-I/O call hints | 29 |
+| File-I/O references | 83 |
+| Async markers | 2 |
+| Streaming markers after false-positive fix | 3 |
+
+Parsed permissions: 335 authenticated and 7 public. Parsed methods: GET 143, POST 118, DELETE 37, PUT 24 and PATCH 13.
+
+**Count reconciliation:** the older manual endpoint inventory reported 343 entries (328 in `server.go` and 15 helper-file entries). The AST extractor recognizes 342 registrations. The remaining one-entry difference is unresolved and must be reconciled before declaring route-count completeness. The seven dynamic expressions are retained as expressions, not falsely expanded into concrete paths.
+
+**Extractor limitations:** these are syntax-derived hints, not complete API contracts. Request-type hints do not prove all validation branches; response/status expressions are heuristic call-site captures, not normalized response schemas. DB-like/file-I/O references do not prove transaction boundaries, indirect side effects or external writes. The three streaming markers are candidates for manual confirmation, not proof of SSE framing/reconnect/cancellation semantics. Object ownership, tenant boundaries, scope enforcement and rate limits still require handler-by-handler review.
+
+### ARTEX source SBOM and source scan
+
+The exact-pin source SBOM was generated with Syft 1.20.0 and scanned with Trivy 0.76.1 in [parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892). It contains 796 CycloneDX components, 786 package PURLs (593 npm, 170 Go, 23 GitHub); 589 components have license metadata and 197 do not. Trivy reported zero dependency vulnerability findings in this source-tree scan and 10 Dockerfile misconfigurations (3 High root-user findings and 7 Low missing-HEALTHCHECK findings). This is not an image scan or proof of zero vulnerabilities.
+
+ARTEX main/runner/worker/egress-proxy image builds and image-level SBOM/scans are separate and remain pending in [parallel audit run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864).
+
+### Remaining ARTEX source-contract work
+
+Open items: reconcile the 343-vs-342 route count; complete handler DTO/validation/response/auth/object-ownership/DB/file/external-side-effect/SSE/cancellation mapping; exhaustively map tool schemas and role visibility, provider retry/failover fixtures, all CLI flags/env/stdin/stdout/exit codes, and migration compatibility. The extractor is a syntax index, not a full semantic contract.
