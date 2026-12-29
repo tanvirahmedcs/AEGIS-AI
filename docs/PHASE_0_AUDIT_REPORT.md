@@ -245,3 +245,8 @@ The audit now has substantial exact-pin runtime and supply-chain evidence. This 
 7. No adapters exist yet: engine registry, task mapping, finding/evidence normalization, shared planner, model routing, dashboard, RBAC/scope enforcement and integration acceptance tests remain future implementation work.
 
 **Phase 0 remains OPEN. Phase 1 has not started.** No AEGIS adapter or cross-engine integration test has been implemented or passed. Native-engine verification is not an integration/parity claim.
+
+
+## ARTEX container image supply-chain findings
+
+The exact pinned main, runner, worker and egress-proxy images all built. Syft image SBOMs and Trivy scans were generated. Across the four images: 7,890 findings, including 64 Critical and 1,521 High; main alone has 55 Critical and 1,230 High. Main and runner run as root. License metadata is missing for 1,612 of 3,090 package entries. These are material security blockers, not production clearance. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). The first dpkg text inventory was malformed; Syft SBOM is authoritative until the corrected package probe reruns.
