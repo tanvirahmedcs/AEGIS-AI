@@ -283,3 +283,6 @@ The 128 Strix `uv.lock` records include duplicate package names with distinct ve
 ## Reproducibility caveat
 
 The dependency versions above are manifest/lockfile-derived at the pinned source revisions. They are not proof that packages were installed in this session. No Docker image was built; the Strix configured image tag `ghcr.io/usestrix/strix-sandbox:1.4.2` is a tag only until resolved to an image digest. Dockerfile references to rolling distributions and `@latest` tools remain floating inputs. Full package licenses and CVE results require generated SBOMs and scanner output; only ARTEX govulncheck's exact-pin CI result is currently recorded.
+
+
+Runtime and integration verification gates are tracked in [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md) and [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md).
