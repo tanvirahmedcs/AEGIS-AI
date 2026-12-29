@@ -300,3 +300,51 @@ The pinned audit workflow now includes:
 - Container package inventory from `dpkg-query` plus version probes for installed external tools.
 
 These are workflow definitions, not completed scans. The first run failed before the Docker image was built due to an incorrect AEGIS Docker build context and did not produce SBOMs. The corrected workflow is queued; add resolved versions, license fields, vulnerability IDs/severities, database timestamps and artifact digests only after the jobs complete and their artifacts are inspected.
+
+
+## ARTEX container/build dependency provenance (pinned Dockerfiles)
+
+Pinned ARTEX `Dockerfile`, `Dockerfile.runner`, `Dockerfile.worker`, `Dockerfile.egress-proxy`, `Dockerfile.mcp-rea`, `Dockerfile.jepa`, `egress-guard/Dockerfile` and `docker-compose.yml` were inspected.
+
+### Base image digests and explicit tool versions
+
+| Component | Source declaration | Pin/provenance |
+|---|---|---|
+| ARTEX web build | `node:22-bookworm-slim` | SHA-256 digest pinned |
+| ARTEX Go build | `golang:1.26.12-bookworm` | SHA-256 digest pinned |
+| ARTEX tools stage | `debian:bookworm-slim` | SHA-256 digest pinned |
+| ARTEX Python runtime | `python:3.12-slim-bookworm` | SHA-256 digest pinned |
+| Postgres compose service | `postgres:16-alpine` | SHA-256 digest pinned |
+| Runner/worker/egress-proxy build | `golang:1.26.12-bookworm` | SHA-256 digest pinned |
+| Runner/worker/egress-proxy runtime | `debian:bookworm-slim` | SHA-256 digest pinned |
+| Worker Android platform tools | `37.0.3` | Explicit SHA-256 checksum |
+| Worker Frida | `17.23.2` | Version argument; asset checksum(s) pinned for Frida NAPI |
+| Worker Frida tools | `14.11.0` | Explicit version |
+| Nuclei | `v3.11.1` | Version + per-architecture SHA-256 |
+| ProjectDiscovery httpx | `v1.12.0` | Version + per-architecture SHA-256 |
+| Subfinder | `v2.17.0` | Version + per-architecture SHA-256 |
+| Katana | `v1.8.0` | Version + per-architecture SHA-256 |
+| ffuf | `v2.3.0` | Version + per-architecture SHA-256 |
+| Dalfox | `v3.2.4` | Version + per-architecture SHA-256 |
+| sqlmap | `1.9.9` | Explicit upstream commit `cceda39208b5aad478de2c3f731df4239d9881f6` |
+| Nuclei templates | `v10.5.1` | Explicit tag + commit `79fb682760ab3d5b0e22afbb44709353cbebf023` |
+| Node in ARTEX runtime | `22.23.4` | Version + per-architecture SHA-256 |
+| BBOT | `3.1.0` | Version + hashed requirements lock files |
+| Playwright MCP | `0.0.86` | Explicit package version |
+| Playwright CLI | `0.1.25` | Explicit package version |
+| Playwright | `1.65.1` | Explicit package version |
+| JADX headless MCP | `0.7.1` | Versioned GitHub release asset |
+| Java REA image | `eclipse-temurin:21-jdk-jammy` | SHA-256 digest pinned |
+| REA Node image | `node:24.22.1-bookworm-slim` | SHA-256 digest pinned |
+| JEPA Python image | `python:3.12-slim-bookworm` | SHA-256 digest pinned |
+| Egress guard | `alpine:3.25` | SHA-256 digest pinned |
+
+### Remaining mutable inputs in ARTEX containers
+
+- Debian Bookworm apt package indexes and package versions are resolved during build; `apt-get update && apt-get install` is not snapshot-pinned.
+- Some GitHub release downloads use versioned assets with SHA-256, while others (e.g. JADX headless) are versioned but not shown with a checked-in checksum.
+- The main image includes separate Python system packages/requirements lock files; their hashes pin Python artifacts but the underlying Debian packages still follow apt repositories.
+- `egress-guard` pins Alpine base digest but `apk add` packages resolve from the repository at build time.
+- Docker Compose local image tags such as `artex:local`, `artex-runner:local`, `artex-worker:local` are build outputs, not registry digest pins.
+
+The ARTEX Dockerfiles are more strongly pinned than the Strix Kali-rolling image for base layers and many security tools. However, resolved apt/apk package versions, final image digests, full SBOMs and scanner advisories still require actual image builds and scans. The pinned Go/source CI result does not establish these image-level facts.
