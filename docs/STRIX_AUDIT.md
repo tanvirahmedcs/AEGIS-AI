@@ -369,3 +369,20 @@ The first AEGIS isolated run on CPython 3.14.10 reported 3,076 passed, 1 failed,
 ### Python 3.14 rerun result
 
 The same pinned Strix revision on the same CPython 3.14.10 was rerun in [parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132), job `162433128442`: **3,077 passed, 3 xfailed, 121 warnings in 325.46 seconds**. The first one-test process-reap failure did not reproduce. Treat it as an intermittent test result in this audit environment, retain the failed-run evidence, and do not mask it.
+
+
+## Actual Strix image build, SBOM and vulnerability scan
+
+See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md) for full scan evidence and [artifact ZIP](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/artifacts/18136729116).
+
+- Exact pinned Docker image build: **passed**.
+- Resolved OS: Kali Rolling 2026.4, linux/amd64; image ID `sha256:fece4220a825faa666233461122b9925c5941f71ba4d86fa90ea9745e7e14f80`.
+- Syft 1.20.0 image SBOM: **generated**; 5,697 package PURL entries (1,799 npm, 1,636 Go, 1,064 Cargo, 932 Debian, 266 PyPI); 4,434 unique PURLs.
+- Extracted license metadata: 2,062/5,697 package components; 3,635 missing/unknown in SBOM. Legal inventory remains partial.
+- Trivy 0.76.1 image scan: **233 findings**, 0 Critical, 110 High, 103 Medium, 13 Low, 7 Unknown; 108 unique IDs, 29 package names.
+- Trivy source/lockfile scan: **150 findings**, including 7 Critical, 62 High, 54 Medium and 27 Low. Critical source-lock findings include AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0; the exact IDs/fixes are in the scan report. These are source dependency findings and are not all present in the built sandbox image.
+- Image scan returned 14 misconfiguration findings; source Dockerfile scan returned 7. Some image-scan targets are embedded Dockerfiles in bundled tools rather than the top-level Strix image configuration.
+- The first text dpkg package inventory command had a shell-escaping defect; Syft SBOM is the authoritative package inventory for this run. The nmap version probe as `pentester` returned `Operation not permitted`. Both are being rechecked in the corrected audit workflow.
+- The source-directory Syft SBOM did not capture the Python `uv.lock` graph (it found npm/Go/GitHub package refs only). A separate locked Python virtual-environment SBOM/Trivy job is now committed; it has not yet completed.
+
+**Security assessment:** the image build is reproducible at this source pin but the image is not production-cleared. High findings require remediation/triage; source lockfile Critical findings require priority review. The scanner DB snapshot and tool version are recorded in the report.
