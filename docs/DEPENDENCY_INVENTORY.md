@@ -353,3 +353,16 @@ The ARTEX Dockerfiles are more strongly pinned than the Strix Kali-rolling image
 ### ARTEX image-level verification workflow
 
 A parallel audit workflow now attempts the exact pinned ARTEX main, runner, worker and egress-proxy Dockerfiles. For each successful build it records image inspect metadata, installed Debian package versions, a Syft CycloneDX image SBOM and a Trivy 0.76.1 vulnerability/misconfiguration report. Build failures are retained as per-image logs and do not prevent the other image builds from being attempted. This workflow definition is committed; results remain pending until artifacts are fetched and inspected.
+
+
+## Strix actual image SBOM and advisory results (2026-12-29)
+
+The original Strix image built successfully at the pinned source SHA. Docker image ID: `sha256:fece4220a825faa666233461122b9925c5941f71ba4d86fa90ea9745e7e14f80`; Kali Rolling 2026.4; linux/amd64; 4,068,868,538 bytes.
+
+Syft 1.20.0 generated an image CycloneDX SBOM with 5,697 package PURL entries: 1,799 npm, 1,636 Go, 1,064 Cargo, 932 Debian/Kali and 266 PyPI. There were 4,434 unique PURLs. License metadata was present for 2,062 entries and absent for 3,635; extracted identifiers were predominantly MIT, ISC, BSD-3-Clause, Apache-2.0, BSD-2-Clause and BlueOak-1.0.0. This is incomplete license coverage, not legal approval.
+
+Trivy 0.76.1 scanned the image with its vulnerability DB downloaded at approximately 2026-12-29 10:52:59Z. Image findings: 233 total (0 Critical, 110 High, 103 Medium, 13 Low, 7 Unknown), 108 unique vulnerability IDs across 29 package names. Source/lockfile findings: 150 total (7 Critical, 62 High, 54 Medium, 27 Low). Critical source packages were AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0. These source-lock findings are not assumed to exist in the image; a locked Python environment SBOM/scan is being generated separately.
+
+Full evidence and misconfiguration target context: [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md). Artifact ZIP: [Strix image supply-chain evidence](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/artifacts/18136729116).
+
+Caveats: first dpkg-query text output was malformed due shell interpolation, and the default-user nmap probe failed with `Operation not permitted`. The Syft SBOM provides the resolved package graph for this build; corrected package/version probes are included in a subsequent run. The image is not production-cleared.
