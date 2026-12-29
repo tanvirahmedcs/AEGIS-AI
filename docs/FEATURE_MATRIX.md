@@ -160,3 +160,28 @@ Do not mark a capability “verified” solely because its source is mapped or b
 
 
 Integration test specification: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md). No acceptance test is yet integration-tested.
+
+
+## Expanded source inventory and local execution evidence (Phase 0 push)
+
+### Source-inspected capabilities
+
+| Capability | Original source locations | Dependencies / integration approach | Verification status | Required tests / limitations |
+|---|---|---|---|---|
+| ARTEX API routing/auth | `server/server.go`, `server/routes.go`, route handler families under `server/*_api.go` | Native HTTP service; adapter must preserve permission wrapper, handler DTOs, object ownership and streaming semantics. | Source inspected | 343 registrations catalogued; only representative handler bodies/contracts have been manually inspected. All handler schemas/side effects remain incomplete. |
+| ARTEX agent roles | `agent/planner.go`, `agent/worker.go`, `agent/mainagent.go`, `agent/toolcatalog.go`, `agent/assembly.go` | Keep native Go agent runtime; register/dispatch through service adapter; preserve per-role tool subsets. | Source inspected | Exact per-tool schema and dynamic deferred-tool lifecycle remain incomplete. |
+| ARTEX LLM providers | `agent/provider.go`, `llmpool/*`, `server/llmpool.go` | Preserve Anthropic, OpenAI chat/responses, Ollama, Bedrock gateway, profiles and ordered health-aware failover. | Source inspected | Provider contract and retry semantics need fixture tests against local mock endpoints. |
+| ARTEX CLI/worker binaries | `cmd/*/main.go`, `sandbox/*`, `landlock/*`, `egress/*` | Keep native executables and their environment/protocol contracts. | Source inspected | 13 entrypoints inventoried; OS-specific runtime tests and all env interactions incomplete. |
+| ARTEX Go build/static/SQL checks | Pinned `.github/workflows/ci.yml`, `go.mod`, `scripts/sql/*` | Ubuntu 24.04 + Go 1.26.12 + PostgreSQL 16 in ephemeral isolated runner. | Locally reproduced — passed | Exact checks completed in AEGIS run #1; full race suite still running at the last poll. |
+| Strix skill library | `strix/skills/*`, `skills/*/SKILL.md` | Preserve all 78 built-in and 9 top-level procedural packs; run only with matching native binaries, sandbox and tool context. | Source inspected | Every skill Markdown file reviewed; not every optional command has been installed/executed. |
+| Strix cloud CLI | `strix/interface/cloud/spec.py`, `runner.py`, `platform_cli.py` | Managed-cloud command adapter separate from local scan runtime; 139 declarative operations/23 groups. | Source inspected | Full per-operation HTTP field/error contract still needs a machine-readable extraction and cloud account integration test. |
+| Strix config | `strix/config/settings.py`, `loader.py`, `tools/mcp/config.py` | Preserve env > saved JSON > defaults; main, dedupe, approval, context, runtime, web/MCP settings. | Source inspected | Full validation and precedence tests not yet run in AEGIS workflow. |
+| Strix TUI/viewer | `strix/interface/tui/backend/*`, `strix/interface/viewer/*`, `strix/interface/tui/live_view.py` | Preserve protocol v3, correlated commands, revisioned collections, viewer capability sessions and route auth. | Source inspected | Event/route schemas and complete state transitions remain partially mapped. |
+| Strix browser/proxy | `strix/tools/proxy/*`, `strix/runtime/caido_*`, `strix/runtime/session_manager.py`, browser skill | Keep native agent-browser/Chromium and Caido run-scoped proxy session. | Source inspected | Live browser/proxy operation still requires isolated fixture runtime test. |
+
+### Local run status at latest report update
+
+- ARTEX Go formatting/module/build/cross-build/vet/SQL/hookvm checks: **Locally reproduced — passed** in [run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945).
+- ARTEX full Go race suite: **Not verified until job completes**; still in progress at last poll.
+- First Strix local CI and image attempts: failed due errors in AEGIS audit workflow setup (wrong working directory and wrong Docker build context), not upstream failures. Corrected workflow is queued in [run #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52503278670).
+- No Strix image, SBOM, Trivy report or AEGIS integration test is yet claimed complete.
