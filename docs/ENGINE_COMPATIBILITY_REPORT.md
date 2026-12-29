@@ -139,3 +139,8 @@ ARTEX Go build, formatting, module integrity, cross-build, vet, SQL integration 
 ### Strix image and supply-chain verification
 
 Strix pinned image build is now **Locally reproduced — passed**. Image SBOM and Trivy reports are generated. The image scan has 0 Critical but 110 High findings; the source/lockfile scan has 7 Critical and 62 High findings. This does not establish production readiness. Python environment SBOM and corrected package inventory/nmap probe remain pending. AEGIS engine integration remains untested.
+
+
+### Completed native-engine verification
+
+At the exact pinned commits, ARTEX's Go build/static/SQL checks, full race suite, four shard matrix and root-only permission regressions are now **Locally reproduced — passed**. Strix Python 3.12/3.14 tests, lint, TUI, viewer, wheel and original sandbox image build are also **Locally reproduced — passed**. Strix image/source SBOM and Trivy scans are generated. These are native engine verification results only; **Integration tested** remains false for both engines because AEGIS adapters and end-to-end cross-engine tests have not been implemented.
