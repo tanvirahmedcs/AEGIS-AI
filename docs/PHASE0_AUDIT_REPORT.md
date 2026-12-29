@@ -97,3 +97,41 @@ The next approved implementation milestone is **Phase 1 — AEGIS foundation**, 
 ## Deep-dive addendum
 
 See [Phase 0 deep-dive addendum](PHASE0_DEEP_DIVE_ADDENDUM.md) for newly inspected ARTEX authorization/config/tool-assembly facts, Strix CLI/settings/Docker/viewer facts, and explicit runtime-verification limits. This pass does not close any Phase 0 gate; no upstream build/test was run.
+
+
+## Latest audit increment — compatibility and execution feasibility
+
+### Pinned upstream revisions
+
+- ARTEX: `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091` ([commit](https://github.com/BaaRai/ARTEX/commit/80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091)).
+- Strix: `1435efc26a73d0fcf7f8f2e572c610716d71d` ([commit](https://github.com/usestrix/strix/commit/1435efc26a73d0fcf7f8f2e572c610716d71d)).
+
+Both commit objects were retrieved from GitHub and the returned commit SHA matched the requested pin.
+
+### Compatibility assessment
+
+Added [ENGINE_COMPATIBILITY_REPORT.md](ENGINE_COMPATIBILITY_REPORT.md), classifying original capabilities and defining independent operation. The assessment is provisional. It deliberately avoids treating source presence as successful integration.
+
+### Runtime and SBOM execution feasibility check
+
+A local execution-environment probe returned:
+- Docker: unavailable; Podman: unavailable.
+- Git: available, but outbound DNS/network access unavailable. An attempted clone of Strix failed with `Could not resolve host: github.com`.
+- Go: 1.23.2, below ARTEX's declared Go 1.26.12 requirement.
+- Python: 3.13.5; Strix upstream CI tests Python 3.12 and 3.14.
+- Node: 22.16.0; Strix viewer CI uses Node 24.
+- uv: 0.10.0.
+- SBOM/security scanners `syft`, `trivy`, `grype`: unavailable.
+
+Consequences:
+- Neither upstream repository could be checked out at its exact pinned revision in this execution environment.
+- ARTEX build/test was not attempted because the installed Go toolchain is incompatible with its declared go directive.
+- Strix Python/TUI/viewer suites and Docker image build were not run: source checkout/dependency retrieval is blocked; Docker/Podman are absent; local Node is not the CI version.
+- No SBOM was generated. No resolved image package versions or vulnerability scan results are claimed.
+- License/advisory inventory is not complete. The upstream repository license declarations are documented separately, but transitive dependency licenses and CVEs require lockfile/package/image scanning at the pinned revisions.
+
+**Actual command result:** `git clone --filter=blob:none --no-checkout https://github.com/usestrix/strix.git /tmp/strix-audit` failed with `fatal: unable to access 'https://github.com/usestrix/strix.git/': Could not resolve host: github.com`. The chained checkout therefore did not execute. No test suite ran; no tests passed, failed or were skipped by a test runner. Runtime verification is blocked, not green.
+
+### Updated Phase 0 assessment
+
+Phase 0 remains **IN PROGRESS**. The compatibility report is committed, but handler-level contracts, complete inventories, dependency/advisory/SBOM outputs and exact-pinned runtime tests remain open. Runtime execution requires a network-enabled isolated runner with Docker/BuildKit, Go 1.26.12, Python 3.12 and 3.14, Node 24, uv, and SBOM/vulnerability tooling (or equivalent reproducible CI runners). The audit must resume there before sign-off.
