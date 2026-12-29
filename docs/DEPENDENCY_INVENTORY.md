@@ -380,3 +380,34 @@ The installed environment confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0 
 Syft 1.20.0 source SBOM at the exact ARTEX pin contains 786 package PURLs (593 npm, 170 Go, 23 GitHub) and 796 total components. License metadata is present on 589 package components and missing on 197. Trivy 0.76.1 source scan reported zero dependency vulnerabilities and 10 Dockerfile misconfigurations (3 High, 7 Low): High root-user findings in main, runner and egress-guard Dockerfiles; Low missing-HEALTHCHECK findings across seven images.
 
 Artifact: [ARTEX source SBOMs and scan](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18139000205), SHA-256 `5555f112a21eec53bfc04c228f7a7c511f748b1253f0d80184827fb5939899d7`. This does not replace container-image SBOMs, which are being built/scanned separately.
+
+## Generated SBOM and advisory evidence — 2026-12-29
+
+These results are from exact-pin AEGIS audit workflows and inspected artifacts. They supersede earlier statements that no SBOMs or image scans had been generated.
+
+### ARTEX source
+
+- Syft 1.20.0 CycloneDX: 796 components, 786 package PURLs (593 npm, 170 Go, 23 GitHub).
+- License metadata: 589/786 package components; 197 have no extracted license metadata.
+- Trivy 0.76.1 source scan: zero dependency vulnerability findings reported; 10 Dockerfile misconfigurations (3 High root-user findings, 7 Low missing-HEALTHCHECK findings).
+- Artifact: [ARTEX source SBOMs](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18139000205).
+
+This does not establish a clean ARTEX image or complete advisory coverage. ARTEX main, runner, worker and egress-proxy image build/scan remains separate and pending in [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864).
+
+### Strix image
+
+- Original pinned image built: Kali Rolling 2026.4, linux/amd64; local ID `sha256:fece4220a825faa666233461122b9925c5941f71ba4d86fa90ea9745e7e14f80`; size 4,068,868,538 bytes.
+- Syft image CycloneDX: 5,697 package PURLs; 4,434 unique PURLs; 2,062 package components with license metadata and 3,635 without.
+- Trivy 0.76.1 image findings: 233 total (0 Critical, 110 High, 103 Medium, 13 Low, 7 Unknown), 108 unique vulnerability IDs across 29 package names.
+- Artifact: [strix-image-supply-chain](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/artifacts/18136729116).
+
+### Strix source and locked Python environment
+
+- Trivy source/lockfile scan: 150 findings (7 Critical, 62 High, 54 Medium, 27 Low), 150 unique vulnerability IDs.
+- Seven Critical findings affect AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0; fixed versions are AnyIO 4.14.2, Pillow 13.0.0 and PyJWT 2.14.0. CVE IDs and dependency paths are in [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
+- Separate CPython 3.12.16 installed-environment SBOM: 138 package PURLs, 120 with license metadata, 18 without; `uv pip list` reported 118 installed package records. Artifact: [Strix Python SBOM](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682).
+- Trivy's mounted-venv directory scan returned no findings despite vulnerable versions being installed. This is a scanner coverage gap; do not report the environment as clean.
+
+### License and scanner caveats
+
+SBOM license fields are extraction results, not legal conclusions. 197 ARTEX source components and 3,635 Strix image components lack extracted license metadata. Trivy results are tied to version 0.76.1 and its downloaded database snapshot from 2026-12-29. Findings can duplicate across multiple versions or embedded binaries; prioritize package reachability, runtime use and fixed-version availability. No scan proves absence of all vulnerabilities.
