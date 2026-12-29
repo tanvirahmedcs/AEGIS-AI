@@ -283,7 +283,9 @@ func main() {
 		"handler_found_count": foundHandlers(routes),
 		"routes": routes,
 	}); err != nil { panic(err) }
-	fmt.Printf("wrote %d route registrations; %d unique handlers; %d handlers mapped to source\n", len(routes), uniqueHandlers(routes), foundHandlers(routes))
+	mdPath := strings.TrimSuffix(*outPath, filepath.Ext(*outPath)) + ".md"
+	if err := writeMarkdown(mdPath, routes); err != nil { panic(err) }
+	fmt.Printf("wrote %d route registrations; %d unique handlers; %d handlers mapped to source; markdown: %s\n", len(routes), uniqueHandlers(routes), foundHandlers(routes), mdPath)
 }
 
 func uniqueHandlers(routes []Route) int {
@@ -295,4 +297,45 @@ func foundHandlers(routes []Route) int {
 	m := map[string]bool{}
 	for _, r := range routes { if r.HandlerFound { m[r.Handler] = true } }
 	return len(m)
+}
+
+
+func markdownCell(value string) string {
+	value = strings.ReplaceAll(value, "|", "\\|")
+	value = strings.ReplaceAll(value, "\n", " ")
+	return value
+}
+
+func joinFields(fields []Field) string {
+	values := make([]string, 0, len(fields))
+	for _, field := range fields {
+		values = append(values, field.Name+":"+field.Type+" (json:"+field.JSON+")")
+	}
+	return strings.Join(values, "; ")
+}
+
+func writeMarkdown(path string, routes []Route) error {
+	file, err := os.Create(path)
+	if err != nil { return err }
+	defer file.Close()
+	fmt.Fprintln(file, "# ARTEX API route and handler static index")
+	fmt.Fprintln(file)
+	fmt.Fprintln(file, "This table is generated from Go AST at the pinned source revision. It is a source-navigation and syntax index, not a complete semantic API contract.")
+	fmt.Fprintln(file)
+	fmt.Fprintf(file, "Parsed route registrations: %d; unique handler symbols: %d; handlers mapped to source: %d.\n\n", len(routes), uniqueHandlers(routes), foundHandlers(routes))
+	fmt.Fprintln(file, "| Pattern expression | Static | Permission expression | Handler | Registration source | Handler source | Request types | Request fields | Query/path reads | Status expressions | Response expressions | DB-like calls | File I/O calls | Async | Streaming candidate |")
+	fmt.Fprintln(file, "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	for _, route := range routes {
+		handlerSource := ""
+		if route.HandlerFile != "" { handlerSource = fmt.Sprintf("%s:%d", route.HandlerFile, route.HandlerLine) }
+		registrationSource := fmt.Sprintf("%s:%d", route.RegistrationFile, route.RegistrationLine)
+		fmt.Fprintf(file, "| %s | %t | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %t | %t |\n",
+			markdownCell(route.Pattern), route.PatternStatic, markdownCell(route.Permission),
+			markdownCell(route.Handler), markdownCell(registrationSource), markdownCell(handlerSource),
+			markdownCell(strings.Join(route.RequestTypes, "; ")), markdownCell(joinFields(route.RequestFields)),
+			markdownCell(strings.Join(route.QueryAndPathParams, "; ")), markdownCell(strings.Join(route.StatusExpressions, "; ")),
+			markdownCell(strings.Join(route.ResponseExpressions, "; ")), markdownCell(strings.Join(route.DBLikeCalls, "; ")),
+			markdownCell(strings.Join(route.FileIOCalls, "; ")), route.Async, route.Streaming)
+	}
+	return nil
 }
