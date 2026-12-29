@@ -195,3 +195,30 @@ Self-hosted OSS execution requires Docker and a supported LLM configuration. Hos
 - Extract provider/model compatibility and environment variable matrix.
 - Inspect viewer routes/events/auth and TUI protocol messages.
 - Run upstream pytest, image build and end-to-end tests in isolated CI; no runtime tests were run during this static pass.
+
+
+## Exact Strix built-in skill inventory (tree-derived)
+
+The following Markdown files exist under `strix/skills/` in the pinned snapshot. This is a path inventory; each document still needs individual content/dependency/configuration review before it can be considered audited.
+
+- **analysis:** `counterevidence`, `fix_verification`, `severity_calibration`, `source_aware_discovery`
+- **cloud:** `aws`, `azure`, `gcp`, `kubernetes`
+- **coordination:** `root_agent`, `source_aware_whitebox`
+- **custom:** `api_spec_testing`, `dependency_cve_scanning`, `npx_confusion`, `source_aware_sast`
+- **frameworks:** `django`, `fastapi`, `nestjs`, `nextjs`, `springboot`
+- **protocols:** `graphql`, `oauth`
+- **reconnaissance:** `asset_discovery`, `infrastructure_lifecycle`, `internal_network`
+- **scan_modes:** `deep`, `diff`, `quick`, `standard`
+- **technologies:** `active_directory`, `auth0`, `electron_desktop_apps`, `firebase`, `grafana_prometheus`, `llm_applications`, `supabase`
+- **tooling:** `agent_browser`, `ffuf`, `httpx`, `hurl`, `hypothesis`, `katana`, `naabu`, `nmap`, `nuclei`, `opengrep`, `python`, `sqlmap`, `subfinder`
+- **vulnerabilities:** `agentic_system_security`, `argument_injection`, `authentication_jwt`, `broken_function_level_authorization`, `browser_security`, `business_logic`, `csrf`, `header_injection`, `http_request_smuggling`, `idor`, `information_disclosure`, `insecure_deserialization`, `insecure_file_uploads`, `llm_prompt_injection`, `mass_assignment`, `nosql_injection`, `open_redirect`, `path_traversal_lfi_rfi`, `prototype_pollution`, `query_language_injection`, `race_conditions`, `rce`, `semantic_confusion`, `sql_injection`, `ssrf`, `ssti`, `subdomain_takeover`, `weak_password_detection`, `xss`, `xxe`
+
+There are also top-level operational skill packs under `skills/`: `api-security-testing`, `application-security-testing`, `ci-security-scanning-with-strix`, `find-security-vulnerabilities-in-code`, `fix-security-vulnerabilities-with-strix`, `managed-pentesting-with-strix`, `owasp-top-10-testing`, `penetration-testing-with-strix`, and `web-app-penetration-testing`. These are separate from built-in runtime skills.
+
+## Strix base function-tool names
+
+The factory's `_BASE_TOOLS` tuple currently wires the following names (in addition to separately attached SDK Shell/Filesystem capabilities and root/child finish tools):
+
+`think`, `load_skill`, `create_todo`, `list_todos`, `update_todo`, `mark_todo_done`, `mark_todo_pending`, `delete_todo`, `create_note`, `list_notes`, `get_note`, `update_note`, `delete_note`, `register_test_object`, `record_coverage`, `update_coverage`, `list_coverage`, `get_threat_model`, `save_threat_model`, `amend_threat_model`, `web_search`, `web_get_contents`, `create_vulnerability_report`, `create_dependency_report`, `update_vulnerability_report`, `delete_vulnerability_report`, `list_reports`, `get_report`, `list_requests`, `view_request`, `repeat_request`, `list_sitemap`, `view_sitemap_entry`, `scope_rules`, `list_mcps`, `search_mcp_tools`, `get_mcp_tool_schema`, `describe_mcp`, `call_mcp`, `view_agent_graph`, `send_message_to_agent`, `wait_for_agents`, `create_agent`, `stop_agent`.
+
+The tuple is a factory-level baseline, not the entire tool universe: dynamic MCP tools, extra registered tools, SDK sandbox capabilities and container executables must be tracked separately.
