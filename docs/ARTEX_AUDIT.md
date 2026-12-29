@@ -288,3 +288,8 @@ The pinned ARTEX repository has distinct images for the main service, runner, wo
 Base image digests and many external security tool versions/checksums are pinned (Nuclei 3.11.1, httpx 1.12.0, Subfinder 2.17.0, Katana 1.8.0, ffuf 2.3.0, Dalfox 3.2.4, sqlmap 1.9.9 at a specific commit, Nuclei templates v10.5.1 at a specific commit, Node 22.23.4, BBOT 3.1.0, Playwright MCP/CLI/Playwright versions, Android platform tools 37.0.3 and Frida versions). See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) for the image-by-image version and digest table.
 
 Residual floating dependencies: apt/apk packages resolved at build time, and a small number of versioned external downloads without a checked-in checksum. Do not infer final installed versions or image digest from Dockerfile declarations. Image builds, package inventories, SBOMs and Trivy/Grype scans remain pending; the current CI workflow generates source SBOMs and Trivy source scan but does not yet build all ARTEX service images.
+
+
+## ARTEX four-shard and privileged regression verification
+
+The exact upstream-equivalent race matrix passed all four shards in [AEGIS parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132): `server-a`, `server-b`, `traffic-db`, `other`. The server test partition script verified both disjointness and complete coverage. The root-only regression suite also passed, including run-directory permissions, archive/restore ownership, key-directory lockdown, symlink/hardlink race handling, isolation self-test and JEPA directory ownership. This closes the ARTEX Go verification gate for the pinned source revision in the isolated runner.
