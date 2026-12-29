@@ -305,3 +305,14 @@ The exact upstream-equivalent race matrix passed all four shards in [AEGIS paral
 - Low misconfiguration: missing HEALTHCHECK in main, runner, worker, egress-proxy, JEPA, MCP/REA and egress-guard Dockerfiles.
 
 This is source-level scanning only. It is not a complete image SBOM, license clearance or proof of no vulnerabilities. The separate ARTEX govulncheck exact-pin upstream CI also reported no vulnerabilities. ARTEX service image builds/scans are still running in the same parallel workflow; their results will be recorded separately.
+
+
+## AST-derived route/handler inventory
+
+The pinned AST extractor completed successfully: [run #52507677828](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828), [contract JSON artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828/artifacts/18139007347).
+
+It found 342 permission-wrapped API registrations, 337 unique `Server` handler methods and 100% handler-symbol resolution (no missing handler declarations). There are 335 literal patterns and 7 dynamic route expressions; 335 authenticated and 7 public. It captured query/path parameter reads for 146 routes, request type expressions for 56 routes, response/status expressions for 332/333, direct DB-like calls in 193 and file-I/O-like calls in 29. There are 26 stream-indicated handlers and 2 direct Go-statement handlers.
+
+The earlier 343 count included the root SPA fallback `/`; the 342 API count comprises 328 `server/server.go` registrations and 14 helper registrations. The outer `/api/` mux mount is infrastructure, not an API endpoint.
+
+This is a useful machine-generated source map, not a completed semantic contract audit. The extractor does not prove transitive DB effects, all DTO fields, all response/status branches, object-level authorization, async worker semantics or cancellation. Handler-by-handler review remains a material Phase 0 gap.
