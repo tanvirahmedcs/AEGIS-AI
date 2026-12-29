@@ -1,0 +1,66 @@
+name: Phase 0 Strix image package and binary probes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase0-strix-image-probes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-strix-image-probes-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  probes:
+    name: Rebuild pinned Strix sandbox and verify package/binary availability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify pin and build original image
+        run: |
+          set -euo pipefail
+          test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610716d71d"
+          docker build --pull --progress=plain -f strix-src/containers/Dockerfile -t strix-audit:1435efc strix-src
+          mkdir -p artifacts
+          docker image inspect strix-audit:1435efc > artifacts/image-inspect.json
+      - name: Record resolved packages and binary versions
+        run: |
+          set -euo pipefail
+          docker run --rm --user root --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="${binary:Package}\t${Version}\t${Architecture}\n" | sort' > artifacts/dpkg-packages.txt
+          docker run --rm --entrypoint bash strix-audit:1435efc -lc '
+            for cmd in go python3 node npm uv nmap nuclei subfinder naabu ffuf gitleaks trivy opengrep caido-cli agent-browser katana httpx gospider interactsh-client govulncheck sqlmap chromium adb ncat aws az gcloud dirsearch docker hashcat helm john kubectl playwright terraform openssl jq curl git; do
+              if command -v "$cmd" >/dev/null 2>&1; then
+                echo "[$cmd]"
+                case "$cmd" in
+                  go) go version ;;
+                  ffuf) ffuf -V ;;
+                  naabu) naabu -version ;;
+                  httpx) httpx -version ;;
+                  katana) katana -version ;;
+                  interactsh-client) interactsh-client -version ;;
+                  *) "$cmd" --version 2>&1 | head -5 || true ;;
+                esac
+              else
+                echo "[$cmd] NOT FOUND"
+              fi
+            done
+          ' > artifacts/binary-probes.txt 2>&1
+          docker run --rm --user root --cap-add=NET_RAW --cap-add=NET_ADMIN --entrypoint bash strix-audit:1435efc -lc 'getcap /usr/lib/nmap/nmap 2>&1 || true; nmap --version' > artifacts/nmap-with-caps.txt 2>&1 || true
+      - name: Upload package and binary probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-image-package-binary-probes
+          path: artifacts/
+          if-no-files-found: warn
