@@ -149,3 +149,8 @@ At the exact pinned commits, ARTEX's Go build/static/SQL checks, full race suite
 ### Strix application dependency risk
 
 The locked Strix Python application environment SBOM confirms three packages implicated in seven Critical lockfile advisories are installed: AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0. This is a material upstream supply-chain risk that must be resolved or explicitly accepted before production use. The Kali sandbox image itself has a separate scan profile. No AEGIS adapter or Phase 1 work should assume the pinned Strix Python dependency set is vulnerability-free.
+
+
+### ARTEX source supply-chain evidence
+
+ARTEX source SBOM is **Locally reproduced — generated** at the pinned revision: 786 package PURLs and 589 license records. Trivy source scan found no dependency CVEs but did find three High root-user Dockerfile misconfigurations and seven Low missing-healthcheck findings. Image-level SBOMs and scans are still pending. This is not legal license clearance.
