@@ -135,3 +135,8 @@ Consequences:
 ### Updated Phase 0 assessment
 
 Phase 0 remains **IN PROGRESS**. The compatibility report is committed, but handler-level contracts, complete inventories, dependency/advisory/SBOM outputs and exact-pinned runtime tests remain open. Runtime execution requires a network-enabled isolated runner with Docker/BuildKit, Go 1.26.12, Python 3.12 and 3.14, Node 24, uv, and SBOM/vulnerability tooling (or equivalent reproducible CI runners). The audit must resume there before sign-off.
+
+
+## Latest upstream CI evidence
+
+The detailed exact-pin workflow/job results are in [UPSTREAM_CI_TEST_REPORT.md](PHASE_0_AUDIT_REPORT.md). Strix pytest passed with 3,077 passed, 3 xfailed and 121 warnings on each CI Python version; ARTEX govulncheck reported no vulnerabilities, while its Go test/build jobs were skipped by path filters. Local builds/tests and Strix Docker/SBOM work remain pending.
