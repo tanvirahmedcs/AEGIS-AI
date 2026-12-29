@@ -184,3 +184,8 @@ The Strix source/lockfile scan reports seven Critical findings (AnyIO 4.14.1, Pi
 ### ARTEX deployment image compatibility and risk
 
 The original main, runner, worker and egress-proxy images build successfully at the pinned ARTEX revision. Image SBOM/Trivy results show 64 Critical and 1,521 High findings across four images; main and runner run as root, and license extraction is incomplete. Native build compatibility is verified, but production deployment compatibility is **Not verified** until findings are triaged/remediated and root execution is justified or removed.
+
+
+### Strix managed-cloud command surface
+
+The pinned cloud command specification is now machine-extracted (139 commands/23 groups, request parameter contracts and polling/binary metadata). This is **Source inspected**; the cloud command transport's complete response/error semantics and live integration remain **Not verified**. AEGIS must preserve the distinction between the local scan CLI and managed-cloud CLI.
