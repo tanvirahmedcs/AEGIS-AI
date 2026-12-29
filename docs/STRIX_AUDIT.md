@@ -410,3 +410,39 @@ A separate locked Python environment job completed: [run 52505876568](https://gi
 - Trivy lockfile scan found 7 Critical, 62 High, 54 Medium and 27 Low findings. The separate Trivy scan of the mounted venv returned an empty result despite these installed versions; treat this as a scanner coverage gap, not a clean bill of health. The lockfile scan is the applicable advisory evidence until installed-environment scanner coverage is corrected.
 
 This confirms the seven Critical findings apply to the Strix application Python runtime, not only unused lockfile entries. They are separate from the Kali sandbox image's own scan.
+
+## Exact-pin isolated verification and supply-chain results — 2026-12-29
+
+This section supersedes earlier statements that Strix native CI reproduction and the original image/SBOM scan were blocked.
+
+### Native runtime verification
+
+At exact Strix pin `1435efc26a73d0fcf7f8f2e572c610980716d71d`:
+
+- CPython 3.12.16 locked environment, Ruff lint/format, mypy, Bandit and pytest passed; TUI gofmt/vet/build/race tests passed; Node 24 viewer build and wheel packaging/clean-install smoke checks passed. See [AEGIS run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892), Strix job [162436439907](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/job/162436439907).
+- CPython 3.14.11 pytest passed with **3,077 passed, 3 xfailed, 121 warnings** in job [162436440402](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/job/162436440402).
+
+The three xfailed tests are expected failures. Warnings include Pydantic TypedDict ReadOnly and LiteLLM/Pydantic deprecation warnings. This verifies the listed native surfaces, not every skill, cloud command, live integration or AEGIS adapter.
+
+### Original sandbox image and SBOM
+
+The unmodified pinned Strix Dockerfile built successfully. Image: Kali Rolling 2026.4, linux/amd64, local ID `sha256:fece4220a825faa666233461122b9925c5941f71ba4d86fa90ea9745e7e14f80`, 4,068,868,538 bytes. Syft 1.20.0 produced an image CycloneDX SBOM with 5,697 package PURL entries (1,799 npm, 1,636 Go, 1,064 Cargo, 932 Debian/Kali and 266 PyPI), representing 4,434 unique PURLs. License metadata was present for 2,062/5,697 components; 3,635 have no extracted license metadata.
+
+Trivy 0.76.1 results from its 2026-12-29 database snapshot:
+
+| Target | Critical | High | Medium | Low | Unknown | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Built sandbox image | 0 | 110 | 103 | 13 | 7 | 233 |
+| Source/lockfiles | 7 | 62 | 54 | 27 | 0 | 150 |
+
+The image scan contains 108 unique vulnerability IDs across 29 package names. The source scan's seven Critical findings include AnyIO 4.14.1 (`CVE-2026-63374`, fixed 4.14.2), Pillow 12.3.0 (five Critical CVEs, fixed 13.0.0) and PyJWT 2.13.0 (`CVE-2026-102268`, fixed 2.14.0). A separate installed Python environment SBOM confirms these packages are present in the locked runtime; see [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
+
+The source SBOM does not substitute for the installed Python environment SBOM. Trivy's mounted-venv scan returned no findings despite the vulnerable installed versions; treat this as a scanner-coverage gap, not a clean scan. The lockfile scan remains the applicable advisory evidence.
+
+### Known image inventory limitations
+
+The first `dpkg-query` text export had a shell-escaping defect; Syft's image SBOM is authoritative for that build. The default `pentester` nmap probe returned `Operation not permitted`. A corrected package inventory and root nmap probe are included in a subsequent audit run; results remain pending until that job and artifact are inspected. Kali Rolling, apt resolution and several `@latest` installs remain mutable inputs.
+
+### Remaining Strix contract audit
+
+Open items: full per-skill executable/dependency/credential/network/filesystem/side-effect mapping for all 78 built-in skills and 9 top-level packs; cloud command HTTP request/response/error contracts; complete TUI protocol fields/enums/commands/events/state transitions; viewer route/auth/frontend-consumer mapping; direct environment reads outside `settings.py`; and operational browser/proxy/MCP/credential integration tests.
