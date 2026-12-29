@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/phase0/artex_contract_audit.go"
+      - "scripts/phase0/artex_cli_audit.go"
       - ".github/workflows/phase0-artex-contracts.yml"
   workflow_dispatch:
 
@@ -54,6 +55,14 @@ jobs:
           print("handlers with response expressions:",sum(bool(r.get("response_expressions")) for r in routes))
           print("async handlers:",sum(bool(r.get("async")) for r in routes))
           print("streaming handlers:",sum(bool(r.get("streaming")) for r in routes))
+          PY
+          go run aegis-src/scripts/phase0/artex_cli_audit.go -root artex-src -out artifacts/artex-cli-contracts.json
+          python3 - <<'PY'
+          import json
+          entries=json.load(open("artifacts/artex-cli-contracts.json"))
+          print("CLI entrypoints:",len(entries))
+          for e in entries:
+              print(e["name"],"flags",len(e["flags"]),"args",len(e["args"]),"env",len(e["environment"]),"exec",len(e["executables"]))
           PY
       - name: Upload extracted handler contract inventory
         if: always()
