@@ -6,7 +6,6 @@ import(
  "errors"
  "fmt"
  "strings"
- "time"
  "github.com/tanvirahmedcs/AEGIS-AI/core/domain"
 )
 var ErrNotFound=errors.New("resource not found")
@@ -45,4 +44,3 @@ func(s *ProjectStore)GetEngagement(ctx context.Context,orgID,engagementID string
  Scan(&e.ID,&e.OrganizationID,&e.ProjectID,&e.Name,&e.Description,&e.Status,&e.AuthorizationRecordID,&e.StartsAt,&e.EndsAt,&e.CreatedBy,&e.CreatedAt,&e.UpdatedAt)
  if errors.Is(err,sql.ErrNoRows){return domain.Engagement{},ErrNotFound};return e,err
 }
-var _=time.Time{}
