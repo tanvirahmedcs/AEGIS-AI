@@ -181,3 +181,17 @@ The exact pinned ARTEX revision passed isolated Ubuntu 24.04 Go verification wit
 - Strix image SBOM and Trivy reports generated; image scan has 110 High findings and source-lock scan has 7 Critical findings. See STRIX_IMAGE_SCAN_REPORT.md.
 
 Native engine verification is now substantially complete for the tested surfaces. Material Phase 0 gaps remain: exhaustive ARTEX handler contracts and per-tool schemas, complete Strix cloud/API/TUI/viewer request/response schemas, Strix Python environment SBOM/license reconciliation, corrected image package/nmap probe, and AEGIS adapter integration acceptance tests. Phase 0 remains open; Phase 1 is not started.
+
+
+## Critical Strix Python dependency findings
+
+The locked Strix application Python environment SBOM is now generated at CPython 3.12.16: [workflow run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568), [artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682). Syft found 138 package PURLs and 120 license records (18 missing).
+
+Trivy's lockfile scan identified **seven Critical advisories** in packages confirmed installed in the Strix application environment:
+- AnyIO 4.14.1 (CVE-2026-63374; fixed 4.14.2).
+- Pillow 12.3.0 (five Critical CVEs; fixed 13.0.0).
+- PyJWT 2.13.0 (CVE-2026-102268; fixed 2.14.0).
+
+These are transitive application dependencies (AnyIO via Caido/LiteLLM/OpenAI/MCP, PyJWT via OpenAI Agents/MCP, Pillow via ReportLab). The separate Trivy scan of the mounted virtualenv returned an empty report despite the installed versions; this is a scanner coverage gap. The lockfile scan is the applicable advisory evidence. These dependencies must be upgraded or explicitly risk-accepted before production use. The upstream pin must not be silently changed during this audit.
+
+The Strix sandbox image scan separately found 110 High findings, 103 Medium, 13 Low and 7 Unknown (zero Critical). The image is not production-cleared. Full details are in [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
