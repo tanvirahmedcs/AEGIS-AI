@@ -18,12 +18,15 @@ This file is the implementation ledger for the executable product. It must be up
 - [x] Argon2id password hash/verify primitives and opaque 256-bit bearer session service.
 - [x] PostgreSQL user/session store with hashed token persistence, expiry checks and revocation.
 - [x] Bearer authentication middleware and authenticated-user request context.
+- [x] Organization, membership and conservative owner/admin/operator/viewer permission model.
+- [x] PostgreSQL membership lookup and organization/membership schema migration.
+- [x] Unit tests for role permissions and cross-tenant/inactive membership denial.
 - [x] Identity/session migration and unit tests for password, login, logout and middleware.
 
 ## Not implemented; required for production
 
 - [ ] Production identity completion: MFA, SSO/OIDC, password reset, email verification, account lockout, distributed login rate limiting, user provisioning/admin bootstrap, secure cookie/CSRF policy and session/device management. Password/session primitives and bearer middleware are implemented, but not yet wired to API routes.
-- [ ] Organizations, projects, memberships, RBAC/ABAC and tenant isolation (still blocks business API exposure).
+- [ ] Projects/engagements, membership invitations and lifecycle, resource-level RBAC/ABAC enforcement, tenant-scoped SQL/repository layer and isolation tests (still blocks business API exposure).
 - [ ] Durable authorization CRUD, approval workflow, action-bound approval tokens, revocation and audit integration.
 - [ ] API persistence for core domain objects, migrations/versioning and backup/restore.
 - [ ] Durable task queue, idempotency, retry policy, worker leases, cancellation and recovery.
@@ -44,4 +47,4 @@ The API does not dispatch assessments. The engine registry is empty unless adapt
 
 ## Verification
 
-A successful GitHub Actions run for the merged foundation verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`, including PostgreSQL audit integration. The identity/session slice has been committed on `feat/aegis-identity-foundation`; its latest workflow is pending, so it is not yet marked CI-validated. No complete ARTEX/Strix integration or product acceptance claim is made.
+A successful GitHub Actions run for the merged foundation verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`, including PostgreSQL audit integration. Identity/session and initial organization-role foundations have been committed on `feat/aegis-identity-foundation`; CI validation is pending. The role checker is not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made.
