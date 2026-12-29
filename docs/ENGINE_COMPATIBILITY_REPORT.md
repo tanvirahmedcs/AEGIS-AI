@@ -96,3 +96,17 @@ These are upstream-hosted CI results; they are not local execution in AEGIS's au
 ## Dependency and test evidence refinement
 
 The exact-pin ARTEX govulncheck job reported “No vulnerabilities found” using Go 1.27.5, but ARTEX Go test/build jobs were skipped. Strix pytest jobs each reported 3,077 passed, 3 xfailed, 121 warnings on Python 3.12.16 and 3.14.11. The pinned lockfile-derived inventory is in [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md); it is not an SBOM and does not complete license/advisory analysis.
+
+
+## Verification classification reconciliation
+
+The compatibility report uses six non-equivalent evidence labels: **Source inspected**, **Upstream CI verified**, **Locally reproduced**, **Integration tested**, **Not verified**, and **Blocked**. They must be applied at the smallest meaningful capability level.
+
+- ARTEX Go suite/build: **Blocked** for local reproduction; upstream run #7194 skipped the Go gate because the path filter did not select Go changes.
+- ARTEX shell/web and govulncheck jobs: **Upstream CI verified** only for those specific jobs.
+- Strix Python, TUI, viewer, wheel and binary jobs: **Upstream CI verified** only for the workflow jobs recorded in the test report.
+- Both engines' native CLI/API/runtime independent operation: **Not verified locally**; source architecture inspected but no runtime run in this audit.
+- AEGIS adapter integration: **Not verified**; no adapter has been implemented in Phase 0.
+- Strix image build and container SBOM: **Blocked** by absent Docker/Podman and scanner tools in current runner.
+
+See [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md) for explicit integration acceptance cases. No integration test is claimed passed.
