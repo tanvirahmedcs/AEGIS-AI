@@ -1,0 +1,55 @@
+name: Phase 0 - Strix runtime surface inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/phase0/strix_runtime_surface_audit.py"
+      - ".github/workflows/phase0-strix-runtime-surface.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    name: Extract Strix env, tools and local protocol surfaces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout AEGIS audit scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout exact Strix source pin
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          persist-credentials: false
+
+      - name: Extract environment/tool/TUI/viewer inventory
+        run: |
+          set -euo pipefail
+          python3 scripts/phase0/strix_runtime_surface_audit.py --root strix-src --out artifacts
+          test -s artifacts/strix-runtime-surface.json
+          test -s artifacts/strix-runtime-surface.md
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("artifacts/strix-runtime-surface.json").read_text())
+          print("direct env reads:", len(data["direct_literal_env_reads_outside_settings"]))
+          print("dynamic env accesses:", len(data["dynamic_environment_accesses"]))
+          print("Go env reads:", len(data["go_environment_reads"]))
+          print("tool candidates:", len(data["tool_decorator_and_factory_call_candidates"]))
+          print("TUI command handlers:", len(data["tui_controller_command_handlers"]))
+          print("viewer API routes:", len(data["viewer_api_route_literals"]))
+          PY
+
+      - name: Upload runtime surface inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-runtime-surface
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 90
