@@ -195,3 +195,8 @@ Trivy's lockfile scan identified **seven Critical advisories** in packages confi
 These are transitive application dependencies (AnyIO via Caido/LiteLLM/OpenAI/MCP, PyJWT via OpenAI Agents/MCP, Pillow via ReportLab). The separate Trivy scan of the mounted virtualenv returned an empty report despite the installed versions; this is a scanner coverage gap. The lockfile scan is the applicable advisory evidence. These dependencies must be upgraded or explicitly risk-accepted before production use. The upstream pin must not be silently changed during this audit.
 
 The Strix sandbox image scan separately found 110 High findings, 103 Medium, 13 Low and 7 Unknown (zero Critical). The image is not production-cleared. Full details are in [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
+
+
+## ARTEX source SBOM completed
+
+ARTEX source SBOMs are generated at the exact pin: 786 package PURLs, 589 extracted license records and 197 packages without license metadata. Trivy source scan reported no dependency CVEs but three High root-user and seven Low missing-HEALTHCHECK Dockerfile findings. ARTEX main/runner/worker/egress-proxy image builds and image scans remain in progress; source SBOM is not an image SBOM.
