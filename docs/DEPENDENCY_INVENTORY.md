@@ -278,3 +278,8 @@ The exact-pin Python jobs used CPython **3.12.16** and **3.14.11**. Both pytest 
 ### Lockfile caveats
 
 The 128 Strix `uv.lock` records include duplicate package names with distinct versions for marker/platform resolution; retain both records rather than deduplicating by name. The lockfile contains no explicit license fields. ARTEX `go.sum` has 238 checksum lines, 117 unique module path names; checksums are not license metadata.
+
+
+## Reproducibility caveat
+
+The dependency versions above are manifest/lockfile-derived at the pinned source revisions. They are not proof that packages were installed in this session. No Docker image was built; the Strix configured image tag `ghcr.io/usestrix/strix-sandbox:1.4.2` is a tag only until resolved to an image digest. Dockerfile references to rolling distributions and `@latest` tools remain floating inputs. Full package licenses and CVE results require generated SBOMs and scanner output; only ARTEX govulncheck's exact-pin CI result is currently recorded.
