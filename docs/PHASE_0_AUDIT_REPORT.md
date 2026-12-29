@@ -295,3 +295,8 @@ The stock sandbox has two concrete skill parity gaps: kubectl is referenced by t
 ## TUI/viewer source-contract findings
 
 The TUI protocol and viewer routes/security controls are mapped in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). Protocol v3 and its native tests are verified, but live IPC/browser security tests have not been run. Before any remote viewer exposure, address the query-string bearer token, missing Secure cookie attribute, unbounded POST body reads and telemetry request/rate limits. Viewer verification is not AEGIS tenant authentication.
+
+
+## Strix skill dependency mapping completed at source level
+
+All 78 built-in skills and 9 top-level packs were machine-inventoried. The result captures per-file tool references, install commands, environment-like tokens and MCP mentions. See [STRIX_SKILL_DEPENDENCIES.md](STRIX_SKILL_DEPENDENCIES.md). This does not execute skills or prove optional binaries are bundled; tool references outside the sandbox image remain outstanding runtime dependencies.
