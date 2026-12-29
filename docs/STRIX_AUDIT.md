@@ -471,3 +471,20 @@ Pinned `strix/interface/viewer/server.py` has 16 API routes: 8 GET and 8 POST. T
 The TUI protocol and all 10 command paths are now mapped in [STRIX_TUI_PROTOCOL.md](STRIX_TUI_PROTOCOL.md). This includes framing/handshake, capability negotiation, message types, command payloads/guards, revisioned state and collections, event data shapes, request ID deduplication, resync, size limits and global keybindings.
 
 Protocol v3 uses `hello`/`ready` negotiation, length-prefixed JSON frames, structured command results and revisioned `agents`, `events`, `vulnerabilities` collections. Event types are `chat` and `tool`; event version increments preserve streaming/tool update semantics. This is source-inspected only; no live AEGIS sidecar interoperability test has been run.
+
+## Strix Cloud CLI/API request contract extraction — 2026-12-29
+
+The pinned declarative command table was loaded directly from `strix/interface/cloud/spec.py` and serialized in [cloud-contract run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530), artifact [strix-cloud-contracts](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530/artifacts/18138203233). Full findings and command-group matrix: [STRIX_CLOUD_COMMANDS.md](STRIX_CLOUD_COMMANDS.md).
+
+- **139 CLI commands across 23 groups**: GET 65, POST 43, DELETE 15, PATCH 13, PUT 3; 74 mutations.
+- Request-side shape: 45 commands declare 166 body fields (39 required); 26 commands declare 120 query fields (2 required).
+- Five binary downloads, three hosted URL handoffs, four wait/poll operations, and four idempotency-key mutations are identified.
+- Cloud runner uses `/api/v1`, Bearer tokens, workspace header, 120-second default timeout, JSON request bodies, lowercase query booleans and disabled redirects. Stored tokens are origin-bound.
+- Error exit mapping: 0 success, 1 general error, 2 usage, 4 authentication, 5 payment; Ctrl+C 130. HTTP 401/403 are auth errors; 402 is payment-required.
+- Idempotent commands are scans start/rerun and schedules create/trigger. The runner uses stable opaque idempotency keys and retries only ambiguous transport or retry-safe 5xx/429/409 outcomes.
+- Local source upload requires interactive approval, a reviewed digest or deliberate one-shot `--yes`; source manifests/exclusions are shown, upload destinations are restricted, and ambiguous launch outcomes retain staged uploads for recovery.
+- Sensitive command families include chat terminal, credential attachment, asset/test-user mutation, scan launch/retest, issue/fix-PR pushes, connectors/integrations, token/member/webhook management and billing.
+
+The default renderer summarizes credentials without secrets, but JSON mode emits complete credential metadata. AEGIS must redact secrets from logs, shared memory, evidence, telemetry and model context. Hosted billing/install URLs are validated and handed off to a human; payment top-up has explicit non-interactive confirmation.
+
+**Completeness limit:** this is a full extraction of the 139 declarative CLI request definitions, not the managed platform's full server-side OpenAPI contract. Success response schemas, per-endpoint error schemas, object-level authorization, tenant isolation, rate limits, database/external side effects and live API behavior remain unverified. Strix Cloud remains an optional external service, not the local Strix engine API.
