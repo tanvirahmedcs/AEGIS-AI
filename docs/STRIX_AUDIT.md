@@ -63,3 +63,19 @@ The two upstream pytest jobs each reported **3,077 passed, 3 xfailed, 121 warnin
 ### Strix test output detail
 
 Both pytest jobs passed with 3,077 passed, 3 xfailed and 121 warnings on CPython 3.12.16 and 3.14.11. Warnings included Pydantic TypedDict ReadOnly warnings and LiteLLM/Pydantic deprecated instance-attribute access. The workflow ran on Ubuntu 26.04. See the exact CI run link above.
+
+
+## Pinned revision identity correction and cloud/config contract additions
+
+The correct Strix pin is **`1435efc26a73d0fcf7f8f2e572c610980716d71d`**. GitHub's commit endpoint resolves this exact SHA to “Support independent connections for sub-agent effort models (#2040)”. The shorter SHA previously circulated in a draft note is not a valid commit and must not be used.
+
+Additional source inspected at this pin:
+- `pyproject.toml`: project `strix-agent` 1.8.1, Apache-2.0, Python >=3.12, console entry point `strix.interface.main:main`; direct dependency declarations are ranges, not exact resolutions. `uv.lock` supplies resolved package records.
+- `strix/interface/platform_cli.py`: cloud login uses OAuth 2.0 device authorization; stores personal API token at `~/.strix/platform-auth.json`; exposes login, status and logout paths. Login options include `--no-browser`, `--scopes`, `--scope-profile` (minimal/recommended/full), `--device-name`, and `--workspace`. Platform URL derives from viewer app URL setting. HTTP timeout 30 seconds; device poll default 5 seconds, max 60 seconds, max expiry 30 minutes. More cloud subcommands and request contracts require full command parser/endpoint mapping.
+- `strix/interface/cli_args.py`: scan CLI parser includes repeatable `--target` and `--target-list`; `--instruction`/file; `--skills`; repeatable `--skills-dir`; repeatable `--workspace-file`; `--non-interactive`; `--fail-on`; scan mode quick/standard/deep; scope mode auto/diff/full; diff base; config and MCP config/server selectors. Parser has additional arguments beyond this summary; this is not yet an exhaustive flag contract.
+- `strix/config/settings.py`: Pydantic settings use case-insensitive environment names, populate-by-name, ignore extra keys; model, dedupe, action-approval, context, runtime, telemetry and integration settings are grouped in typed settings classes. Runtime defaults to Docker backend and image `ghcr.io/usestrix/strix-sandbox:1.4.2`; this is a configured image tag, not proof that the image is built or digest-pinned.
+- `strix/tools/mcp/agent_tools.py`: generic MCP dispatch tools are function tools in the agent base set: list connections, search tool catalog, fetch one exact tool schema, call one remote tool; describe_mcp remains a compatibility fallback. Dispatch is per-run through a registry in run context, not flattened into one tool per remote tool.
+- `strix/interface/tui/internal/protocol/protocol.go`: protocol version 3; capabilities include state revisions, collection deltas, structured command errors, agents collection and action approvals. Envelopes carry version/type/request_id/payload; snapshot and collection bootstrap/delta structures are versioned.
+- `strix/interface/viewer/auth.py`: local viewer verification record lives at `~/.strix/viewer-auth.json`; token expiry is parsed and fail-closed; writes use secret-file helper; local verified state gates run-history browsing, while relay independently enforces token expiry for report send.
+
+These are **Source inspected** findings. The full cloud command tree, complete config-loader precedence, all skill dependency edges, TUI command/event matrix and viewer route/schema/auth matrix remain incomplete.
