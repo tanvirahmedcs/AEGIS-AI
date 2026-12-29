@@ -2,7 +2,7 @@
 
 AEGIS AI is an independent control plane designed to coordinate the full, native capabilities of [ARTEX](https://github.com/BaaRai/ARTEX) and [Strix](https://github.com/usestrix/strix), while adding centralized planning, multi-agent coordination, model routing, shared security intelligence, and a unified dashboard.
 
-> **Development status: Phase 0 — preliminary source audit.** The current repository contains audit documentation and an initial capability-level feature matrix. Neither engine is integrated yet. Do not use this project to launch assessments until authenticated authorization, scope enforcement, engine isolation, and integration testing are implemented.
+> **Development status: Phase 0 — pinned native-engine audit and verification.** ARTEX and Strix have been tested at their pinned revisions in isolated CI runners, and source/image SBOM evidence has been collected. Neither engine is integrated into AEGIS yet. Do not use AEGIS to launch assessments: authorization, scope enforcement, engine adapters, and end-to-end integration tests are not implemented.
 
 ## Architecture principle
 
@@ -22,7 +22,7 @@ AEGIS AI is an independent control plane designed to coordinate the full, native
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Phase 0 audit report](docs/PHASE0_AUDIT_REPORT.md)
 
-The audits are preliminary: selected source files and repository structures were inspected, but a complete endpoint/CLI/config/tool/skill inventory and runtime test have not yet been completed. The matrix intentionally does not mark any feature as preserved.
+Phase 0 now includes exact-pin build/test reproduction, source inventories, an AST-derived ARTEX route/handler index, and generated SBOM/Trivy evidence. Semantic handler contracts, full per-skill/cloud/TUI/viewer contracts, ARTEX image scans, license/advisory disposition, and adapter acceptance tests remain open. The matrix does not mark native features as integrated or preserved.
 
 ## Repository principles
 
@@ -40,7 +40,7 @@ ARTEX is AGPL-3.0; Strix is Apache-2.0. AEGIS's license is undecided pending leg
 
 ## Build status
 
-No ARTEX or Strix adapter is implemented. No assessment execution is exposed. Authentication, RBAC, durable database storage, agent orchestration, model routing, dashboard, and engine parity tests remain future work.
+No ARTEX or Strix adapter is implemented and no assessment execution is exposed by AEGIS. Authentication, organization/project RBAC, durable unified storage, agent orchestration, model routing, dashboard, and engine parity tests remain future work. Phase 0 remains open; Phase 1 has not started.
 
 
 ## Audit references
