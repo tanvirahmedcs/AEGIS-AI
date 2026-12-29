@@ -195,3 +195,8 @@ The pinned cloud command specification is now machine-extracted (139 commands/23
 The exact pinned ARTEX main, runner, worker and egress-proxy images all build successfully. However, Trivy reports Critical findings in every image (main 55, runner 1, worker 7, egress proxy 1), plus 1,230 High findings in main. These findings do not mean every package is reachable or exploitable, but they are a material production blocker. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) for per-image SBOMs, unique CVEs, image IDs and triage requirements.
 
 Native Go tests passing does not clear image packages or embedded binaries. AEGIS must pin and test exact image digests after remediation, and must not upgrade ARTEX dependencies or replace tools without rerunning the engine's native acceptance suite. The AEGIS adapter remains unimplemented.
+
+
+### Strix viewer interface compatibility
+
+The local viewer's 16 HTTP API routes are now source-mapped. It is a per-run local presentation/control surface, not a general engine REST API; steering and approvals require TUI callbacks, and HTTP transport has no built-in TLS. AEGIS should ingest native reports/artifacts rather than scrape viewer endpoints. Source inspected; live integration not verified.
