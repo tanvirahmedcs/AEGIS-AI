@@ -167,6 +167,7 @@ jobs:
               docker image inspect "$tag" > "artifacts/$name-image-inspect.json"
               docker run --rm --entrypoint sh "$tag" -lc "cat /etc/os-release; dpkg-query -W -f='\\${binary:Package}\\t\\${Version}\\t\\${Architecture}\\n' | sort" > "artifacts/$name-packages.txt" 2>&1
               test "$(grep -c $'\\t' "artifacts/$name-packages.txt")" -gt 20
+
               docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft:v1.20.0 "$tag" -o cyclonedx-json > "artifacts/$name-image.cdx.json" || failed=1
               docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 image --scanners vuln,misconfig --format json --output "/out/$name-trivy.json" "$tag" || failed=1
             else
