@@ -1,0 +1,68 @@
+name: Format and validate AEGIS core
+
+on:
+  push:
+    branches:
+      - feat/aegis-identity-foundation
+    paths:
+      - "core/**"
+      - ".github/workflows/core-autofmt.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: core-autofmt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format-and-test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aegis
+          POSTGRES_PASSWORD: aegis_test
+          POSTGRES_DB: aegis_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aegis -d aegis_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - name: Format Go sources and commit formatting
+        run: |
+          gofmt -w $(find core -type f -name '*.go')
+          cd core
+          go mod tidy
+          cd ..
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add core
+            git commit -m "style: format AEGIS core Go sources"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - name: Verify formatting
+        run: test -z "$(find core -type f -name '*.go' -print0 | xargs -0 gofmt -l)"
+      - name: Test with race detector
+        working-directory: core
+        run: go test -race ./...
+        env:
+          AEGIS_TEST_DATABASE_URL: postgres://aegis:aegis_test@localhost:5432/aegis_test?sslmode=disable
+      - name: Vet
+        working-directory: core
+        run: go vet ./...
+      - name: Build
+        working-directory: core
+        run: go build ./...
