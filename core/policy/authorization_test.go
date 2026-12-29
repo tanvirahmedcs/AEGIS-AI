@@ -91,3 +91,27 @@ func TestEvaluateMatchesIPv6CIDR(t *testing.T) {
 		t.Fatalf("Evaluate() = %+v, want allowed", decision)
 	}
 }
+
+func TestAuthorizationRejectsExpiredAndOutOfScope(t *testing.T) {
+	now := time.Date(2026, 12, 30, 12, 0, 0, 0, time.UTC)
+	a := Authorization{ID: "a", OrganizationID: "o", ProjectID: "p", AssessmentID: "s", ApprovedBy: "u", ApprovalEvidence: "signed engagement letter", ValidFrom: now.Add(-time.Hour), ExpiresAt: now.Add(time.Hour), Scope: Scope{Targets: []string{"example.com"}, Schemes: []string{"https"}, Ports: []PortRange{{From: 443, To: 443}}}}
+	if d := a.Evaluate("https://app.example.com", now); !d.Allowed {
+		t.Fatalf("expected allowed: %+v", d)
+	}
+	if d := a.Evaluate("https://evil.test", now); d.Allowed {
+		t.Fatal("out of scope target allowed")
+	}
+	if d := a.Evaluate("http://example.com", now); d.Allowed {
+		t.Fatal("unauthorized scheme allowed")
+	}
+	if d := a.Evaluate("https://example.com", now.Add(2*time.Hour)); d.Allowed {
+		t.Fatal("expired authorization allowed")
+	}
+}
+func TestAuthorizationExcludedTargetOverridesParent(t *testing.T) {
+	now := time.Now().UTC()
+	a := Authorization{ID: "a", OrganizationID: "o", ProjectID: "p", AssessmentID: "s", ApprovedBy: "u", ApprovalEvidence: "signed scope", ValidFrom: now.Add(-time.Minute), ExpiresAt: now.Add(time.Hour), Scope: Scope{Targets: []string{"example.com"}, ExcludedTargets: []string{"admin.example.com"}, Schemes: []string{"https"}, Ports: []PortRange{{From: 443, To: 443}}}}
+	if d := a.Evaluate("https://admin.example.com", now); d.Allowed || d.Reason != "target_excluded" {
+		t.Fatalf("excluded host decision: %+v", d)
+	}
+}

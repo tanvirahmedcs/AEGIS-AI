@@ -1,42 +1,60 @@
-# AEGIS authorization policy prototype
+# AEGIS core
 
-This Go module contains the first executable AEGIS policy component. It validates a supplied authorization record and makes a fail-closed decision about an HTTP(S) URL's scheme, hostname, and effective port:
+This Go module contains the first executable AEGIS control-plane foundations. It is not yet the complete product and does not dispatch assessments.
 
-```sh
-cd core
-go test ./...
-go run ./cmd/aegis-policy validate --authorization authorization.json
-go run ./cmd/aegis-policy check \
-  --authorization authorization.json \
-  --target https://app.example.test \
-  --at 2026-06-01T12:00:00Z
-```
+## Current executable components
 
-The module's formatting, race tests, vet, and build run in [core-go CI](../.github/workflows/core-go.yml).
+- `aegis-api`: health/readiness and native-engine discovery endpoints.
+- `aegis-api` optional PostgreSQL-backed login/logout endpoints when `AEGIS_DATABASE_URL` is configured.
+- Authenticated organization-scoped project list/read/create routes protected by the membership role matrix and audit intent records.
+- Argon2id password hashing and opaque bearer sessions; only SHA-256 token digests are stored.
+- One-time owner bootstrap command (`aegis-admin`) protected by a deployment-provided token digest.
+- Organization membership roles and a conservative RBAC permission matrix.
+- Organization-scoped project/engagement repositories and durable authorization-scope records.
+- Versioned SQL migrations with an advisory lock and immutable checksums.
+- Append-only PostgreSQL audit events with a per-organization hash chain.
 
-Authorization files are JSON objects with non-empty organization, project, assessment, approver, and evidence-reference fields; a validity interval; and explicit targets, schemes, and port ranges. Targets are exact ASCII hostnames (including their subdomains), IP addresses, or CIDRs. A matching exclusion overrides every allow rule.
-
-This component does **not** authenticate the named approver, store or sign authorization evidence, enforce URL paths, resolve DNS, check resolved addresses, launch tools, or replace native ARTEX/Strix controls. A future worker must independently constrain DNS resolution and network egress, including rebinding and redirects. Do not expose this local CLI as a network API or treat a successful check as permission to run an assessment.
-
-
-## API and adapter registry foundation
-
-The `aegis-api` executable provides:
-- `GET /healthz` process liveness.
-- `GET /readyz` control-plane readiness.
-- `GET /v1/engines` read-only discovery of registered native engine adapters.
-
-The registry isolates ARTEX and Strix health failures and rejects adapter identity mismatches. No ARTEX or Strix adapter is registered in this milestone, so the endpoint returns an empty list. This is intentional: it does not invent engine availability or expose assessment dispatch before authentication, durable authorization records, approval enforcement, tenant isolation, and egress controls exist.
-
-Run locally:
+## Local development
 
 ```sh
 cd core
 go test -race ./...
 go vet ./...
+go build ./...
 go run ./cmd/aegis-api
-curl http://127.0.0.1:8080/healthz
-curl http://127.0.0.1:8080/v1/engines
 ```
 
-This is an executable foundation, not a complete AEGIS deployment. PostgreSQL persistence, user/session authentication, RBAC, organization/project/engagement APIs, audit storage, LLM provider routing, planner/agent runtime, engine adapters, worker queue, dashboard, and end-to-end engine parity are not implemented yet. Do not expose it publicly or use it to run security assessments.
+Without `AEGIS_DATABASE_URL`, the API runs only the read-only foundation routes and explicitly disables authentication routes. With PostgreSQL configured, startup applies numbered migrations before enabling login/logout.
+
+## First-owner provisioning
+
+Generate a high-entropy bootstrap token outside the process, store its SHA-256 digest in your deployment secret manager, and provide the plaintext token only to the one-time admin invocation. Never commit either value.
+
+```sh
+export AEGIS_DATABASE_URL='postgres://...'
+export AEGIS_BOOTSTRAP_TOKEN_SHA256='<64-character SHA-256 hex digest>'
+export AEGIS_BOOTSTRAP_TOKEN='<high-entropy one-time token>'
+export AEGIS_BOOTSTRAP_EMAIL='admin@example.com'
+export AEGIS_BOOTSTRAP_PASSWORD='<unique password of at least 12 bytes>'
+export AEGIS_BOOTSTRAP_ORG_NAME='Example Organization'
+export AEGIS_BOOTSTRAP_ORG_SLUG='example-organization'
+go run ./cmd/aegis-admin
+```
+
+The command provisions one owner, organization, and active membership in a single transaction. The database records that the one-time bootstrap was consumed; subsequent invocations fail. Remove the plaintext bootstrap token from the environment/secret injection after use. The API then supports:
+
+- `POST /v1/auth/login` with JSON `email` and `password`; returns a bearer access token and expiry.
+- `POST /v1/auth/logout` with `Authorization: Bearer <token>`; revokes the session.
+- `GET /v1/orgs/{orgID}/projects`, `GET /v1/orgs/{orgID}/projects/{projectID}`, and `POST /v1/orgs/{orgID}/projects` for active organization members with the required role.
+
+Terminate TLS at a trusted reverse proxy or serve the API only on a protected private network. Login rate limiting, MFA, OIDC/SSO, password recovery, session/device administration, and complete account lifecycle controls remain required before production exposure.
+
+## Authorization boundary
+
+The authorization policy validates HTTP(S) URL scheme, hostname, and effective port against explicit include/exclude scope. It does not resolve DNS, validate resolved IPs, re-check redirects, prevent DNS rebinding, or enforce network egress. Those checks must be enforced in the actual worker boundary. An authorization record must not be treated as permission to launch a tool until approver identity, evidence, engagement, approval, and network enforcement are verified.
+
+## Engine integration status
+
+ARTEX and Strix remain separate native engines. The registry is designed to host adapters without flattening either engine's native tools, skills, workflows, or runtime. No complete ARTEX/Strix adapter, engagement API, or assessment-dispatch path is implemented yet. The empty engine registry is intentional; it does not invent engine availability.
+
+The module is not production-ready. The implementation ledger in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) lists implemented components and remaining gates.

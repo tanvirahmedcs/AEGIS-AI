@@ -29,15 +29,15 @@ type Capability struct {
 }
 
 type EngineInfo struct {
-	ID           EngineID     `json:"id"`
-	DisplayName  string       `json:"display_name"`
-	NativeRuntime string      `json:"native_runtime"`
-	NativeVersion string      `json:"native_version,omitempty"`
-	AdapterVersion string     `json:"adapter_version"`
-	Health       Health       `json:"health"`
-	Capabilities []Capability `json:"capabilities"`
-	LastChecked  time.Time    `json:"last_checked,omitempty"`
-	Reason       string       `json:"reason,omitempty"`
+	ID             EngineID     `json:"id"`
+	DisplayName    string       `json:"display_name"`
+	NativeRuntime  string       `json:"native_runtime"`
+	NativeVersion  string       `json:"native_version,omitempty"`
+	AdapterVersion string       `json:"adapter_version"`
+	Health         Health       `json:"health"`
+	Capabilities   []Capability `json:"capabilities"`
+	LastChecked    time.Time    `json:"last_checked,omitempty"`
+	Reason         string       `json:"reason,omitempty"`
 }
 
 // Engine is the versioned boundary around an independently operated native engine.

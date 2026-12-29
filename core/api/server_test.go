@@ -38,7 +38,9 @@ func TestEngineDiscoveryReturnsRegisteredEngines(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
 	}
-	var response struct{ Engines []platform.EngineInfo `json:"engines"` }
+	var response struct {
+		Engines []platform.EngineInfo `json:"engines"`
+	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil {
 		t.Fatal(err)
 	}
