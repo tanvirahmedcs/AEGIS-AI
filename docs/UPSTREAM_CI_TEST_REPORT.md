@@ -149,3 +149,35 @@ The latest workflow revision (commit `a03cc70917efd0db24de6b56d156f8855fabb998`)
 - Strix original Docker image build using the Strix checkout as Docker context, complete dpkg package inventory, tool-version probes, source/image SBOMs and Trivy source/image scans.
 
 The latest push-triggered run is queued behind the first ARTEX all-package race job. Its results are pending. The queued run is not evidence of a pass.
+
+
+## ARTEX isolated Go verification — completed
+
+[AEGIS run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945), job `ARTEX pinned Go build, static and integration tests` (`162422010311`) completed with **success** at the exact ARTEX pin.
+
+### Runner and services
+
+- OS: GitHub-hosted Ubuntu 24.04.
+- Go: `go1.26.12 linux/amd64` (from the pinned `go.mod`).
+- PostgreSQL: `16.16 (Debian 16.16-1.pgdg13+1)`, x86_64.
+- Test role: `artex` with SUPERUSER and test password; database `artextest`; SQL script database `artextest_sqlscripts`.
+- Checkout verified: `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`.
+
+### Completed checks
+
+All passed:
+- `gofmt` cleanliness.
+- `go mod tidy -diff`.
+- `go mod verify`.
+- `go build ./...`.
+- Darwin arm64, Darwin amd64 and Windows amd64 cross-builds.
+- `go vet ./...`.
+- SQL index database setup, apply, rollback, idempotence and unexpected-definition rejection.
+- `go test ./traffic/hookvm`.
+- Full all-package race suite: `go test -race -p 2 -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -timeout 20m ./...`.
+
+The race suite produced 52 successful package result lines (51 distinct package paths because `traffic/hookvm` was tested once directly and again in `./...`). Four packages were reported as `[no test files]`: `cmd/artex-android-surface`, `cmd/artex-archive-check`, `internal/testnet`, and `server/perm`. No `FAIL` or race-detector failure was present in the job log. The server package race tests completed in 528.037 seconds.
+
+The PostgreSQL log contained repeated lock-timeout messages for a row-locking query and an intentional `browser MCP row is read-only` trigger rejection. The test job nevertheless completed successfully; these log messages are recorded, not reclassified as failures.
+
+**Important limitation:** this first successful all-package race run did not execute the workflow's separate root-only permission/migration regressions. The four-shard upstream-equivalent matrix now includes those tests in `server-a`; its result is pending.
