@@ -227,3 +227,20 @@ Source SBOM generated: 786 package PURLs (593 npm, 170 Go, 23 GitHub); 589 licen
 ### ARTEX API contract extraction update
 
 The AST extractor has mapped 342 permission-enforced route registrations to 337 unique handler methods with no missing handler symbols. It identifies 7 dynamic route patterns, permissions, 146 query/path parameter reads, request type expressions for 56 routes, response/status expressions, DB-like calls and file-I/O indicators. This is **Source inspected**, not full request/response/side-effect verification. See [ARTEX_API_ENDPOINTS.md](ARTEX_API_ENDPOINTS.md) and its exact-pin artifact link.
+
+## Verification state update — 2026-12-29
+
+The matrix above describes native capabilities and intended integration; this execution evidence does **not** mean those capabilities are integrated into AEGIS.
+
+| Engine capability | Exact-pin native verification | AEGIS preservation/integration state |
+|---|---|---|
+| ARTEX Go service | Go 1.26.12 build, vet, cross-builds, SQL checks, hookvm, full race suite and four-shard/root regression matrix passed | Not implemented; no adapter |
+| ARTEX route handlers | AST extractor parsed 342 registrations, mapped 337/337 unique handler symbols; one discrepancy against older 343 inventory remains | Semantic contract incomplete; no adapter |
+| ARTEX source dependencies | Source SBOM generated; 786 package PURLs, 589 license records; Trivy source scan 0 dependency findings and 10 Dockerfile misconfigurations | Image-level scans pending; legal review incomplete |
+| Strix Python runtime | Python 3.12.16 lint/tests passed; Python 3.14.11 pytest 3,077 passed, 3 xfailed, 121 warnings | Not integrated; no adapter |
+| Strix TUI/viewer/wheel | TUI build/race, viewer build, wheel packaging/clean-install passed | Native surfaces verified; AEGIS dashboard not implemented |
+| Strix sandbox image | Original image built; SBOM and Trivy scans generated; 233 image findings, including 110 High | Not production-cleared; 7 Critical source-lock findings require remediation/disposition |
+| Strix dependency/license inventory | Python env SBOM and image SBOM generated; 2,062/5,697 image package components have extracted license metadata | Incomplete license coverage; legal review required |
+| Cross-engine task/finding/evidence/agent/model workflows | No AEGIS integration tests executed | Not implemented; Phase 1 not started |
+
+Do not change a row to “preserved” or “integrated” until the native interface is connected through an adapter and relevant acceptance tests pass.
