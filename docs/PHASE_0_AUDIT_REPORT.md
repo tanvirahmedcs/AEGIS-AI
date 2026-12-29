@@ -207,3 +207,41 @@ ARTEX source SBOMs are generated at the exact pin: 786 package PURLs, 589 extrac
 A Go AST extractor now runs against the pinned source and has generated a route/handler contract artifact: [run #52507677828](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828). It resolved 342 permission-wrapped API registrations to 337 unique handler methods with no missing symbols. It captures route expressions, permission, source location, request type expressions, query/path reads, status/response expressions, direct DB-like calls, file I/O, streaming indicators and goroutines.
 
 The extractor is a source inventory aid, not a semantic audit. Full request/response DTO resolution, transitive database/worker side effects and per-handler authorization/cancellation semantics remain incomplete. Phase 0 remains open.
+
+## Reconciled execution state — 2026-12-29
+
+The audit now has substantial exact-pin runtime and supply-chain evidence. This section supersedes older progress notes above that described the Go matrix, Strix image and SBOM generation as pending.
+
+### Completed at exact upstream pins
+
+| Workstream | Evidence | Status |
+|---|---|---|
+| ARTEX Go 1.26.12 native/module/cross-build/vet/SQL/hookvm checks | [AEGIS Go run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945) | Passed |
+| ARTEX full race suite and four-shard matrix | [AEGIS parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) | Passed |
+| ARTEX root-only permission/migration regressions | Same run, server-a shard | Passed |
+| ARTEX source CycloneDX/SPDX SBOM and Trivy source scan | [Artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892/artifacts/18139000205) | Generated and inspected |
+| ARTEX AST route/handler extraction | [Run #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322) | 342 registrations; 337/337 handler symbols mapped |
+| Strix Python 3.12.16 lint/tests, TUI, viewer and wheel | [Run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892) | Passed |
+| Strix Python 3.14.11 pytest | Same run | 3,077 passed, 3 xfailed, 121 warnings |
+| Strix original Docker image build | [Image job](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/job/162433128952) | Passed |
+| Strix image/source SBOMs and Trivy scans | [Image artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/artifacts/18136729116) | Generated and inspected |
+| Strix locked Python environment SBOM | [Artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682) | Generated and inspected |
+
+### Material supply-chain risks discovered
+
+- Strix source/lockfile scan: 7 Critical, 62 High, 54 Medium and 27 Low findings. Critical findings include AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0, confirmed present in the installed locked Python environment SBOM.
+- Strix image scan: 110 High, 103 Medium, 13 Low and 7 Unknown findings (233 total; no Critical in the image scan). 3,635 of 5,697 image package components lack extracted license metadata.
+- ARTEX source scan: 10 Dockerfile misconfigurations (3 High root-user findings and 7 Low missing-healthcheck findings), with 197 of 786 package PURLs lacking extracted license metadata. It reported zero dependency CVEs in this source scan only.
+- ARTEX main/runner/worker/egress-proxy image builds, package inventories and image scans remain pending in [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864).
+
+### Remaining Phase 0 blockers
+
+1. Reconcile the 343-route manual count with the AST extractor's 342 registrations (335 static patterns + 7 dynamic expressions).
+2. Complete ARTEX handler-by-handler DTO/validation/response/auth/object-ownership/DB/file/external-side-effect/SSE/cancellation mapping. The extractor is a syntax index, not a semantic contract.
+3. Complete ARTEX agent/tool/provider/CLI and migration inventories, including native side effects and exact integration dependencies.
+4. Complete Strix per-skill dependencies/credentials/network/filesystem/effects; all cloud command request/response/error schemas; full TUI protocol/viewer route/frontend event map; direct environment reads; and live browser/proxy/MCP contracts.
+5. Finish ARTEX service image builds and image-level SBOM/Trivy review; inspect corrected Strix package inventory and nmap probe.
+6. Review and disposition Critical/High dependency findings and incomplete license metadata before production use.
+7. No adapters exist yet: engine registry, task mapping, finding/evidence normalization, shared planner, model routing, dashboard, RBAC/scope enforcement and integration acceptance tests remain future implementation work.
+
+**Phase 0 remains OPEN. Phase 1 has not started.** No AEGIS adapter or cross-engine integration test has been implemented or passed. Native-engine verification is not an integration/parity claim.
