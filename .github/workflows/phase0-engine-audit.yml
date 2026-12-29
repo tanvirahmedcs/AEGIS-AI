@@ -313,7 +313,7 @@ jobs:
       - name: Build original image
         run: |
           set -euo pipefail
-          docker build --pull --progress=plain -f containers/Dockerfile -t strix-audit:1435efc strix-src > artifacts/docker-build.log 2>&1 || { tail -n 300 artifacts/docker-build.log; exit 1; }
+          docker build --pull --progress=plain -f strix-src/containers/Dockerfile -t strix-audit:1435efc strix-src > artifacts/docker-build.log 2>&1 || { tail -n 300 artifacts/docker-build.log; exit 1; }
           docker image inspect strix-audit:1435efc > artifacts/image-inspect.json
           docker run --rm --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="${binary:Package}\t${Version}\t${Architecture}\n" | sort; echo "=== tools ==="; go version; python3 --version; node --version; npm --version; uv --version; nmap --version | head -2; nuclei -version; subfinder -version; naabu -version; ffuf -V; gitleaks version; trivy --version; opengrep --version; caido-cli --version; agent-browser --version' > artifacts/container-package-inventory.txt 2>&1
       - name: Generate source and image SBOMs
