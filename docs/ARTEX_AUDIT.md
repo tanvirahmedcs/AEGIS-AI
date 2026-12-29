@@ -311,7 +311,7 @@ This is source-level scanning only. It is not a complete image SBOM, license cle
 
 The pinned AST extractor completed successfully: [run #52507677828](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828), [contract JSON artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507677828/artifacts/18139007347).
 
-It found 342 permission-wrapped API registrations, 337 unique `Server` handler methods and 100% handler-symbol resolution (no missing handler declarations). There are 335 literal patterns and 7 dynamic route expressions; 335 authenticated and 7 public. It captured query/path parameter reads for 146 routes, request type expressions for 56 routes, response/status expressions for 332/333, direct DB-like calls in 193 and file-I/O-like calls in 29. There are 26 stream-indicated handlers and 2 direct Go-statement handlers.
+It found 342 permission-wrapped API registrations, 337 unique `Server` handler methods and 100% handler-symbol resolution (no missing handler declarations). There are 335 literal patterns and 7 dynamic route expressions; 335 authenticated and 7 public. It captured query/path parameter reads for 146 routes, request type expressions for 56 routes, response/status expressions for 332/333, direct DB-like calls in 193 and file-I/O-like calls in 29. The first broad-substring pass flagged 26 stream candidates; after narrowing the detector to explicit event-stream markers, the latest extractor reports 3 streaming candidates and 2 direct Go-statement handlers. These candidates still require manual confirmation.
 
 The earlier 343 count included the root SPA fallback `/`; the 342 API count comprises 328 `server/server.go` registrations and 14 helper registrations. The outer `/api/` mux mount is infrastructure, not an API endpoint.
 
@@ -355,7 +355,7 @@ The corrected static extractor completed at the pinned ARTEX source. Latest succ
 
 Parsed permissions: 335 authenticated and 7 public. Parsed methods: GET 143, POST 118, DELETE 37, PUT 24 and PATCH 13.
 
-**Count reconciliation:** the older manual endpoint inventory reported 343 entries (328 in `server.go` and 15 helper-file entries). The AST extractor recognizes 342 registrations. The remaining one-entry difference is unresolved and must be reconciled before declaring route-count completeness. The seven dynamic expressions are retained as expressions, not falsely expanded into concrete paths.
+**Count reconciliation:** 342 permission-wrapped API registrations (328 in `server.go`, 14 in helper files) plus one SPA fallback route outside the API permission wrapper explain the older 343 total HTTP route-entry count. The AST extractor covers the 342 API registrations. The seven dynamic expressions are retained as expressions, not falsely expanded into concrete paths.
 
 **Extractor limitations:** these are syntax-derived hints, not complete API contracts. Request-type hints do not prove all validation branches; response/status expressions are heuristic call-site captures, not normalized response schemas. DB-like/file-I/O references do not prove transaction boundaries, indirect side effects or external writes. The three streaming markers are candidates for manual confirmation, not proof of SSE framing/reconnect/cancellation semantics. Object ownership, tenant boundaries, scope enforcement and rate limits still require handler-by-handler review.
 
