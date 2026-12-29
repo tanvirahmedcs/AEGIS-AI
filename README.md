@@ -49,6 +49,8 @@ No ARTEX or Strix adapter is implemented and no assessment execution is exposed 
 - [ARTEX audit](docs/ARTEX_AUDIT.md)
 - [ARTEX image scan report](docs/ARTEX_IMAGE_SCAN_REPORT.md)
 - [Strix audit](docs/STRIX_AUDIT.md)
+- [Strix runtime surface inventory](docs/STRIX_RUNTIME_SURFACE.md)
+- [Strix agent tool registry](docs/STRIX_AGENT_TOOL_REGISTRY.md)
 - [Strix TUI and viewer audit](docs/STRIX_TUI_VIEWER_AUDIT.md)
 - [Strix skill inventory](docs/STRIX_SKILL_INVENTORY.md)
 - [Strix Cloud command contract](docs/STRIX_CLOUD_COMMANDS.md)
