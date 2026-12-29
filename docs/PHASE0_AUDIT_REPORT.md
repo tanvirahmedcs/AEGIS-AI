@@ -139,4 +139,4 @@ Phase 0 remains **IN PROGRESS**. The compatibility report is committed, but hand
 
 ## Latest upstream CI evidence
 
-The detailed exact-pin workflow/job results are in [UPSTREAM_CI_TEST_REPORT.md](PHASE_0_AUDIT_REPORT.md). Strix pytest passed with 3,077 passed, 3 xfailed and 121 warnings on each CI Python version; ARTEX govulncheck reported no vulnerabilities, while its Go test/build jobs were skipped by path filters. Local builds/tests and Strix Docker/SBOM work remain pending.
+The detailed exact-pin workflow/job results are in [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md). Strix pytest passed with 3,077 passed, 3 xfailed and 121 warnings on each CI Python version; ARTEX govulncheck reported no vulnerabilities, while its Go test/build jobs were skipped by path filters. Local builds/tests and Strix Docker/SBOM work remain pending.
