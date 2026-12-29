@@ -38,7 +38,7 @@ jobs:
           import json
           from pathlib import Path
           data = json.loads(Path("artifacts/strix-runtime-surface.json").read_text())
-          print("direct env reads:", len(data["direct_literal_env_reads_outside_settings"]))
+          print("direct env reads:", len(data["direct_literal_env_reads_outside_config"]))
           print("dynamic env accesses:", len(data["dynamic_environment_accesses"]))
           print("Go env reads:", len(data["go_environment_reads"]))
           print("tool candidates:", len(data["tool_decorator_and_factory_call_candidates"]))
