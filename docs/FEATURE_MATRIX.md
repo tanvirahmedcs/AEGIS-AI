@@ -198,3 +198,8 @@ The exact pinned ARTEX Go 1.26.12 build/static/SQL integration checks and full a
 - Strix Python 3.12 lint/test stage: passed in the current run; remaining TUI, viewer and wheel steps were still running at last poll.
 - Strix Docker image: original image build passed; source/image SBOM and Trivy steps were still running.
 - ARTEX race matrix: `other` and `traffic-db` shards passed in the current parallel run; `server-a` and `server-b` remained in progress. Root-only tests are in `server-a`.
+
+
+### Strix image supply-chain verification update
+
+The original pinned Strix Docker image build is **Locally reproduced — passed**. Syft image CycloneDX SBOM and Trivy image/source reports were generated and inspected. The image scan found 233 findings (0 Critical, 110 High, 103 Medium, 13 Low, 7 Unknown); source lockfile scan found 7 Critical plus 62 High. License metadata coverage is partial (2,062/5,697 image package entries). The separate Python environment SBOM is pending. See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md).
