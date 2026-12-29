@@ -395,7 +395,7 @@ Results:
 - **337** unique handler methods; all 337 resolve to a source declaration (no missing handlers).
 - **335** literal/static route patterns and **7** dynamic route expressions.
 - Permission counts: **335 authenticated**, **7 public**.
-- **56** handlers expose a request type or request struct through the extractor; **8** named DTOs have their struct fields separately enumerated. Inline request struct definitions are retained in `request_types`.
+- **56** route registrations expose a request type or request struct through the extractor; **8** named DTOs have their struct fields separately enumerated. Inline request struct definitions are retained in `request_types`.
 - Query/path parameter reads found in **146** routes.
 - Response/status expressions found in 332/333 routes (raw AST expressions, not a normalized status-code contract).
 - Direct DB-like calls found in 193 handlers; file-I/O-like calls in 29.
