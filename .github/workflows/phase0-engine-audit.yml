@@ -1,0 +1,191 @@
+name: Phase 0 pinned engine audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase0-engine-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase0-engine-audit
+  cancel-in-progress: false
+
+jobs:
+  artex-go:
+    name: ARTEX pinned Go build, static and integration tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ARTEX_PG_DSN: postgres://artex:testpass@localhost:5432/artextest?sslmode=disable
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: BaaRai/ARTEX
+          ref: 80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091
+          path: artex-src
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: artex-src/go.mod
+      - name: Verify pin and provision PostgreSQL
+        run: |
+          set -euo pipefail
+          test "$(git -C artex-src rev-parse HEAD)" = "80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091"
+          go version
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE artex WITH LOGIN SUPERUSER PASSWORD 'testpass'"
+          PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE artextest OWNER artex"
+          PGPASSWORD=testpass psql -h localhost -U artex -d artextest -v ON_ERROR_STOP=1 -c 'SELECT version()'
+      - name: Upstream go-checks commands
+        working-directory: artex-src
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l $(git ls-files '*.go'))"
+          go mod tidy -diff
+          go mod verify
+          go build ./...
+          GOOS=darwin GOARCH=arm64 go build ./...
+          GOOS=darwin GOARCH=amd64 go build ./...
+          GOOS=windows GOARCH=amd64 go build ./...
+          go vet ./...
+          PGPASSWORD=testpass psql -h localhost -U artex -d artextest -v ON_ERROR_STOP=1 -c 'CREATE DATABASE artextest_sqlscripts'
+          export SQL_DSN=postgres://artex:testpass@localhost:5432/artextest_sqlscripts?sslmode=disable
+          go run ./.github/scripts/setup-index-db.go
+          psql "$SQL_DSN" -v ON_ERROR_STOP=1 -f scripts/sql/20261115-task-query-indexes.sql
+          psql "$SQL_DSN" -v ON_ERROR_STOP=1 -f scripts/sql/20261115-task-query-indexes.rollback.sql
+          index=scripts/sql/asset-ip-inet-index.sql
+          psql "$SQL_DSN" -v ON_ERROR_STOP=1 -f "$index"
+          psql "$SQL_DSN" -v ON_ERROR_STOP=1 -c 'DROP INDEX CONCURRENTLY idx_av2_ip_inet'
+          psql "$SQL_DSN" -v ON_ERROR_STOP=1 -c 'CREATE INDEX idx_av2_ip_inet ON assets(id)'
+          if psql "$SQL_DSN" -f "$index" 2>index-error.log; then exit 1; fi
+          grep -q 'invalid or has an unexpected definition' index-error.log
+          go test ./traffic/hookvm
+      - name: Full Go race test suite
+        working-directory: artex-src
+        run: go test -race -p 2 -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -timeout 20m ./...
+
+  strix-ci:
+    name: Strix Python, TUI, viewer and wheel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify pinned revision
+        run: test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+      - uses: ./strix-src/.github/actions/setup-python-env
+        with:
+          python-version: '3.12'
+      - name: Python lint and tests
+        working-directory: strix-src
+        run: |
+          uv lock --check
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+          uv run --frozen mypy strix/
+          uv run --frozen bandit -r strix/ -c pyproject.toml
+          uv run --frozen pytest -q
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: strix-src/strix/interface/tui/go.mod
+          cache-dependency-path: strix-src/strix/interface/tui/go.sum
+      - name: TUI build and race tests
+        working-directory: strix-src/strix/interface/tui
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/strix-tui
+          go test -race ./...
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: strix-src/strix/interface/viewer/frontend/package-lock.json
+      - name: Viewer build
+        working-directory: strix-src/strix/interface/viewer/frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git -C "$GITHUB_WORKSPACE/strix-src" diff --exit-code --stat -- strix/interface/viewer/static
+          test -z "$(git -C "$GITHUB_WORKSPACE/strix-src" status --porcelain -- strix/interface/viewer/static)"
+      - name: Wheel build and clean install smoke test
+        working-directory: strix-src
+        run: |
+          uv build --wheel
+          uv run --frozen python - <<'PY'
+          import glob, zipfile
+          (wheel,) = glob.glob("dist/*.whl")
+          names = zipfile.ZipFile(wheel).namelist()
+          assert "strix/bin/strix-tui" in names, names
+          assert "strix/interface/viewer/static/index.html" in names, names
+          assert not any(n.startswith("strix/interface/viewer/frontend/") for n in names)
+          assert not any(n.startswith("strix/interface/tui/cmd/") for n in names)
+          PY
+          uv venv --python 3.12 /tmp/strix-smoke
+          uv pip install --python /tmp/strix-smoke/bin/python dist/*.whl
+          /tmp/strix-smoke/bin/strix --version
+          /tmp/strix-smoke/bin/strix --help >/dev/null
+          /tmp/strix-smoke/bin/python -c "import google.auth.transport.requests, boto3"
+
+  strix-image-sbom:
+    name: Strix original Docker image, SBOM and vulnerability scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: usestrix/strix
+          ref: 1435efc26a73d0fcf7f8f2e572c610980716d71d
+          path: strix-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify pin and runner
+        run: |
+          set -euo pipefail
+          test "$(git -C strix-src rev-parse HEAD)" = "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+          mkdir -p artifacts
+          uname -a > artifacts/runner.txt
+          docker version >> artifacts/runner.txt
+          docker info >> artifacts/runner.txt
+      - name: Build original image
+        run: |
+          set -euo pipefail
+          docker build --pull --progress=plain -f strix-src/containers/Dockerfile -t strix-audit:1435efc .
+          docker image inspect strix-audit:1435efc > artifacts/image-inspect.json
+          docker run --rm --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="${binary:Package}\t${Version}\t${Architecture}\n" | sort; echo "=== tools ==="; go version; python3 --version; node --version; npm --version; uv --version; nmap --version | head -2; nuclei -version; subfinder -version; naabu -version; ffuf -V; gitleaks version; trivy --version; opengrep --version; caido-cli --version; agent-browser --version' > artifacts/container-package-inventory.txt 2>&1
+      - name: Generate source and image SBOMs
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o cyclonedx-json > artifacts/strix-source.cdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/strix-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o spdx-json > artifacts/strix-source.spdx.json
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft:v1.20.0 strix-audit:1435efc -o cyclonedx-json > artifacts/strix-image.cdx.json
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 image --scanners vuln,misconfig --format json --output /out/trivy-image.json strix-audit:1435efc
+      - name: Upload image, package and SBOM evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-image-supply-chain
+          path: artifacts/
+          if-no-files-found: warn
