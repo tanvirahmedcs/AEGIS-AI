@@ -115,3 +115,24 @@ No commands above were executed locally in this audit. Source inspection is not 
 
 
 The AEGIS end-to-end acceptance suite remains a specification only: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md). No integration tests were executed.
+
+
+## AEGIS-controlled isolated audit workflow — first execution
+
+The repository now contains `.github/workflows/phase0-engine-audit.yml`. It provisions ephemeral `ubuntu-24.04` GitHub-hosted runners, checks out the exact upstream SHAs with credentials disabled, and defines ARTEX Go/PostgreSQL checks, Strix Python/TUI/viewer/wheel checks, and Strix Docker/SBOM/scanner steps. It uses no deployment secrets.
+
+### Run #1
+
+- Run: [AEGIS workflow run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945)
+- AEGIS workflow commit: `11a4f73ddee739671bb1ec8afe27372a87c52d1a`
+- Runner: GitHub-hosted Ubuntu 24.04.
+- ARTEX checkout: exact pin `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`.
+- ARTEX PostgreSQL setup and all Go check commands completed successfully: `gofmt`, `go mod tidy -diff`, `go mod verify`, native build, Darwin arm64/amd64 and Windows amd64 cross-builds, `go vet`, SQL index setup/apply/rollback/invalid-definition tests and `go test ./traffic/hookvm`.
+- ARTEX full `go test -race -p 2 -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -timeout 20m ./...` was still running at the last status poll. No result is claimed until the job completes.
+- Strix Python job failed before tests because the initial workflow invoked its upstream composite setup action from the AEGIS root, where no `pyproject.toml` exists. This is an AEGIS workflow working-directory error, not a Strix test failure.
+- Strix image job failed before image build because the initial workflow passed the AEGIS root as Docker context; `containers/docker-entrypoint.sh` was therefore absent. This is an AEGIS workflow context error, not an upstream Dockerfile failure.
+- No SBOM or vulnerability scan was generated in run #1.
+
+### Corrective workflow revision
+
+The workflow was corrected to run Python/uv setup and `uv sync --frozen` from the Strix checkout directory and to use the Strix checkout as the Docker build context. The corrected workflow is committed as `bf8706ed392f587f07f2a9401ce991501129d240`; its push-triggered run is queued behind run #1. The run result must be added here after completion. Do not count run #1's Strix job failures as upstream compatibility failures.
