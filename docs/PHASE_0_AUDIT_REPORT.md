@@ -50,3 +50,28 @@ An actual Git clone attempt failed with DNS resolution error. Therefore neither 
 ## Phase 0 decision
 
 **Not complete. Do not begin Phase 1.** Complete source contracts and run pinned builds/tests/SBOM in a dedicated Ubuntu 24.04 environment. Explicitly disposition any impossible checks and reconcile every capability before requesting sign-off.
+
+
+## Upstream-hosted CI results discovered (exact pinned commits)
+
+The audit queried GitHub Actions runs by the exact pinned commit SHA and inspected job/step summaries.
+
+| Engine/workflow | Run | Actual results | Limitations |
+|---|---:|---|---|
+| ARTEX CI | #7194 | Shell job, web extension checks/build, and govulncheck passed. | Go test/build/check jobs and several conditional jobs skipped. Partial verification only. |
+| Strix CI | #1302 | Lint, pytest on Python 3.12/3.14, TUI build/vet/race tests, viewer build and wheel checks passed. | Does not verify Docker image, SBOM, complete skill behavior or AEGIS integration. |
+| Strix Binary | #189 | TUI sidecar build, PyInstaller build, CLI version and provider dependency checks passed. | Does not verify Docker image or every provider in live scans. |
+
+Links: [ARTEX #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424), [Strix #1302](https://github.com/usestrix/strix/actions/runs/51636809258), [Strix Binary #189](https://github.com/usestrix/strix/actions/runs/51636809054).
+
+**Important distinction:** local execution remains blocked and no local tests ran. The upstream CI results are genuine remote execution evidence for the exact pins and should be cited as such. ARTEX Go jobs were skipped, not passed. Strix's listed CI jobs passed, but container/SBOM/skill-contract gates remain open.
+
+### Updated completion assessment
+
+- Exact pin identity: verified.
+- Strix CI build/test/packaging surfaces listed above: verified by upstream CI.
+- ARTEX shell/web/security scan surfaces listed above: verified by upstream CI; Go runtime suite remains unverified because skipped.
+- Full handler-level contracts and full engine inventories: incomplete.
+- Docker image and resolved security binary inventory: blocked.
+- SBOM and comprehensive license/advisory inventory: incomplete/blocked.
+- Local reproducibility in a dedicated Ubuntu 24.04 environment: pending.
