@@ -266,7 +266,7 @@ Trivy 0.76.1 reported:
 - Worker: 7 Critical, 190 High, 389 Medium, 330 Low, 59 Unknown (975; 494 unique IDs).
 - Egress proxy: 1 Critical, 11 High, 108 Medium, 99 Low, 12 Unknown (231; 132 unique IDs).
 
-The main image has 34 unique Critical CVE IDs. The smaller images share zlib `CVE-2023-45853`; worker also has Critical LMDB, SQLite, libxml2 and OpenSSH findings. Per-image SBOM/license metadata and exact image IDs are in [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). The text dpkg inventory had no package rows; Syft SBOMs are valid, and a corrected dpkg inventory assertion is pending.
+The main image has 34 unique Critical CVE IDs. The smaller images share zlib `CVE-2023-45853`; worker also has Critical LMDB, SQLite, libxml2 and OpenSSH findings. Per-image SBOM/license metadata and exact image IDs are in [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md). The dpkg inventory correction passed in [run #11](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509000703), capturing 537/106/178/91 package rows for main/runner/worker/egress proxy. Direct package inventory is now complete for this image snapshot.
 
 **This is a material production blocker.** Phase 0 remains open until findings are triaged and images are rebuilt or documented exceptions are approved. AEGIS adapters and Phase 1 remain unstarted.
 
