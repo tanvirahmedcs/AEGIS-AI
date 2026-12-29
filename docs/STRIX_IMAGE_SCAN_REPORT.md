@@ -130,3 +130,21 @@ A second exact-pin build/scan completed in [parallel audit run #7](https://githu
 - The root-user nmap probe still returns `/usr/lib/nmap/nmap: Operation not permitted`. Nmap is installed in the package inventory; this is an observed container runtime/capability limitation, not evidence that nmap is absent. The image tool-version probe captured Go, Python, Node, npm, uv, Nuclei, Subfinder, ffuf, Gitleaks, Trivy, Opengrep, Caido CLI, agent-browser, sqlmap and other installed tool versions.
 
 Because Kali Rolling and several Dockerfile tool installs are mutable, the latest image ID and package inventory are a build-time snapshot, not a reproducible registry digest. The image remains not production-cleared.
+
+
+## Corrected resolved-package and binary inventory
+
+The subsequent corrected probe in [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509000703), artifact [strix-image-supply-chain](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509000703/artifacts/18140093859), fixed the dpkg-query shell quoting. It captured **932 resolved Debian/Kali package rows**, matching the 932 Debian package PURLs in the image SBOM. The package list includes, among others:
+- Kali 2026.4; Nmap package `7.993+dfsg-1kali1`.
+- Chromium `156.0.8078.149-1`.
+- Node.js `24.24.0+dfsg+~cs24.19.4-2`; npm `12.2.3+ds1-1`.
+- Go package `2:1.27~1`; runtime version reported by govulncheck is `go1.27.5`.
+- Python 3.14.11 runtime; Kali `python3` package version `3.14.8-1`.
+- ffuf `2.3.0-1`; Nuclei `3.11.1-0kali1`; Subfinder `2.17.0-0kali1`; Naabu `2.7.0-0kali1`.
+- sqlmap `1.10.12-1`; jq `1.8.2-1`; curl `8.24.0~rc2-1`; Git `2.53.0-1`; CA certificates `20261130`.
+
+The runtime probes also captured Gospider `v1.1.6`, Gitleaks `8.30.1`, Trivy `0.76.1`, Opengrep `1.31.0`, Caido CLI `0.56.0`, agent-browser `0.26.0`, and Ncat `7.993`. The `adb` command was not found.
+
+**Nmap remains a blocker:** `nmap --version` failed with `/usr/lib/nmap/nmap: Operation not permitted` both as the default `pentester` user and as root without added capabilities. The follow-up probe with explicit `NET_RAW`/ `NET_ADMIN` capabilities is still pending. The image contains Nmap package files, but successful execution in the sandbox runtime is not yet demonstrated.
+
+The first version-probe script used `go --version` and `ffuf --version`, which are not the correct flags; the corrected probe workflow now uses `go version` and `ffuf -V`. Do not rely on the first probe's missing version output.
