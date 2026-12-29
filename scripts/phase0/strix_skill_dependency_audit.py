@@ -84,8 +84,8 @@ def main() -> int:
     out=Path(args.out);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(output,indent=2,sort_keys=True)+"\n")
     print(f"built-in skill docs={len(builtins)} top-level packs={len(packs)} total docs={len(results)}")
-    print(f"docs with env variable refs={sum(bool(x[\"environment_variable_refs\"]) for x in results)}")
-    print(f"docs mentioning known binaries={sum(bool(x[\"mentioned_binaries\"]) for x in results)}")
+    print(f"docs with env variable refs={sum(bool(x['environment_variable_refs']) for x in results)}")
+    print(f"docs mentioning known binaries={sum(bool(x['mentioned_binaries']) for x in results)}")
     print(f"docs with install commands={sum(bool(x['install_commands']) for x in results)}")
     return 0
 
