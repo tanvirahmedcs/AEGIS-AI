@@ -291,7 +291,7 @@ See [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md) and [STRIX_IMAGE_SCAN_REP
 
 All four pinned ARTEX service images built successfully in AEGIS parallel audit [run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864). Syft 1.20.0 CycloneDX SBOMs and Trivy 0.76.1 scans were generated and inspected. Artifact: [ARTEX image evidence](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139321524).
 
-The main image has 55 Critical and 1,230 High findings; worker has 7 Critical; runner and egress proxy each have 1 Critical. Main has 34 distinct Critical CVE IDs. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) for complete per-image counts, unique CVEs, SBOM license coverage and triage notes. The image builds passed; security clearance did not. The accompanying dpkg text exports were malformed and are being corrected, while Syft SBOMs remain valid.
+The main image has 55 Critical and 1,230 High findings; worker has 7 Critical; runner and egress proxy each have 1 Critical. Main has 34 distinct Critical CVE IDs. See [ARTEX_IMAGE_SCAN_REPORT.md](ARTEX_IMAGE_SCAN_REPORT.md) for complete per-image counts, unique CVEs, SBOM license coverage and triage notes. The image builds passed; security clearance did not. The accompanying dpkg text exports were corrected and validated in [run #11](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509000703); direct package counts are 537/106/178/91 for main/runner/worker/egress proxy.
 
 ## Strix Cloud request-contract extraction — 2026-12-29
 
