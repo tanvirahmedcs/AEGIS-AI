@@ -56,3 +56,5 @@ No ARTEX or Strix adapter is implemented. No assessment execution is exposed. Au
 - [Pinned dependency inventory](docs/DEPENDENCY_INVENTORY.md)
 - [Audit environment specification](docs/AUDIT_ENVIRONMENT.md)
 - [Upstream compatibility policy](docs/UPSTREAM_COMPATIBILITY_POLICY.md)
+
+- [Integration acceptance tests](docs/INTEGRATION_ACCEPTANCE_TESTS.md)
