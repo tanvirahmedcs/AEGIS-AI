@@ -37,7 +37,7 @@ jobs:
       - name: Record resolved packages and binary versions
         run: |
           set -euo pipefail
-          docker run --rm --user root --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="${binary:Package}\t${Version}\t${Architecture}\n" | sort' > artifacts/dpkg-packages.txt
+          docker run --rm --user root --entrypoint bash strix-audit:1435efc -lc 'cat /etc/os-release; dpkg-query -W -f="\${binary:Package}\t\${Version}\t\${Architecture}\n" | sort' > artifacts/dpkg-packages.txt
           docker run --rm --entrypoint bash strix-audit:1435efc -lc '
             for cmd in go python3 node npm uv nmap nuclei subfinder naabu ffuf gitleaks trivy opengrep caido-cli agent-browser katana httpx gospider interactsh-client govulncheck sqlmap chromium adb ncat aws az gcloud dirsearch docker hashcat helm john kubectl playwright terraform openssl jq curl git; do
               if command -v "$cmd" >/dev/null 2>&1; then
