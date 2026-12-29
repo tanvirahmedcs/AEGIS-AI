@@ -75,3 +75,14 @@ Links: [ARTEX #7194](https://github.com/BaaRai/ARTEX/actions/runs/52473663424), 
 - Docker image and resolved security binary inventory: blocked.
 - SBOM and comprehensive license/advisory inventory: incomplete/blocked.
 - Local reproducibility in a dedicated Ubuntu 24.04 environment: pending.
+
+
+## Dependency-lock and advisory extraction
+
+Added [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md):
+- ARTEX pinned `go.mod`: 87 direct/indirect requirement entries; `go.sum`: 238 checksum entries across 117 unique module paths.
+- Strix pinned `uv.lock`: 128 package records. Multiple versions of some package names are retained due to marker/platform resolution. The lock contains no license fields.
+- ARTEX's exact-pin govulncheck workflow ran with Go 1.27.5 and reported “No vulnerabilities found.” This does not replace complete license and SBOM generation.
+- Strix pytest outputs: 3,077 passed, 3 xfailed and 121 warnings on both Python 3.12.16 and 3.14.11.
+
+No SBOM has been generated and no full transitive license/advisory scan has been performed. Exact resolved dependency records are documented, but this is not an SBOM.
