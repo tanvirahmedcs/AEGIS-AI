@@ -222,3 +222,8 @@ A locked CPython 3.12.16 environment SBOM is now generated. It contains 138 pack
 ### ARTEX source SBOM update
 
 Source SBOM generated: 786 package PURLs (593 npm, 170 Go, 23 GitHub); 589 license records, 197 missing. Trivy source scan found zero dependency vulnerabilities but 10 Dockerfile misconfigurations (3 High root-user findings, 7 Low missing-healthcheck findings). ARTEX image builds and image-level scans remain pending.
+
+
+### ARTEX API contract extraction update
+
+The AST extractor has mapped 342 permission-enforced route registrations to 337 unique handler methods with no missing handler symbols. It identifies 7 dynamic route patterns, permissions, 146 query/path parameter reads, request type expressions for 56 routes, response/status expressions, DB-like calls and file-I/O indicators. This is **Source inspected**, not full request/response/side-effect verification. See [ARTEX_API_ENDPOINTS.md](ARTEX_API_ENDPOINTS.md) and its exact-pin artifact link.
