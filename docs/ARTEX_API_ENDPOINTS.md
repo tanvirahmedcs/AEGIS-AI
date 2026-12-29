@@ -404,3 +404,19 @@ Results:
 **Count reconciliation:** the earlier 343 count included the root SPA fallback `root.HandleFunc("/")` in addition to the 342 `s.handle` API routes. `root.Handle("/api/", api)` is an outer mux mount, not a separate API handler. The 342 count is the permission-enforced API route inventory; the root fallback is not an API endpoint. The 342 routes are 328 in `server/server.go` plus 14 in helper files (`finding_traffic.go` 7, `sharedbrowser_api.go` 5, `side_questions.go` 2).
 
 **Limitations:** AST extraction is a static inventory, not execution or full semantic review. It does not reliably resolve every imported request type, every indirect helper side effect, all database transactions, all response DTOs, status-code branches or cancellation semantics. The request/response and side-effect contracts still need handler-by-handler review; do not treat this artifact as complete API parity.
+
+## AST extractor reconciliation — 2026-12-29
+
+The latest exact-pin extraction completed in [AEGIS run #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322); machine-readable artifact: [artex-handler-contracts](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52507971322/artifacts/18139940006).
+
+- 342 parsed route registrations: 335 static patterns and 7 dynamic expressions.
+- 337 unique handler symbols; 337/337 resolve to a source declaration; no missing symbols among parsed entries.
+- Permission expressions: 335 authenticated and 7 public.
+- Method counts: GET 143, POST 118, DELETE 37, PUT 24, PATCH 13.
+- Request-type hints on 56 routes; 81 request fields explicitly extracted from 8 route handlers.
+- Query/path parameter reads on 146 routes (228 reads).
+- Response-expression hints on 333 routes (1,332 expressions); status-expression hints on 332 routes (998 expressions).
+- DB-like call references on 193 routes (385 references); file-I/O references on 29 routes (83 references).
+- Two async markers and three streaming candidates after fixing a false-positive substring heuristic.
+
+This AST report is a static syntax index, not a semantic contract. It does not establish full DTO validation, normalized response schemas, transaction boundaries, indirect side effects, object/tenant authorization, or complete SSE event/reconnect/cancel behavior. The older manual count of 343 differs by one and still requires source-level reconciliation.
