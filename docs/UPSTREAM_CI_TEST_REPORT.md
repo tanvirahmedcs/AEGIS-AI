@@ -136,3 +136,16 @@ The repository now contains `.github/workflows/phase0-engine-audit.yml`. It prov
 ### Corrective workflow revision
 
 The workflow was corrected to run Python/uv setup and `uv sync --frozen` from the Strix checkout directory and to use the Strix checkout as the Docker build context. The corrected workflow is committed as `bf8706ed392f587f07f2a9401ce991501129d240`; its push-triggered run is queued behind run #1. The run result must be added here after completion. Do not count run #1's Strix job failures as upstream compatibility failures.
+
+
+## Current corrected workflow definition
+
+The latest workflow revision (commit `a03cc70917efd0db24de6b56d156f8855fabb998`) includes:
+- ARTEX native/module/cross-build/vet/SQL/hookvm checks.
+- ARTEX four upstream-equivalent race shards (`server-a`, `server-b`, `traffic-db`, `other`) with server test partition completeness/disjointness checks and root-only permission/migration regression tests.
+- ARTEX source CycloneDX/SPDX SBOM and Trivy filesystem scan.
+- Strix Python 3.12 lint/tests, TUI race/build, Node 24 viewer build and wheel smoke test.
+- Strix Python 3.14 pytest reproduction.
+- Strix original Docker image build using the Strix checkout as Docker context, complete dpkg package inventory, tool-version probes, source/image SBOMs and Trivy source/image scans.
+
+The latest push-triggered run is queued behind the first ARTEX all-package race job. Its results are pending. The queued run is not evidence of a pass.
