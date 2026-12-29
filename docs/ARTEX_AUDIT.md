@@ -116,3 +116,55 @@ All commands and dependencies above are **Source inspected**. They have **not be
 - **Blocked:** pinned Go build/test/race matrix locally, due missing Go 1.26.12, PostgreSQL service and outbound dependency access in current runner.
 
 The detailed cross-engine integration acceptance suite is [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md). ARTEX Go job commands and prerequisites are recorded above and in [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md).
+
+
+## ARTEX route-to-source mapping and handler contract status
+
+The pinned `server/server.go` contains 328 `s.handle(mux, method+pattern, permission, handler)` registrations. The additional route-helper registrations bring the repository route-registration inventory to 343. The `s.handle` wrapper rejects a registration with no permission; `perm.Public` routes are public and `perm.Authenticated` routes require a resolved principal. Unknown/missing permission is denied. This is a route gate, not a substitute for handler-level object/tenant/scope checks.
+
+Source-file mapping confirmed from pinned handler declarations includes:
+- Authentication and principal: `server/auth.go`, `server/principal.go`.
+- Task lifecycle, task status, chat, reports, stats and core streaming: `server/server.go`, `server/task_list.go`, `server/task_control.go`, `server/task_metadata.go`, `server/task_outcome.go`, `server/task_resolution.go`.
+- Task archive/restore, categories, templates, credentials, asset links and egress: `server/task_archives.go`, `server/task_categories.go`, `server/task_templates.go`, `server/task_credentials.go`, `server/task_assets.go`, `server/task_egress.go`.
+- Scope, goals, constraints, coverage and target posture: `server/constraints_api.go`, `server/goals_api.go`, `server/coverage_frontier.go`, `server/target_gate_posture.go`, `server/server.go`.
+- Findings, finding groups, retests, traffic lineage and verification: `server/findings_groups.go`, `server/finding_retests.go`, `server/finding_workflow.go`, `server/server.go`.
+- Traffic, HTTP sessions, HAR, rewrite, hooks and interception: `server/traffic_ingest.go`, `server/traffic_sessions.go`, `server/traffic_har.go`, `server/traffic_rewrite.go`, `server/traffic_hooks.go`, `server/intercept.go`, `server/task_intercept.go`, `server/asset_intercept.go`.
+- LLM profile/policy/context, usage and command logs: `server/llmpool.go`, `server/llm_policy_preview.go`, `server/llm_context.go`, `server/commands.go`, `server/server_mgmt.go`.
+- Tool/MCP/skill and profile management: `server/server_mgmt.go`, `server/customtool.go`, `server/mcp_lazy.go`, `server/mcpdiscover.go`, `server/skill_gaps.go`, `server/skill_usage.go`.
+- Notifications, bridge and integrations: `server/notify_api.go`, `server/chatbridge_api.go`, `server/sync_scopesentry.go`.
+- DNS/SSRF, proxy, readiness and worker memory: `server/dnslog.go`, `server/ssrf_verification.go`, `server/proxy_pool.go`, `server/proxy_check.go`, `server/ready.go`, `server/sandbox.go`.
+
+This is a **handler-to-file map**. It does not yet document every handler's JSON DTO, validation, status/error contract, database transaction/side effects, stream framing, async queue behavior or cancellation semantics. Those remain **Not verified** at handler granularity; do not mark all 343 routes fully audited.
+
+## ARTEX LLM provider interface
+
+Pinned `agent/provider.go` defines an ARTEX-owned `agent.Config` adapter over Norma's `llm.Provider` interface. Environment formats are:
+- `anthropic` (inferred from `ANTHROPIC_API_KEY` if provider unset);
+- `openai` (inferred from `OPENAI_API_KEY` if provider unset);
+- `openai-responses`;
+- `ollama` (local, keyless; defaults to `http://127.0.0.1:11434/v1`);
+- `bedrock-gateway` (requires explicit base URL and ARTEX LLM API key; optional custom headers).
+
+Environment fields include `ARTEX_LLM_PROVIDER`, `ARTEX_LLM_MODEL`, `ARTEX_LLM_BASE_URL`, `ARTEX_LLM_PROXY`, `ARTEX_LLM_STREAM`, `ARTEX_LLM_API_KEY`, `ARTEX_LLM_CUSTOM_HEADERS`, `ANTHROPIC_API_KEY`, and `OPENAI_API_KEY`. Config also carries context-window, thinking type, reasoning effort, output token field, extra request body, session affinity header, user agent, request timeout, transport/redirect guard and per-layer retry controls. Server-managed LLM profiles, health registry and ordered `llmpool.Pool` failover wrap providers; this is broader than one environment-selected provider.
+
+Provider integration strategy: preserve the native provider abstraction and profile/failover behavior behind an AEGIS adapter. Do not flatten it to a single model URL or assume all formats share identical request, streaming, retry or credential semantics.
+
+## ARTEX executable/CLI contracts (pinned `cmd/*`)
+
+| Executable | Invocation/configuration contract observed |
+|---|---|
+| `artex` | Standard flags include `-addr`, `-data`, `-proxy`, `-exec-uid`, `-exec-gid`, shared-browser/headed/lock-timeout options, development no-isolation flag, secret rotation flags, egress-scope export flags and VEDAS catalog inspection/paging flags. Also reads `ARTEX_TRUSTED_PROXIES`, `ARTEX_FRAME_ANCESTORS`, `EGRESS_MODE`, config/database/skill/key-dir variables. |
+| `artex-adb` | Pass-through adb shim; no own flag parser. Reads `ARTEX_ADB_ENDPOINT`, `ARTEX_ADB_SERIAL`, `ARTEX_ADB_PROXY` then `ALL_PROXY`/lowercase alias. Starts task-scoped broker and uses pinned real adb binary. |
+| `artex-adb-broker` | Flags `-listen` (loopback default 127.0.0.1:5037), `-endpoint`, `-proxy`, `-serial`; endpoint/serial default from sandbox env. |
+| `artex-adb-relay` | Flags `-listen`, `-endpoint`, `-proxy`; endpoint from `ARTEX_ADB_ENDPOINT`; proxy may use `ALL_PROXY`. |
+| `artex-android-surface` | Flags `-o`, `-pretty`; exactly one APK positional argument; emits parsed Android surface JSON. |
+| `artex-archive-check` | No CLI flags; uses archive-store environment configuration to create temporary object, upload, download with full SHA-256 verification, then delete. |
+| `artex-egress-proxy` | No conventional flags; configured by task/scope/proxy/capture env including task ID, scope domains/CIDRs, never-CIDRs, deny rules, upstream proxy, capture upstream/token and ADB allow-list variables. |
+| `artex-evidence-verify` | Custom FlagSet: `-sha256`, `-json`, `-require-bindings`, `-max-archive-bytes`, `-max-entries`, `-max-manifest-bytes`, `-max-expanded-bytes`; one ZIP positional input; exit codes 0/1/2/3 have distinct semantics. |
+| `artex-exec-wrap` | Protocol/positional parser, not ordinary flag package: `--init`, `--kill-uid UID`, kill-exec flag, `--lockdown=...`, then wrapped command arguments parsed by dedicated parser. |
+| `artex-mcp-bridge` | Protocol invocation `--serve NAME BASE64URL_PROFILE` or `--call BASE64URL_REQUEST`; task-private Unix socket `/tmp/artex-mcp.sock`, no TCP listener or Docker access. |
+| `artex-mcp-server` | HTTP-to-MCP bridge configured by `ARTEX_URL` and `ARTEX_TOKEN`; exposes native API operations as MCP tools (health, companies, tasks, findings, coverage/frontier/egress/report, finding retests/status). |
+| `artex-nmap` | Wrapper forwards argv to its own constrained Nmap runner; no standard Go flag parser. |
+| `artex-runner` | Long-running task runner configured via environment: runner token, egress mode/upstream proxy, Landlock, worker memory profiles, task DNS/extra hosts, ADB endpoint/serial/allowlist, capture proxy, MCP profile file, Docker host and task identity. |
+
+These contracts establish the executable surfaces but do not replace testing each invocation, OS capability and environment interaction in the final runtime matrix.
