@@ -6,7 +6,7 @@
 
 | Area | Source locations | Confirmed facts | Status |
 |---|---|---|---|
-| API | `server/server.go`, `server/routes.go`, helper route files | 343 static route registrations: 328 in server.go, 15 in helper files; dynamic path families remain to expand. | Partial |
+| API | `server/server.go`, `server/routes.go`, helper route files | 342 permission-wrapped API route registrations: 328 in server.go, 14 in helper files (7 finding_traffic, 5 sharedbrowser_api, 2 side_questions); one SPA fallback route is outside the API. | Partial |
 | Authorization | `server/routes.go` | Registration helper rejects missing permission; middleware distinguishes public/authenticated principals and denies unknown permission. | Shared mechanism inspected; per-handler mapping open |
 | Agent runtime | `agent/planner.go`, `agent/worker.go`, `agent/assembly.go` | Planner/worker architecture; native tool augmentation and deferred MCP metadata. | Partial |
 | Tool registry | `agent/tools.go`, `agent/toolcatalog.go`, `agent/assembly.go` | Built-ins plus skill/MCP augmentation, database overrides, filters, optional tool-RAG, unlock callbacks, cleanup and panic guard. | Partial |
@@ -22,7 +22,7 @@
 
 For each concrete route (not just each registration expression), capture method/path, handler symbol, request DTO and validation, query/path/multipart fields, response DTO/status/error schema, permission and middleware, side effects, DB/file/external writes, background jobs, pagination, limits, idempotency, rate limits, streaming protocol/event schema/reconnect/cancel behavior, and native frontend consumers.
 
-The 343 registrations and shared permission mechanism do **not** establish that every handler has been inspected. Handler-level request/response/effect/stream mapping remains incomplete.
+The 342 API registrations and shared permission mechanism do **not** establish that every handler has been inspected. Handler-level request/response/effect/stream mapping remains incomplete.
 
 ## Remaining agent/tool/provider/CLI inventory
 
@@ -120,7 +120,7 @@ The detailed cross-engine integration acceptance suite is [INTEGRATION_ACCEPTANC
 
 ## ARTEX route-to-source mapping and handler contract status
 
-The pinned `server/server.go` contains 328 `s.handle(mux, method+pattern, permission, handler)` registrations. The additional route-helper registrations bring the repository route-registration inventory to 343. The `s.handle` wrapper rejects a registration with no permission; `perm.Public` routes are public and `perm.Authenticated` routes require a resolved principal. Unknown/missing permission is denied. This is a route gate, not a substitute for handler-level object/tenant/scope checks.
+The pinned `server/server.go` contains 328 `s.handle(mux, method+pattern, permission, handler)` registrations. The additional route-helper registrations bring the permission-wrapped API inventory to 342 (14 helper registrations). The separate root SPA fallback is not an API endpoint. The `s.handle` wrapper rejects a registration with no permission; `perm.Public` routes are public and `perm.Authenticated` routes require a resolved principal. Unknown/missing permission is denied. This is a route gate, not a substitute for handler-level object/tenant/scope checks.
 
 Source-file mapping confirmed from pinned handler declarations includes:
 - Authentication and principal: `server/auth.go`, `server/principal.go`.
@@ -134,7 +134,7 @@ Source-file mapping confirmed from pinned handler declarations includes:
 - Notifications, bridge and integrations: `server/notify_api.go`, `server/chatbridge_api.go`, `server/sync_scopesentry.go`.
 - DNS/SSRF, proxy, readiness and worker memory: `server/dnslog.go`, `server/ssrf_verification.go`, `server/proxy_pool.go`, `server/proxy_check.go`, `server/ready.go`, `server/sandbox.go`.
 
-This is a **handler-to-file map**. It does not yet document every handler's JSON DTO, validation, status/error contract, database transaction/side effects, stream framing, async queue behavior or cancellation semantics. Those remain **Not verified** at handler granularity; do not mark all 343 routes fully audited.
+This is a **handler-to-file map**. It does not yet document every handler's JSON DTO, validation, status/error contract, database transaction/side effects, stream framing, async queue behavior or cancellation semantics. Those remain **Not verified** at handler granularity; do not mark all 342 API routes fully audited.
 
 ## ARTEX LLM provider interface
 
@@ -224,7 +224,7 @@ These examples demonstrate why a route table alone is not a complete API contrac
 | `GET /api/activity/stream` → `streamActivity` | Query task/intent/since; SSE reconnect uses `Last-Event-ID` precedence over query cursor. | Authenticated principal and session token rechecked during stream; subscribes before replay, replays PostgreSQL activity in batches of 500, deduplicates live events by ID, sends 20-second keepalive, ends on client/server shutdown or auth loss. DB is source of truth because broadcaster is lossy. |
 | `GET /api/report` → `getReport` | Task query; returns generated report from findings/assets/coverage data. | Reads task exploration findings, PostgreSQL counts, coverage ledger/residual; fails with 500 on unavailable source data rather than rendering misleading zero values. |
 
-The complete API handler matrix still needs all remaining routes' request DTOs, query parameters, success/error schemas, DB transactions, file operations, queue/workers, streaming and auth/object-level checks. The table above is a verified sample only; it must not be generalized to all 343 route registrations.
+The complete API handler matrix still needs all remaining routes' request DTOs, query parameters, success/error schemas, DB transactions, file operations, queue/workers, streaming and auth/object-level checks. The table above is a verified sample only; it must not be generalized to all 342 API route registrations.
 
 
 ## ARTEX startup, background worker and lifecycle dependencies
