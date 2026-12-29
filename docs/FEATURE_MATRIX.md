@@ -212,3 +212,8 @@ The original pinned Strix Docker image build is **Locally reproduced — passed*
 - Strix lint, TUI build/race, viewer build, wheel packaging/clean install and original Docker image build: passed.
 - Strix image SBOM and Trivy source/image scans: generated and inspected. The image has 110 High findings and source lockfiles have 7 Critical findings; see the dedicated report.
 - Not tested: AEGIS adapters, engine registration, task mapping, finding/evidence normalization, cross-engine failure isolation or authorization integration.
+
+
+### Strix Python environment SBOM update
+
+A locked CPython 3.12.16 environment SBOM is now generated. It contains 138 package PURLs, 120 license records and 18 packages without extracted license metadata. The installed environment confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0, matching seven Critical lockfile advisories. Trivy's mounted-venv scan returned no findings despite these installed versions, so the lockfile scan remains authoritative and the venv scan coverage gap is outstanding.
