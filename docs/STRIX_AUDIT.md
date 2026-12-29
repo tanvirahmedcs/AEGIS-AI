@@ -386,3 +386,14 @@ See [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md) for full scan evide
 - The source-directory Syft SBOM did not capture the Python `uv.lock` graph (it found npm/Go/GitHub package refs only). A separate locked Python virtual-environment SBOM/Trivy job is now committed; it has not yet completed.
 
 **Security assessment:** the image build is reproducible at this source pin but the image is not production-cleared. High findings require remediation/triage; source lockfile Critical findings require priority review. The scanner DB snapshot and tool version are recorded in the report.
+
+
+## Strix local verification result
+
+[AEGIS parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132) passed all Strix local verification jobs at the pinned SHA:
+- Python 3.12: 3,077 passed, 3 xfailed, 121 warnings.
+- Python 3.14: 3,077 passed, 3 xfailed, 121 warnings.
+- Ruff, format, mypy, Bandit, TUI gofmt/vet/build/race tests, viewer npm build/static consistency, wheel build and clean install CLI/provider import smoke tests all passed.
+- Original sandbox Docker image build and Syft/Trivy generation passed.
+
+The first 3.14 run had one process-reap assertion failure (3,076 pass); the full rerun passed without source changes. This remains recorded as an intermittent test observation. Image package inventory/nmap probes are being corrected; Python environment SBOM and full license coverage remain pending.
