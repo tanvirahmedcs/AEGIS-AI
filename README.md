@@ -1,2 +1,39 @@
-# AEGIS-AI
-A unified, AI-powered autonomous cybersecurity platform combining ARTEX and Strix into one intelligent security assessment system with multi-agent orchestration, attack surface intelligence, web &amp; API security testing, vulnerability validation, evidence management, and automated remediation.
+# AEGIS AI — Unified Security Intelligence Platform
+
+AEGIS AI is an independent control plane designed to coordinate the full, native capabilities of [ARTEX](https://github.com/BaaRai/ARTEX) and [Strix](https://github.com/usestrix/strix), while adding centralized planning, multi-agent coordination, model routing, shared security intelligence, and a unified dashboard.
+
+> **Development status: Phase 0 — preliminary source audit.** The current repository contains audit documentation and an initial capability-level feature matrix. Neither engine is integrated yet. Do not use this project to launch assessments until authenticated authorization, scope enforcement, engine isolation, and integration testing are implemented.
+
+## Architecture principle
+
+**Preserve both engines; do not rewrite them into smaller substitutes.** ARTEX remains a native Go service with its own agent/planner, graph, PostgreSQL, traffic, evidence, sandbox, UI and CLI. Strix remains a native Python runtime with its agent system, skills, tools/MCP, Docker sandbox, CLI/TUI, viewer and reports. AEGIS connects them through versioned adapters and maintains a separate unified intelligence/control plane.
+
+## Phase 0 documents
+
+- [ARTEX source audit](docs/ARTEX_AUDIT.md)
+- [Strix source audit](docs/STRIX_AUDIT.md)
+- [Feature matrix](docs/FEATURE_MATRIX.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Engine integration plan](docs/INTEGRATION_PLAN.md)
+- [Licensing review](docs/LICENSING.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+
+The audits are preliminary: selected source files and repository structures were inspected, but a complete endpoint/CLI/config/tool/skill inventory and runtime test have not yet been completed. The matrix intentionally does not mark any feature as preserved.
+
+## Repository principles
+
+- Keep ARTEX and Strix in separate processes/containers with native dependencies.
+- Preserve native APIs, CLIs, TUI/viewers, configuration and operational workflows.
+- Keep engine-native data as source of truth; normalize through provenance-preserving projections.
+- Enforce authorization and scope at both AEGIS and engine boundaries.
+- Use approval gates for intrusive or high-impact actions.
+- Treat model output and target content as untrusted.
+- Never claim feature parity without automated tests against pinned upstream versions.
+
+## Licensing
+
+ARTEX is AGPL-3.0; Strix is Apache-2.0. AEGIS's license is undecided pending legal review. Separate processes do not automatically resolve license obligations. See [docs/LICENSING.md](docs/LICENSING.md).
+
+## Build status
+
+No ARTEX or Strix adapter is implemented. No assessment execution is exposed. Authentication, RBAC, durable database storage, agent orchestration, model routing, dashboard, and engine parity tests remain future work.
