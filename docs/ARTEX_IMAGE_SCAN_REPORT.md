@@ -74,3 +74,31 @@ These are vendored Dockerfile templates inside the main image, not the top-level
 - The source SBOM had 786 package PURLs and Trivy source scan reported zero dependency CVEs, while the built images contain 64 Critical findings across 2,875 unique IDs. Source-level dependency scans do not replace image-level scanning.
 
 **Conclusion:** all four selected ARTEX images build successfully, but the container supply chain is **not production-cleared**. The 64 Critical and 1,521 High image findings, root execution of main/runner, incomplete license metadata and unresolved package-version triage are material blockers. Preserve the exact artifacts and resolve these findings before production deployment.
+
+## Latest exact-pin rebuild and image-scan reconciliation — 2026-12-29
+
+This newer repeat build/scan supersedes the earlier image IDs and artifact reference above. All four pinned images built successfully at the exact ARTEX source SHA. Workflow: [parallel run #7](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864). Artifact: [artex-container-images-sbom-trivy](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505716864/artifacts/18139321524), SHA-256 `c88e10bd827f96fec4b9b23bb14c69a53e6ff95f89c9a5d46e105f05d1c12c3e`.
+
+| Image | Debian release | Image ID | Size bytes | Package PURLs | License metadata | Missing |
+|---|---|---|---:|---:|---:|---:|
+| Main | 12.15 | `sha256:e8325ae53eee86e5ebd8283f35782fdbdf9bb4cbc3405cdfc79f9bc5378ddf67` | 5,144,573,891 | 2,636 | 1,088 | 1,548 |
+| Runner | 12.15 | `sha256:237aa773dae296024d117df3cec765375e01a07dfa5b13db832531badab2c3dd` | 96,687,292 | 112 | 106 | 6 |
+| Worker | 12.15 | `sha256:5af635daacec358733223fccef3b5917d617680aea05cde5f554714d551b9a32` | 500,517,774 | 234 | 193 | 41 |
+| Egress proxy | 12.15 | `sha256:758add11fc09f5821dfbc795683ccfdea0d46ab130c4880ad21f8a6dfea4f5ef` | 90,534,972 | 97 | 91 | 6 |
+
+### Latest Trivy counts
+
+| Image | Critical | High | Medium | Low | Unknown | Total | Unique IDs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Main | 55 | 1,230 | 2,692 | 1,835 | 418 | 6,230 | 2,862 |
+| Runner | 1 | 90 | 173 | 178 | 12 | 454 | 216 |
+| Worker | 7 | 190 | 389 | 330 | 59 | 975 | 494 |
+| Egress proxy | 1 | 11 | 108 | 99 | 12 | 231 | 132 |
+
+Main has 34 distinct Critical CVE IDs. Runner and egress proxy each report zlib `CVE-2023-45853`; worker Criticals include three LMDB CVEs, SQLite `CVE-2025-7458`, libxml2 `CVE-2026-6653`, OpenSSH `CVE-2026-60002` and zlib `CVE-2023-45853`. Main Criticals include old Go standard libraries, pgx, gRPC, cross-spawn, tar, hashcat, FreeRDP/WinPR, FFmpeg, SQLite, LMDB, OpenSSH, libxml2 and zlib. Many Debian package findings have no `FixedVersion` field; verify Debian backports and exact binary reachability before disposition.
+
+Main image misconfiguration scan: three findings in an embedded BBOT Ansible Dockerfile template (one Critical, one Medium, one Low); no misconfiguration findings were returned for runner, worker or egress proxy.
+
+### Package-listing limitation
+
+The image CycloneDX SBOMs contain the resolved package versions used above. The accompanying `dpkg-query` text exports contain only the OS-release preamble and no package rows due a shell-escaping defect. Syft SBOMs are the package-component inventory for this run. A corrected workflow now escapes the format variables and asserts a minimum package-row count; that rerun is pending.
