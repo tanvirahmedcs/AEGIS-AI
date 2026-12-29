@@ -185,3 +185,8 @@ Integration test specification: [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_AC
 - ARTEX full Go race suite: **Not verified until job completes**; still in progress at last poll.
 - First Strix local CI and image attempts: failed due errors in AEGIS audit workflow setup (wrong working directory and wrong Docker build context), not upstream failures. Corrected workflow is queued in [run #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52503278670).
 - No Strix image, SBOM, Trivy report or AEGIS integration test is yet claimed complete.
+
+
+### ARTEX Go verification status update
+
+The exact pinned ARTEX Go 1.26.12 build/static/SQL integration checks and full all-package race suite are now **Locally reproduced — passed** in [run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945). Ubuntu 24.04 and PostgreSQL 16.16 were used. The separate root-only permission/migration tests remain pending in the four-shard matrix. This is not yet AEGIS engine-to-engine integration testing.
