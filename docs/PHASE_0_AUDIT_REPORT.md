@@ -119,3 +119,31 @@ The actual local probe remains Debian 13 x86_64, Go 1.23.2, Python 3.13.5, Node 
 ### Phase 0 exit decision
 
 **Do not close Phase 0. Do not start Phase 1.** Source contracts are incomplete, ARTEX Go tests remain unverified, local independent-engine runtime verification has not occurred, Strix Docker image has not been built, and no SBOM or complete license/advisory inventory exists. AEGIS integration acceptance tests are defined but not executed.
+
+
+## Final push artifact index and evidence boundaries
+
+The following Phase 0 deliverables are present in the AEGIS repository and were fetched again after the latest documentation commits:
+- [ARTEX_AUDIT.md](ARTEX_AUDIT.md)
+- [STRIX_AUDIT.md](STRIX_AUDIT.md)
+- [FEATURE_MATRIX.md](FEATURE_MATRIX.md)
+- [ENGINE_COMPATIBILITY_REPORT.md](ENGINE_COMPATIBILITY_REPORT.md)
+- [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md)
+- [UPSTREAM_CI_TEST_REPORT.md](UPSTREAM_CI_TEST_REPORT.md)
+- [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md)
+- [AUDIT_ENVIRONMENT.md](AUDIT_ENVIRONMENT.md)
+- [UPSTREAM_COMPATIBILITY_POLICY.md](UPSTREAM_COMPATIBILITY_POLICY.md)
+
+Pinned identities:
+- ARTEX `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091`.
+- Strix `1435efc26a73d0fcf7f8f2e572c610980716d71d`. This full 40-character SHA was verified against GitHub's commit endpoint. Do not use the earlier malformed abbreviated transcription `1435efc26a73d0fcf7f8f2e572c610716d71d`.
+
+Evidence categories remain separate:
+- **Source inspected:** source files/workflow contracts reviewed.
+- **Upstream CI verified:** exact-pin workflow jobs recorded in UPSTREAM_CI_TEST_REPORT.md.
+- **Locally reproduced:** none.
+- **Integration tested:** none.
+- **Not verified:** contracts and runtime behavior without direct evidence.
+- **Blocked:** Go local execution, Docker image build, SBOM and scanner work in the current runner.
+
+No ARTEX Go test/build output, Strix Docker image, package image inventory, SBOM, AEGIS adapter execution or end-to-end acceptance test is claimed. The audit must remain open until these material gates are satisfied. Phase 1 is not started and requires separate explicit approval.
