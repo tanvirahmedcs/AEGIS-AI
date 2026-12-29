@@ -264,3 +264,17 @@ Strix Dockerfile declares Kali rolling and builder installs using mutable `@late
 ## SBOM disposition
 
 No SPDX or CycloneDX SBOM was generated. No SBOM content is fabricated here. Required follow-up: generate Go module SBOM from the pinned source/build, Python SBOM from the frozen lock/wheel, and container SBOM from the exact Strix image digest; attach tool versions, source hashes, timestamps and scan database metadata.
+
+## CI execution details and lockfile interpretation
+
+### ARTEX
+
+The exact-pin CI govulncheck job ran on GitHub-hosted Ubuntu 26.04. The action log shows Go **1.27.5** because `go-version: stable` and `go-version-file: go.mod` were both supplied; the action warns that `go-version` takes precedence. It checked out the exact commit SHA and ran `govulncheck -C . -format text ./...`, output **“No vulnerabilities found.”** This is a source-level Go vulnerability check result, not an SBOM or license result.
+
+### Strix
+
+The exact-pin Python jobs used CPython **3.12.16** and **3.14.11**. Both pytest logs reported **3,077 passed, 3 xfailed, 121 warnings**. The 121 warnings include Pydantic TypedDict `ReadOnly` warnings and LiteLLM/Pydantic deprecated instance attribute access warnings. The xfailed count is expected-failure accounting; it is not a skipped-test count.
+
+### Lockfile caveats
+
+The 128 Strix `uv.lock` records include duplicate package names with distinct versions for marker/platform resolution; retain both records rather than deduplicating by name. The lockfile contains no explicit license fields. ARTEX `go.sum` has 238 checksum lines, 117 unique module path names; checksums are not license metadata.
