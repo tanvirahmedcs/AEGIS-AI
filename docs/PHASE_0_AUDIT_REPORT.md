@@ -147,3 +147,22 @@ Evidence categories remain separate:
 - **Blocked:** Go local execution, Docker image build, SBOM and scanner work in the current runner.
 
 No ARTEX Go test/build output, Strix Docker image, package image inventory, SBOM, AEGIS adapter execution or end-to-end acceptance test is claimed. The audit must remain open until these material gates are satisfied. Phase 1 is not started and requires separate explicit approval.
+
+
+## New isolated execution evidence
+
+A reproducible ephemeral Ubuntu 24.04 workflow is now committed at `.github/workflows/phase0-engine-audit.yml`. It checks out exact upstream pins, provisions PostgreSQL, runs ARTEX Go checks and race shards, runs Strix Python/TUI/viewer/wheel checks, builds the Strix image and generates SBOM/Trivy artifacts.
+
+[Run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945) completed ARTEX's pinned Go formatting, module consistency/integrity, native build, three cross-builds, vet, SQL index integration checks and `traffic/hookvm` tests successfully. The full all-package race test was still in progress at the last poll. Do not claim the race suite passed until its job completes.
+
+The initial Strix local job failures were caused by the AEGIS workflow's incorrect working directory and Docker build context. They are audit harness errors, not failures in the pinned Strix source. The workflow was corrected and is queued as [run #5](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52503278670). Run #5 includes source SBOM generation for both engines, Trivy source scans, Strix image SBOM and image scan. Results are pending.
+
+## Updated Phase 0 status
+
+- ARTEX Go build/static/SQL checks: **Locally reproduced — passed**.
+- ARTEX full race tests and root-only regressions: **Not verified yet**.
+- Strix local tests, image build and SBOM: **Not verified yet** (corrected workflow queued).
+- Source contracts: significantly expanded, but exhaustive per-handler/per-tool and complete Strix route/event schemas remain incomplete.
+- AEGIS adapter integration tests: specified, not implemented or executed.
+
+**Phase 0 remains open. Phase 1 remains unstarted.**
