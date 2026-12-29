@@ -154,3 +154,28 @@ The locked Strix Python application environment SBOM confirms three packages imp
 ### ARTEX source supply-chain evidence
 
 ARTEX source SBOM is **Locally reproduced — generated** at the pinned revision: 786 package PURLs and 589 license records. Trivy source scan found no dependency CVEs but did find three High root-user Dockerfile misconfigurations and seven Low missing-healthcheck findings. Image-level SBOMs and scans are still pending. This is not legal license clearance.
+
+## Exact-pin isolated verification and compatibility disposition — 2026-12-29
+
+Native engine verification is now materially stronger than the earlier source-only assessment:
+
+- ARTEX Go 1.26.12 build/module/cross-build/vet/SQL/hookvm and full race coverage passed in isolated Ubuntu runners; all four race shards and root-only permission/migration tests passed. Evidence: [Go run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945), [parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892).
+- Strix CPython 3.12.16 lint/tests, TUI, viewer, wheel and CPython 3.14.11 pytest passed at the exact pin. Python 3.14.11 reported 3,077 passed, 3 xfailed and 121 warnings. The original Strix image built and its SBOM/Trivy reports were generated.
+- ARTEX source SBOM and Trivy source scan generated; ARTEX image-level builds/scans remain pending.
+- ARTEX route extractor mapped 337/337 parsed unique handler symbols across 342 parsed registrations (335 static, 7 dynamic). The older 343 registration inventory differs by one and must be reconciled. Static hints do not equal complete request/response/effect contracts.
+
+### Compatibility is not production readiness
+
+The Strix source/lockfile scan reports seven Critical findings (AnyIO 4.14.1, Pillow 12.3.0, PyJWT 2.13.0) and 62 High findings. The built sandbox image has 110 High findings plus Medium/Low/Unknown findings. ARTEX source Dockerfiles have three High root-user findings and seven Low missing-healthcheck findings. These risks must be remediated or explicitly accepted with documented reachability analysis before production use.
+
+### Adapter status
+
+**No AEGIS adapter is implemented.** Native build/test evidence verifies the engines themselves at their pinned commits only. There is no engine registration, task dispatch, finding/evidence projection, central planner/model router, shared memory, dashboard or end-to-end authorization/scope integration test. All compatibility rows remain design/source compatibility, not implemented feature parity.
+
+### Remaining blockers
+
+- Complete semantic API/CLI/config/tool/provider/skill/TUI/viewer contracts, including errors, side effects, streams and cancellation.
+- Resolve the one-route registration count discrepancy.
+- Complete ARTEX image SBOM/scans and inspect corrected Strix package inventory/nmap probe.
+- Remediate or disposition supply-chain findings and license metadata gaps.
+- Build and test adapters under [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md).
