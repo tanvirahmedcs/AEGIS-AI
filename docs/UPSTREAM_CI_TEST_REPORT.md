@@ -198,3 +198,8 @@ In [parallel run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/5250
 `tests/test_agent_processes.py::test_reap_stops_the_processes_of_that_agent_only - assert 2 == 3`.
 
 This appears to be a process-reaping/concurrency-sensitive assertion, but it is not yet classified as a flaky test without a controlled rerun. The pinned upstream CI run on Python 3.14.11 passed 3,077 tests. The AEGIS workflow has now pinned Python to 3.12.16 and 3.14.11 to match the upstream CI environment and will rerun the suite. Do not treat this first local Python 3.14 result as a pass or as a confirmed upstream regression.
+
+
+## Strix Python 3.14 discrepancy resolved by rerun
+
+The second isolated execution at the same Strix pin and the same CPython **3.14.10** resolved the prior one-test discrepancy: [parallel run #2](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132), job `162433128442`, completed successfully with **3,077 passed, 3 xfailed, 121 warnings in 325.46 seconds**. This supports classifying the first `test_reap_stops_the_processes_of_that_agent_only` failure as intermittent in this environment, not a confirmed code regression. The initial failure remains in the record. The newer workflow also pins the upstream CI patch versions (3.12.16/3.14.11) for an additional parity run.
