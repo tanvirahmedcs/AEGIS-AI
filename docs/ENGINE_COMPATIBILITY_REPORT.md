@@ -91,3 +91,8 @@ GitHub Actions run records were retrieved for the exact pinned commits:
 - Strix Binary #189: TUI build, PyInstaller binary build, CLI version and provider dependency checks passed.
 
 These are upstream-hosted CI results; they are not local execution in AEGIS's audit runner. Docker image build, resolved package inventory, SBOM, full dependency/advisory review and handler-level integration contracts remain open. Links: [ARTEX run](https://github.com/BaaRai/ARTEX/actions/runs/52473663424), [Strix CI](https://github.com/usestrix/strix/actions/runs/51636809258), [Strix Binary](https://github.com/usestrix/strix/actions/runs/51636809054).
+
+
+## Dependency and test evidence refinement
+
+The exact-pin ARTEX govulncheck job reported “No vulnerabilities found” using Go 1.27.5, but ARTEX Go test/build jobs were skipped. Strix pytest jobs each reported 3,077 passed, 3 xfailed, 121 warnings on Python 3.12.16 and 3.14.11. The pinned lockfile-derived inventory is in [DEPENDENCY_INVENTORY.md](DEPENDENCY_INVENTORY.md); it is not an SBOM and does not complete license/advisory analysis.
