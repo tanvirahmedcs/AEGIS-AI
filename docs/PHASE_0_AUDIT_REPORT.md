@@ -291,3 +291,7 @@ This closes the declarative CLI request-shape inventory, but not server-side res
 The pinned Markdown inventory is complete: 78 built-in skill documents and 9 operational packs (87 records), with per-file hashes, metadata, code fences, command tokens, URL/path references and environment-variable candidates. See [STRIX_SKILL_INVENTORY.md](STRIX_SKILL_INVENTORY.md) and [workflow artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52509876672/artifacts/18138749153).
 
 The stock sandbox has two concrete skill parity gaps: kubectl is referenced by the Kubernetes skill but absent from the pinned Dockerfile and package inventory; Nmap is installed but its root-user version probe fails with Operation not permitted. The Go version probe is also invalid and must be corrected. Static Markdown extraction does not replace per-skill runtime/tool-registry/credential/network/filesystem/side-effect review, so Phase 0 remains open.
+
+## TUI/viewer source-contract findings
+
+The TUI protocol and viewer routes/security controls are mapped in [STRIX_TUI_VIEWER_AUDIT.md](STRIX_TUI_VIEWER_AUDIT.md). Protocol v3 and its native tests are verified, but live IPC/browser security tests have not been run. Before any remote viewer exposure, address the query-string bearer token, missing Secure cookie attribute, unbounded POST body reads and telemetry request/rate limits. Viewer verification is not AEGIS tenant authentication.
