@@ -366,3 +366,10 @@ Trivy 0.76.1 scanned the image with its vulnerability DB downloaded at approxima
 Full evidence and misconfiguration target context: [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md). Artifact ZIP: [Strix image supply-chain evidence](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52504086132/artifacts/18136729116).
 
 Caveats: first dpkg-query text output was malformed due shell interpolation, and the default-user nmap probe failed with `Operation not permitted`. The Syft SBOM provides the resolved package graph for this build; corrected package/version probes are included in a subsequent run. The image is not production-cleared.
+
+
+## Strix locked Python application environment — generated SBOM
+
+The separate Python environment workflow [run](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568) produced [CycloneDX/SPDX artifacts](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505876568/artifacts/18137333682) from the installed `uv.lock` environment on CPython 3.12.16. Syft found 138 package PURLs (130 PyPI, 6 NuGet, 1 LuaRocks, 1 Gem), with license metadata on 120 and missing on 18. `uv pip list` reported 118 packages.
+
+The installed environment confirms AnyIO 4.14.1, Pillow 12.3.0 and PyJWT 2.13.0 are present. Trivy's source/lockfile scan reports seven Critical advisories for these installed versions (CVE IDs and fixed versions in STRIX_IMAGE_SCAN_REPORT.md). Trivy's scan of the mounted venv directory returned an empty result despite those packages; this is a scanner coverage gap and must not be treated as a clean result. The lockfile scan is the advisory source until scanner coverage is corrected.
