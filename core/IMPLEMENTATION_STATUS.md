@@ -26,7 +26,7 @@ This file is the implementation ledger for the executable product. It must be up
 ## Not implemented; required for production
 
 - [ ] Production identity completion: MFA, SSO/OIDC, password reset, email verification, account lockout, distributed login rate limiting, user provisioning/admin bootstrap, secure cookie/CSRF policy and session/device management. Password/session primitives and bearer middleware are implemented, but not yet wired to API routes.
-- [ ] Projects/engagements, membership invitations and lifecycle, resource-level RBAC/ABAC enforcement, tenant-scoped SQL/repository layer and isolation tests (still blocks business API exposure).
+- [ ] Membership invitations/lifecycle, resource-level RBAC/ABAC enforcement, API wiring, broader tenant-isolation integration tests, authorization approver verification and network-level DNS/IP/redirect/egress enforcement (still blocks business API exposure).
 - [ ] Durable authorization CRUD, approval workflow, action-bound approval tokens, revocation and audit integration.
 - [ ] API persistence for core domain objects, migrations/versioning and backup/restore.
 - [ ] Durable task queue, idempotency, retry policy, worker leases, cancellation and recovery.
@@ -47,4 +47,4 @@ The API does not dispatch assessments. The engine registry is empty unless adapt
 
 ## Verification
 
-A successful GitHub Actions run for the merged foundation verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`, including PostgreSQL audit integration. Identity/session and initial organization-role foundations have been committed on `feat/aegis-identity-foundation`; CI validation is pending. The role checker is not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made.
+A successful GitHub Actions run for the merged foundation verified gofmt, `go test -race ./...`, `go vet ./...` and `go build ./...`, including PostgreSQL audit integration. Identity/session, initial organization-role, project/engagement and durable authorization-scope foundations have been committed on `feat/aegis-identity-foundation`; CI validation is pending. These repositories are not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made.
