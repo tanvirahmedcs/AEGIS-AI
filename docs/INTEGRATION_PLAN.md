@@ -55,3 +55,15 @@ Every request carries engagement ID, authorization/scope policy reference, corre
 - [ ] Implement ARTEX adapter.
 - [ ] Implement Strix adapter.
 - [ ] Run real-engine integration and parity tests.
+
+## Phase 0 audit gate update
+
+Pinned source snapshots and source-level inventories are now recorded in:
+- `docs/ARTEX_SOURCE_INVENTORY.md`
+- `docs/ARTEX_API_ENDPOINTS.md`
+- `docs/STRIX_SOURCE_INVENTORY.md`
+- `docs/PHASE0_AUDIT_REPORT.md`
+
+The ARTEX API extraction covers 343 route registration entries, but route-level DTO and side-effect contracts remain open. The Strix inventory records the factory's base toolset and built-in skill paths, but exact container binary inventory, all CLI/cloud flags, provider capabilities, and TUI/viewer event contracts remain open.
+
+**Do not implement an adapter against guessed internal APIs.** The adapter protocol should be finalized only after handler/CLI contract mapping and upstream runtime verification.
