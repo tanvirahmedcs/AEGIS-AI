@@ -222,3 +222,19 @@ The factory's `_BASE_TOOLS` tuple currently wires the following names (in additi
 `think`, `load_skill`, `create_todo`, `list_todos`, `update_todo`, `mark_todo_done`, `mark_todo_pending`, `delete_todo`, `create_note`, `list_notes`, `get_note`, `update_note`, `delete_note`, `register_test_object`, `record_coverage`, `update_coverage`, `list_coverage`, `get_threat_model`, `save_threat_model`, `amend_threat_model`, `web_search`, `web_get_contents`, `create_vulnerability_report`, `create_dependency_report`, `update_vulnerability_report`, `delete_vulnerability_report`, `list_reports`, `get_report`, `list_requests`, `view_request`, `repeat_request`, `list_sitemap`, `view_sitemap_entry`, `scope_rules`, `list_mcps`, `search_mcp_tools`, `get_mcp_tool_schema`, `describe_mcp`, `call_mcp`, `view_agent_graph`, `send_message_to_agent`, `wait_for_agents`, `create_agent`, `stop_agent`.
 
 The tuple is a factory-level baseline, not the entire tool universe: dynamic MCP tools, extra registered tools, SDK sandbox capabilities and container executables must be tracked separately.
+
+
+## Strix TUI protocol and keyboard interaction inventory
+
+- Python protocol: `strix/interface/tui/backend/protocol.py`, protocol version **3**; capabilities include state revisions, collection deltas, structured command errors, agents collection and action approvals.
+- Go protocol types: `strix/interface/tui/internal/protocol/protocol.go`; message envelope, agent, connection, event, hello, approval, snapshot, state update, collection bootstrap/operation/delta, command error and command result.
+- Backend/controller: `strix/interface/tui/backend/controller.py`, `server.py`, `live_view.py`, `projection.py`, `messages.py`.
+- Sidecar and lifecycle: `strix/interface/tui/sidecar.py`, `runtime.py`, `history.py`, `approval_history.py`.
+- Main key handling in `internal/app/update.go`: F1 help; Ctrl+C/Ctrl+Q quit; Ctrl+O open/attach action; Tab/Shift+Tab focus; Esc back/cancel; Up/Down selection/history; Enter/Space activate; PgUp/PgDn, Home/End scroll/navigation; mouse wheel and click handling. Context-specific overlays also handle Esc, left/right, Tab/Shift+Tab, Enter, C, Up/Down and paging.
+- Rendered panels/components include agents graph, approvals, chat, scan status, findings/vulnerability reports, MCP, proxy, coverage, threat model, todo, notes, terminal, code/file edits, image, report list, and tool-specific output renderers.
+
+The key inventory above is source-derived from the main update loop, not a full keyboard map for every overlay. Each overlay's update handler and the JSON command/event names must be mapped and contract-tested before AEGIS can claim TUI parity.
+
+## Strix viewer route and auth audit status
+
+Viewer server implementation is `strix/interface/viewer/server.py` (678 lines), with authentication in `auth.py`, CLI in `cli.py`, transcript/PDF support in adjacent modules, and frontend event types in `frontend/src/types/events.ts`. A simple decorator scan did not identify route declarations; the server appears to assemble its HTTP routes through another registration mechanism. Therefore route enumeration must inspect the full server construction and route table at runtime. Do not infer the viewer API from React fetch calls alone.
