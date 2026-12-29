@@ -453,3 +453,14 @@ Open items: full per-skill executable/dependency/credential/network/filesystem/s
 The pinned `strix/interface/cloud/spec.py` was imported directly and machine-extracted at [run #52508396530](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530). The JSON artifact contains all **139 commands across 23 groups**, with method/path, query/body parameter names, types, required flags, CLI flags/help, binary response, wait/poll path, link key and idempotency metadata. It records 65 GET, 43 POST, 15 DELETE, 13 PATCH and 3 PUT commands, with 120 query and 166 body parameter declarations. See [STRIX_CLOUD_CONTRACTS.md](STRIX_CLOUD_CONTRACTS.md) and the machine-readable [artifact](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52508396530/artifacts/18138203233).
 
 This completes the declarative cloud command key/request-shape inventory. It does not supply complete response JSON schemas or all HTTP error/retry/pagination semantics; those require `cloud/runner.py` and transport review. No live cloud account operation was executed.
+
+
+## Complete local viewer HTTP route contract
+
+Pinned `strix/interface/viewer/server.py` has 16 API routes: 8 GET and 8 POST. The complete route/method/request/auth/response/lifecycle mapping is in [STRIX_VIEWER_API.md](STRIX_VIEWER_API.md). Important boundaries:
+- Per-process session capability exchanged for a port-specific HttpOnly/SameSite=Strict cookie.
+- Email OTP verification separately gates historical run data and report delivery.
+- `/api/runs`, `/api/capabilities`, `/api/auth/status` and allowlisted telemetry `/api/event` have limited unauthenticated behavior.
+- Agent steering and approval decisions are callback-gated to the TUI/controller.
+- Viewer uses HTTP and does not provide built-in TLS; keep loopback-bound or use protected transport. Do not treat it as a general engine REST API.
+- Source routes and behavior are mapped; no live OTP relay/report send/steer/approval integration test was executed.
