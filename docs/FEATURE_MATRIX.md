@@ -260,3 +260,8 @@ The complete declarative command/request inventory is now **Source inspected** a
 | Capability | Exact-pin native verification | AEGIS preservation/integration state |
 |---|---|---|
 | ARTEX service images | Main, runner, worker and egress-proxy Docker builds passed; SBOMs generated; Trivy found Critical/High findings in all four images | Build verified, security clearance pending; remediation/rebuild required before production |
+
+
+### Strix viewer API contract update
+
+All 16 local viewer API routes (8 GET, 8 POST) are source-mapped with session/email-verification gates, request bodies, response behavior and callback dependencies in [STRIX_VIEWER_API.md](STRIX_VIEWER_API.md). This is **Source inspected**; no live viewer/OTP/relay integration is claimed.
