@@ -438,3 +438,8 @@ These are per-image findings and repeat across bundled binaries/packages; do not
 At the pinned revisions:
 - **ARTEX Go:** `go.mod` declares 87 module requirements: 31 direct and 56 marked indirect. `go.sum` contains 238 checksum lines across 117 unique module paths. `github.com/Autumn-27/norma v0.4.11` is replaced by `github.com/BaaRai/Norma v0.4.15`; record the replacement as the effective module source/version.
 - **Strix Python:** `pyproject.toml` declares 17 direct project dependencies. `uv.lock` contains 128 package records (including marker/platform/optional variants). The CPython 3.12.16 frozen environment installed 118 package records; the remainder of the lock records are not necessarily installed in that environment. The installed-environment SBOM has 138 PURLs due to scanner package components and ecosystem metadata; use the lock and `uv pip list` as the source for dependency resolution, not the raw SBOM component count alone.
+
+
+### Corrected Strix resolved OS package inventory
+
+The corrected Strix image probe captured 932 Debian/Kali package/version/architecture rows from the built image, matching the 932 Debian PURLs in Syft's image SBOM. Exact package list and representative runtime tool versions are recorded in [STRIX_IMAGE_SCAN_REPORT.md](STRIX_IMAGE_SCAN_REPORT.md). Nmap is present as a package but execution remains blocked by Operation not permitted; adb is not found. This is a runtime availability gap despite package inventory/SBOM presence.
