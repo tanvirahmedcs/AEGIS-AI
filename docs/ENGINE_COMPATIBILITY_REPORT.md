@@ -162,7 +162,7 @@ Native engine verification is now materially stronger than the earlier source-on
 - ARTEX Go 1.26.12 build/module/cross-build/vet/SQL/hookvm and full race coverage passed in isolated Ubuntu runners; all four race shards and root-only permission/migration tests passed. Evidence: [Go run #1](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52500825945), [parallel run #6](https://github.com/tanvirahmedcs/AEGIS-AI/actions/runs/52505058892).
 - Strix CPython 3.12.16 lint/tests, TUI, viewer, wheel and CPython 3.14.11 pytest passed at the exact pin. Python 3.14.11 reported 3,077 passed, 3 xfailed and 121 warnings. The original Strix image built and its SBOM/Trivy reports were generated.
 - ARTEX source SBOM and Trivy source scan generated; ARTEX image-level builds/scans remain pending.
-- ARTEX route extractor mapped 337/337 parsed unique handler symbols across 342 parsed registrations (335 static, 7 dynamic). The older 343 registration inventory differs by one and must be reconciled. Static hints do not equal complete request/response/effect contracts.
+- ARTEX route extractor mapped 337/337 parsed unique handler symbols across 342 parsed registrations (335 static, 7 dynamic). The earlier 343 total HTTP route-entry count is reconciled as 342 permission-wrapped API registrations plus one SPA fallback route outside the API permission wrapper. Static hints do not equal complete request/response/effect contracts.
 
 ### Compatibility is not production readiness
 
@@ -175,7 +175,7 @@ The Strix source/lockfile scan reports seven Critical findings (AnyIO 4.14.1, Pi
 ### Remaining blockers
 
 - Complete semantic API/CLI/config/tool/provider/skill/TUI/viewer contracts, including errors, side effects, streams and cancellation.
-- Resolve the one-route registration count discrepancy.
+- Preserve the distinction between 342 API registrations and the separate SPA fallback route outside the API permission wrapper.
 - Complete ARTEX image SBOM/scans and inspect corrected Strix package inventory/nmap probe.
 - Remediate or disposition supply-chain findings and license metadata gaps.
 - Build and test adapters under [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md).
