@@ -81,3 +81,13 @@ This report classifies integration boundaries, not feature parity. “Native exe
 ## Evidence gaps and disposition
 
 This assessment is source-based and provisional. Complete handler contracts, full CLI/config inventories, per-skill dependency analysis, all tool/provider schemas, full viewer/TUI protocol, image-resolved package inventory, SBOMs, license/advisory scans, and actual upstream test/build results remain incomplete. No integration is declared implemented or runtime-verified. Revisit all “requires further investigation” rows after those artifacts are complete.
+
+
+## Verification evidence update — exact-pin upstream CI
+
+GitHub Actions run records were retrieved for the exact pinned commits:
+- ARTEX run #7194: shell tests, web extension checks/build and govulncheck passed. Go test/build/check jobs and other conditional jobs were skipped. Therefore ARTEX is **partially verified**, not fully build/test verified.
+- Strix CI #1302: lint, Python pytest on 3.12 and 3.14, TUI gofmt/vet/build/race tests, viewer build and wheel packaging checks passed.
+- Strix Binary #189: TUI build, PyInstaller binary build, CLI version and provider dependency checks passed.
+
+These are upstream-hosted CI results; they are not local execution in AEGIS's audit runner. Docker image build, resolved package inventory, SBOM, full dependency/advisory review and handler-level integration contracts remain open. Links: [ARTEX run](https://github.com/BaaRai/ARTEX/actions/runs/52473663424), [Strix CI](https://github.com/usestrix/strix/actions/runs/51636809258), [Strix Binary](https://github.com/usestrix/strix/actions/runs/51636809054).
