@@ -79,3 +79,15 @@ Additional source inspected at this pin:
 - `strix/interface/viewer/auth.py`: local viewer verification record lives at `~/.strix/viewer-auth.json`; token expiry is parsed and fail-closed; writes use secret-file helper; local verified state gates run-history browsing, while relay independently enforces token expiry for report send.
 
 These are **Source inspected** findings. The full cloud command tree, complete config-loader precedence, all skill dependency edges, TUI command/event matrix and viewer route/schema/auth matrix remain incomplete.
+
+
+## Verification classification and remaining contract scope
+
+- **Source inspected:** pinned Python settings, scan CLI argument parser, cloud login flow, MCP generic dispatch tools, TUI protocol v3 structures and viewer local auth module.
+- **Upstream CI verified:** Python lint/tests, TUI build/race tests, viewer build, wheel packaging and standalone binary jobs in exact-pin workflows #1302/#189.
+- **Locally reproduced:** none in this audit.
+- **Integration tested:** none; AEGIS adapter not implemented.
+- **Not verified:** exhaustive cloud command and REST contract, complete environment/config precedence, all skill-to-tool/binary dependencies, full TUI command/event lifecycle, complete viewer route/request/response authorization map, browser/proxy operation against live isolated fixtures.
+- **Blocked:** Docker image build, resolved container package inventory, local runtime verification and container SBOM because Docker/Podman and scanners are absent in the current runner.
+
+See [INTEGRATION_ACCEPTANCE_TESTS.md](INTEGRATION_ACCEPTANCE_TESTS.md) for the AEGIS cross-engine acceptance specification.
