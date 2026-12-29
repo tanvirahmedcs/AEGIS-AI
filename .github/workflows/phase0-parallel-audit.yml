@@ -109,6 +109,34 @@ jobs:
           go test -race -gcflags='modernc.org/sqlite/lib=-d=checkptr=0' -c -o "$root_test_dir/server.test" ./server
           sudo env -u ARTEX_PG_DSN "$root_test_dir/server.test" -test.v -test.run 'Test(PermissionMigration|RunDir|ShareTask|ShareRun|ShareWith|TaskArchiveRestoreRunDirOwnership|PrepareExecPrivilege|IsolationSelf|LockDown|OpenJepaDir)'
 
+  artex-source-sbom:
+    name: ARTEX source SBOM and dependency scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BaaRai/ARTEX
+          ref: 80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091
+          path: artex-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify exact source pin
+        run: test "$(git -C artex-src rev-parse HEAD)" = "80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091"
+      - name: Generate ARTEX source SBOMs
+        run: |
+          mkdir -p artifacts
+          docker run --rm -v "$GITHUB_WORKSPACE/artex-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o cyclonedx-json > artifacts/artex-source.cdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/artex-src:/src:ro" anchore/syft:v1.20.0 dir:/src -o spdx-json > artifacts/artex-source.spdx.json
+          docker run --rm -v "$GITHUB_WORKSPACE/artex-src:/src:ro" -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 fs --scanners vuln,misconfig --format json --output /out/trivy-artex-source.json /src
+      - name: Upload ARTEX SBOM and scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artex-source-sboms
+          path: artifacts/
+          if-no-files-found: warn
+
   strix-ci:
     name: Strix Python, TUI, viewer and wheel
     runs-on: ubuntu-24.04
