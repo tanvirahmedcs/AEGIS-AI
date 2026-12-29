@@ -12,6 +12,7 @@ import (
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/migrations"
 )
 
 var (
@@ -54,8 +55,8 @@ func OpenPostgres(ctx context.Context, dsn string) (*Postgres, error) {
 func (p *Postgres) Close() error { return p.db.Close() }
 
 func (p *Postgres) Migrate(ctx context.Context) error {
-	_, err := p.db.ExecContext(ctx, schema)
-	if err != nil { return fmt.Errorf("apply audit schema: %w", err) }
+	if p == nil || p.db == nil { return errors.New("postgres store is not initialized") }
+	if err := migrations.Apply(ctx, p.db); err != nil { return fmt.Errorf("apply database migrations: %w", err) }
 	return nil
 }
 
@@ -130,25 +131,3 @@ func hashEvent(e AuditEvent) string {
 	return hex.EncodeToString(sum[:])
 }
 
-const schema = `
-CREATE TABLE IF NOT EXISTS aegis_audit_events (
- id BIGSERIAL PRIMARY KEY,
- organization_id TEXT NOT NULL,
- actor_id TEXT NOT NULL,
- action TEXT NOT NULL,
- resource_type TEXT NOT NULL,
- resource_id TEXT NOT NULL,
- occurred_at TIMESTAMPTZ NOT NULL,
- metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
- previous_hash TEXT NOT NULL DEFAULT '',
- event_hash TEXT NOT NULL,
- UNIQUE (organization_id, id)
-);
-CREATE INDEX IF NOT EXISTS aegis_audit_org_time_idx ON aegis_audit_events (organization_id, occurred_at DESC);
-CREATE OR REPLACE FUNCTION aegis_reject_audit_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN RAISE EXCEPTION 'aegis audit events are append-only'; END;
-$$;
-DROP TRIGGER IF EXISTS aegis_audit_no_update ON aegis_audit_events;
-CREATE TRIGGER aegis_audit_no_update BEFORE UPDATE OR DELETE ON aegis_audit_events
-FOR EACH ROW EXECUTE FUNCTION aegis_reject_audit_mutation();
-`
