@@ -137,6 +137,55 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
 
+  artex-container-images:
+    name: ARTEX main, runner, worker and egress-proxy images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BaaRai/ARTEX
+          ref: 80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091
+          path: artex-src
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify pin and record runner
+        run: |
+          set -euo pipefail
+          test "$(git -C artex-src rev-parse HEAD)" = "80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091"
+          mkdir -p artifacts
+          uname -a > artifacts/runner.txt
+          docker version >> artifacts/runner.txt
+      - name: Build images, inventory packages, generate SBOMs and scan
+        shell: bash
+        run: |
+          set -u
+          failed=0
+          while IFS='|' read -r name file tag; do
+            echo "=== building $name ==="
+            if docker build --pull --progress=plain -f "artex-src/$file" -t "$tag" artex-src > "artifacts/$name-build.log" 2>&1; then
+              docker image inspect "$tag" > "artifacts/$name-image-inspect.json"
+              docker run --rm --entrypoint sh "$tag" -lc 'cat /etc/os-release; dpkg-query -W -f="${binary:Package}\t${Version}\t${Architecture}\n" | sort' > "artifacts/$name-packages.txt" 2>&1 || true
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft:v1.20.0 "$tag" -o cyclonedx-json > "artifacts/$name-image.cdx.json" || failed=1
+              docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$GITHUB_WORKSPACE/artifacts:/out" aquasec/trivy:0.76.1 image --scanners vuln,misconfig --format json --output "/out/$name-trivy.json" "$tag" || failed=1
+            else
+              failed=1
+              tail -n 120 "artifacts/$name-build.log" || true
+            fi
+          done <<'IMAGES'
+          main|Dockerfile|artex-main:phase0
+          runner|Dockerfile.runner|artex-runner:phase0
+          worker|Dockerfile.worker|artex-worker:phase0
+          egress-proxy|Dockerfile.egress-proxy|artex-egress-proxy:phase0
+          IMAGES
+          exit "$failed"
+      - name: Upload ARTEX image evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artex-container-images-sbom-trivy
+          path: artifacts/
+          if-no-files-found: warn
   strix-ci:
     name: Strix Python, TUI, viewer and wheel
     runs-on: ubuntu-24.04
