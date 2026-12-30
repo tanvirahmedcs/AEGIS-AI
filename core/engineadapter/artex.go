@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -65,7 +66,7 @@ func (a *ARTEX) Info(ctx context.Context) (platform.EngineInfo, error) {
 		Service string `json:"service"`
 		Version string `json:"version"`
 	}
-	decoder := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 16<<10))
+	decoder := json.NewDecoder(io.LimitReader(resp.Body, 16<<10))
 	if err := decoder.Decode(&health); err != nil {
 		info.Health, info.Reason = platform.HealthUnhealthy, "artex_health_invalid_response"
 		return info, fmt.Errorf("decode ARTEX health response: %w", err)
