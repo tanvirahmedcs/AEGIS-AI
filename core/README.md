@@ -58,3 +58,12 @@ The authorization policy validates HTTP(S) URL scheme, hostname, and effective p
 ARTEX and Strix remain separate native engines. The registry is designed to host adapters without flattening either engine's native tools, skills, workflows, or runtime. No complete ARTEX/Strix adapter, engagement API, or assessment-dispatch path is implemented yet. The empty engine registry is intentional; it does not invent engine availability.
 
 The module is not production-ready. The implementation ledger in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) lists implemented components and remaining gates.
+
+## Native engine discovery
+
+The API registers native engine discovery adapters at startup:
+
+- `AEGIS_ARTEX_URL` — ARTEX HTTP base URL; defaults to `http://127.0.0.1:8787`. The adapter probes ARTEX's native `GET /api/health` endpoint and validates its service identity and version.
+- `AEGIS_STRIX_BIN` — Strix CLI executable; defaults to `strix`. The adapter runs `strix --version` directly with a three-second timeout and no shell.
+
+Use `GET /v1/engines` to inspect each engine's independent health and native version. These probes do not launch scans. The native execution adapters, scope enforcement and approval gates remain separate implementation milestones; do not interpret a healthy discovery response as permission or readiness to run an assessment.
