@@ -12,6 +12,7 @@ import (
 
 	"github.com/tanvirahmedcs/AEGIS-AI/core/api"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/auth"
+	"github.com/tanvirahmedcs/AEGIS-AI/core/engineadapter"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/store"
 	"github.com/tanvirahmedcs/AEGIS-AI/core/tenant"
@@ -24,6 +25,24 @@ func main() {
 		address = "127.0.0.1:8080"
 	}
 	registry := platform.NewRegistry()
+	artexURL := os.Getenv("AEGIS_ARTEX_URL")
+	if artexURL == "" {
+		artexURL = "http://127.0.0.1:8787"
+	}
+	if adapter, err := engineadapter.NewARTEX(artexURL, nil); err != nil {
+		logger.Error("ARTEX adapter configuration invalid", "error", err)
+	} else if err := registry.Register(platform.EngineARTEX, adapter); err != nil {
+		logger.Error("ARTEX adapter registration failed", "error", err)
+	}
+	strixBinary := os.Getenv("AEGIS_STRIX_BIN")
+	if strixBinary == "" {
+		strixBinary = "strix"
+	}
+	if adapter, err := engineadapter.NewStrix(strixBinary); err != nil {
+		logger.Error("Strix adapter configuration invalid", "error", err)
+	} else if err := registry.Register(platform.EngineStrix, adapter); err != nil {
+		logger.Error("Strix adapter registration failed", "error", err)
+	}
 	handler := api.NewServer(registry)
 	if dsn := os.Getenv("AEGIS_DATABASE_URL"); dsn != "" {
 		dbctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
