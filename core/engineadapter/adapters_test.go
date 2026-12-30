@@ -27,7 +27,8 @@ func TestARTEXInfo(t *testing.T) {
 	defer server.Close()
 	adapter, err := NewARTEX(server.URL, server.Client())
 	if err != nil { t.Fatal(err) }
-	info, err := adapter.Info(withStrixHelper(context.Background()))
+	if err := os.Setenv("AEGIS_TEST_STRIX_HELPER", "1"); err != nil { t.Fatal(err) }; defer os.Unsetenv("AEGIS_TEST_STRIX_HELPER")
+	info, err := adapter.Info(context.Background())
 	if err != nil { t.Fatal(err) }
 	if info.ID != platform.EngineARTEX || info.Health != platform.HealthHealthy || info.NativeVersion != "test-build" {
 		t.Fatalf("unexpected ARTEX info: %#v", info)
@@ -66,7 +67,7 @@ func TestStrixInfo(t *testing.T) {
 	}
 }
 
-func withStrixHelper(ctx context.Context) context.Context { return ctx }\n\nfunc TestStrixRejectsUnexpectedVersion(t *testing.T) {
+func TestStrixRejectsUnexpectedVersion(t *testing.T) {
 	adapter, err := NewStrix("/bin/echo")
 	if err != nil { t.Fatal(err) }
 	adapter.binary = "/usr/bin/printf"
