@@ -26,6 +26,9 @@ This file is the implementation ledger for the executable product. It must be up
 - [x] API password login and bearer-authenticated session logout routes, enabled only with configured PostgreSQL.
 - [x] One-time bootstrap CLI that verifies a SHA-256 bootstrap token digest and transactionally provisions the first organization owner.
 - [x] Authenticated organization-scoped project list, read and create API routes with membership RBAC and audited create intent.
+- [x] Native ARTEX health adapter using its documented GET /api/health endpoint and service identity/version validation.
+- [x] Native Strix CLI adapter using its documented strix --version probe without shell invocation.
+- [x] API startup registers both native adapters with configurable ARTEX URL and Strix executable path; engine discovery reports independent health.
 
 ## Not implemented; required for production
 
@@ -34,8 +37,8 @@ This file is the implementation ledger for the executable product. It must be up
 - [ ] Durable authorization approval workflow, approver identity verification, action-bound approval tokens, revocation and audit integration.
 - [ ] API persistence for core domain objects, migrations/versioning and backup/restore.
 - [ ] Durable task queue, idempotency, retry policy, worker leases, cancellation and recovery.
-- [ ] ARTEX adapter at `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091` with native workflow parity.
-- [ ] Strix adapter at `1435efc26a73d0fcf7f8f2e572c610980716d71d` with native workflow parity.
+- [ ] ARTEX assessment execution adapter at `80e73dab1ab3dfe7ca3b6fc9d2d9f9592e768091` with native workflow parity; current adapter only performs health discovery.
+- [ ] Strix assessment execution adapter at `1435efc26a73d0fcf7f8f2e572c610980716d71d` with native workflow parity; current adapter only performs CLI version discovery.
 - [ ] Engine authentication, mTLS, sandboxing, per-engagement credentials, target and resolved-IP egress enforcement.
 - [ ] Provider abstraction, capability-aware LLM routing, fallback, budgets, prompt-injection boundaries and secrets management.
 - [ ] Planner, task DAG, agent registry, delegation, shared memory, tool permissions and human approval gates.
@@ -47,8 +50,8 @@ This file is the implementation ledger for the executable product. It must be up
 
 ## Current safety boundary
 
-The API does not dispatch assessments. The engine registry is empty unless adapters are explicitly registered by a future runtime. Do not expose the current API to untrusted networks or use it for live assessments. A URL scope check alone is not sufficient authorization: workers must enforce resolved IP, redirect, DNS rebinding, network egress, action and approval constraints at execution time.
+The API does not dispatch assessments. The engine registry registers native ARTEX and Strix discovery adapters, but these adapters do not launch or control assessments. Do not expose the current API to untrusted networks or use it for live assessments. A URL scope check alone is not sufficient authorization: workers must enforce resolved IP, redirect, DNS rebinding, network egress, action and approval constraints at execution time.
 
 ## Verification
 
-The merged control-plane foundation passed its initial CI. The identity/tenant branch passed the isolated format-and-test workflow on 2026-12-29: Go formatting, `go test -race ./...` with PostgreSQL 16 (including the migration runner and audit integration test), `go vet ./...`, and `go build ./...`. The run formatted all Go sources and committed the result as `60392d7fb15d0cd9564eed40ff3de50b272ababb`. Project API integration is present, but broader resource isolation and assessment dispatch are not complete. These repositories are not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made.
+The merged control-plane foundation passed its initial CI. The identity/tenant branch passed the isolated format-and-test workflow on 2026-12-29: Go formatting, `go test -race ./...` with PostgreSQL 16 (including the migration runner and audit integration test), `go vet ./...`, and `go build ./...`. The run formatted all Go sources and committed the result as `60392d7fb15d0cd9564eed40ff3de50b272ababb`. Project API integration is present, but broader resource isolation and assessment dispatch are not complete. These repositories are not yet wired into API resource handlers. No complete ARTEX/Strix integration or product acceptance claim is made. The native discovery adapters added in this branch are a health/version boundary only, not assessment execution.
