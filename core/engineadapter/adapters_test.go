@@ -2,12 +2,20 @@ package engineadapter
 
 import (
 	"context"
+	"os"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/tanvirahmedcs/AEGIS-AI/core/platform"
 )
+
+func init() {
+	if os.Getenv("AEGIS_TEST_STRIX_HELPER") == "1" {
+		_, _ = os.Stdout.WriteString("strix 1.2.3\\n")
+		os.Exit(0)
+	}
+}
 
 func TestARTEXInfo(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -19,7 +27,7 @@ func TestARTEXInfo(t *testing.T) {
 	defer server.Close()
 	adapter, err := NewARTEX(server.URL, server.Client())
 	if err != nil { t.Fatal(err) }
-	info, err := adapter.Info(context.Background())
+	info, err := adapter.Info(withStrixHelper(context.Background()))
 	if err != nil { t.Fatal(err) }
 	if info.ID != platform.EngineARTEX || info.Health != platform.HealthHealthy || info.NativeVersion != "test-build" {
 		t.Fatalf("unexpected ARTEX info: %#v", info)
@@ -47,18 +55,18 @@ func TestARTEXRejectsUnsafeBaseURL(t *testing.T) {
 }
 
 func TestStrixInfo(t *testing.T) {
-	adapter, err := NewStrix("/bin/echo")
+	adapter, err := NewStrix(os.Args[0])
 	if err != nil { t.Fatal(err) }
-	adapter.binary = "/bin/echo"
-	// echo prints its argument, matching the documented CLI version shape.
+	adapter.binary = os.Args[0]
+	// The test binary emits a deterministic Strix version from init().
 	info, err := adapter.Info(context.Background())
 	if err != nil { t.Fatal(err) }
-	if info.ID != platform.EngineStrix || info.Health != platform.HealthHealthy || info.NativeVersion != "strix --version" {
+	if info.ID != platform.EngineStrix || info.Health != platform.HealthHealthy || info.NativeVersion != "strix 1.2.3" {
 		t.Fatalf("unexpected Strix info: %#v", info)
 	}
 }
 
-func TestStrixRejectsUnexpectedVersion(t *testing.T) {
+func withStrixHelper(ctx context.Context) context.Context { return ctx }\n\nfunc TestStrixRejectsUnexpectedVersion(t *testing.T) {
 	adapter, err := NewStrix("/bin/echo")
 	if err != nil { t.Fatal(err) }
 	adapter.binary = "/usr/bin/printf"
