@@ -10,7 +10,7 @@ The `core` directory contains the Go control-plane foundation and API for AEGIS 
 - Argon2id password hashing and opaque bearer sessions; only SHA-256 token digests are persisted.
 - One-time first-owner provisioning command (`aegis-admin`) protected by a deployment-provided bootstrap-token digest.
 - Organization membership roles and a conservative RBAC permission matrix.
-- Project and engagement domain/store foundations, plus durable authorization-scope records.
+- Project and engagement domain/store foundations, plus durable authorization-scope records.\n- Durable PostgreSQL assessment-task queue primitives: idempotent enqueue, atomic worker lease claim, heartbeat, cancellation request, and lease-checked terminal transition. These primitives do not execute engine assessments.
 - Numbered PostgreSQL migrations with an advisory lock and immutable checksum ledger.
 - Append-only PostgreSQL audit events with per-organization hash-chain verification.
 - Native engine discovery adapters: ARTEX health/version probe and Strix CLI version probe.
@@ -91,7 +91,7 @@ Production exposure also requires further work, including MFA/SSO, password reco
 
 ## Current non-goals
 
-The current core does not dispatch assessments, orchestrate agents, route LLM requests, normalize findings, or provide a dashboard. ARTEX and Strix remain independent native engines; the current adapters are discovery-only. Do not expose this API to untrusted networks or use it to run live assessments.
+The current core does not dispatch assessments, orchestrate agents, route LLM requests, normalize findings, or provide a dashboard. The durable task queue is not connected to an execution worker. ARTEX and Strix remain independent native engines; the current adapters are discovery-only. Do not expose this API to untrusted networks or use it to run live assessments.
 
 ## Related documentation
 
