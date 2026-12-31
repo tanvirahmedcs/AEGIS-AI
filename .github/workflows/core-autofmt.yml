@@ -3,7 +3,7 @@ name: Format and validate AEGIS core
 on:
   push:
     branches:
-      - feat/aegis-identity-foundation
+      - feat/aegis-identity-foundation\n      - feat/aegis-native-engine-discovery
     paths:
       - "core/**"
       - ".github/workflows/core-autofmt.yml"
