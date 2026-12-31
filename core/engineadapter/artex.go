@@ -34,7 +34,7 @@ func NewARTEX(baseURL string, client *http.Client) (*ARTEX, error) {
 			return http.ErrUseLastResponse
 		}}
 	}
-	return &ARTEX{baseURL: strings.TrimRight(baseURL, "/"), client: client}, nil
+	return &ARTEX{baseURL: strings.TrimRight(strings.TrimSpace(baseURL), "/"), client: client}, nil
 }
 
 func (a *ARTEX) Info(ctx context.Context) (platform.EngineInfo, error) {
